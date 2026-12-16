@@ -22,6 +22,7 @@ Status: todo / doing (agent) / review / done
 
 ## M2b — Rules follow-ups (from M2 worker questions, lead decisions)
 - [ ] Snapshot/restore for sheets & stat blocks (current/temp HP, death saves, legendary counters) — needed for saving
+- [ ] StatBlock gets a level (default 1, configurable later); level 1 max HP = vanilla max_health of the entity
 - [ ] Mob passive Perception = 10 + WIS mod by default, data override; mob skills from data
 - [ ] StatBlock setters for AC / speed / max HP (buffs, boss phases)
 - [ ] Conditions layer (incapacitated blocks legendary actions & reactions, paralyzed/unconscious auto-crit within 1 block,

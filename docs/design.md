@@ -81,7 +81,11 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - Vanilla mobs map to the closest **real** SRD 5.2.1 creature (e.g. Zombie, Skeleton, Giant Spider, Iron Golem exist);
   mobs with no SRD match (Creeper, Enderman, …) get our own stat blocks built with SRD-style numbers, labelled as ours.
 - Weapon masteries exist in SRD 5.2.1 and fit the action system; only weapons with a vanilla item get mapped.
-- Open decision for the user: HP scale (SRD HP drives vanilla max_health 1:1, or hearts stay vanilla and HP is ours).
+- **HP and levels (user decision 2026-12-15):** one HP number — the engine's HP is the entity's vanilla
+  `max_health` (1:1). **Level 1 HP = the vanilla health** of that player/mob (player 20, zombie 20, iron golem 100…),
+  not the SRD stat block's HP. SRD stat blocks still supply AC, ability scores, attacks, traits.
+  Players **and mobs** have levels; mob levels are configurable (per entity type / data, later rules TBD).
+  **For now everything and everyone is level 1.** HP growth per level: designed later.
 
 ## Scope: vanilla only (user rule 2026-12-15)
 Only vanilla Minecraft mobs, items, blocks and mechanics. Standalone mod, no modpack setting or theme.
