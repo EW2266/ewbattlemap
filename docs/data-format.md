@@ -1,4 +1,4 @@
-# Data formats (lead-owned contract, v1 — user tables of 2026-12-16; loaders come later)
+# Data formats (lead-owned contract, v1 — user tables of 2026-12-16; loaded by `server/data/` reload listeners)
 
 All files are datapack JSON under `src/main/resources/data/ewturnbase/ewturnbase/<kind>/<name>.json`
 (namespace `ewturnbase`, folder `ewturnbase/<kind>` so packs can override or add files).
@@ -116,3 +116,15 @@ Stat block encodings (added after the M2c mob run):
   end of the encounter. Everyone counts as trained in armor and shields (no classes yet).
 - `speed_by_held` (optional, else null): speed depending on the held item, e.g. skeleton family
   `{"ranged": 20, "melee": 25}`; `speed_ft` = the default (spawn equipment). User decision 2026-12-16.
+
+**Loader notes (2026-12-16, lead decisions on worker questions):**
+- `range_ft.long` may be null: no long range (ghast, witch).
+- `attacks_per_action: 0` is allowed only with `attacks: []`; the built StatBlock uses 1 (it has nothing to attack with).
+- Override = same file path in a higher datapack. Two different files for the same (entity, variant) or the same item
+  in two weapon/armor files = error, the first in sorted resource-location order wins.
+- `speed_by_held` "ranged" = a bow in the main hand, else the off hand (vanilla skeleton rule, AbstractSkeleton L156-171);
+  a crossbow does not count. Any other held item = "melee".
+- Armor: heavy armor (`dex_cap: 0`) adds no DEX at all, negative included (SRD L20963-20965); medium applies negative DEX.
+  STR requirement and stealth disadvantage come from the armor actually used (lowest rank). Unlisted items in armor
+  slots count as empty. Shield in either hand; +2 lost only while actively drawing a bow / loading a crossbow.
+- A bad file is logged with its resource location and skipped; the reload continues.

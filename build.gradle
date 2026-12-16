@@ -118,6 +118,8 @@ configurations {
 dependencies {
     // JUnit 5 for the pure-Java rules/ layer (no Minecraft classes in these tests)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    // Gson for the datapack parser tests (server/data); same version Minecraft 1.21.1 ships
+    testImplementation 'com.google.code.gson:gson:2.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

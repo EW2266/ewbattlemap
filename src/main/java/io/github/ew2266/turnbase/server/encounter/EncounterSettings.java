@@ -3,9 +3,8 @@ package io.github.ew2266.turnbase.server.encounter;
 import io.github.ew2266.turnbase.rules.turn.SurpriseRule;
 
 /**
- * Encounter tuning values. These are constants for now because a {@code ModConfigSpec} needs the mod container,
- * which only {@code TurnbaseEngine} (lead-owned) has. Each field maps 1:1 to a planned server config key
- * (see the comment on each field). Not final, so a later config loader can copy values in at server start.
+ * Encounter tuning values. Defaults here; the server config ({@code server.config.TurnbaseServerConfig},
+ * {@code ewturnbase-server.toml}) copies its values in on load and reload. Each field names its config key.
  */
 public final class EncounterSettings {
     private EncounterSettings() { }

@@ -33,3 +33,7 @@ launcher in `build/junit-console/` (download: Maven Central `org.junit.platform:
 - Other workers edit the same source tree: a compile error in a package you don't own → wait and retry, never edit it.
 - Each subsystem registers its own listeners with `@EventBusSubscriber` classes in its own package and registers
   its service in `TurnbaseServices` — nobody edits `TurnbaseEngine.java` (lead-owned).
+
+## Config in dev runs
+- `run/config/ewturnbase-server.toml` is read by runClient AND runGameTestServer: a value edited for a playtest
+  (e.g. encounter radius) also changes GameTest behaviour. Reset it (delete the file) before running GameTests.

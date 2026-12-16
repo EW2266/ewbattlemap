@@ -2,6 +2,8 @@ package io.github.ew2266.turnbase.server.encounter;
 
 import io.github.ew2266.turnbase.TurnbaseEngine;
 import io.github.ew2266.turnbase.rules.dice.SeededRng;
+import io.github.ew2266.turnbase.rules.sheet.Ability;
+import io.github.ew2266.turnbase.rules.sheet.StatBlock;
 import io.github.ew2266.turnbase.rules.turn.Encounter;
 import io.github.ew2266.turnbase.rules.turn.EncounterListener;
 import io.github.ew2266.turnbase.rules.turn.InitiativeOrder;
@@ -17,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.UUID;
@@ -117,10 +120,22 @@ public final class CombatEncounter implements EncounterListener {
         return enc;
     }
 
-    static Participant participantOf(Entity e) {
+    /** The rules participant for an entity (stat block values for mobs that have a file). Public for GameTests. */
+    public static Participant participantOf(Entity e) {
         boolean player = e instanceof ServerPlayer;
+        if (!player && e instanceof LivingEntity living) {
+            // Stat block file (docs/data-format.md): initiative bonus, DEX tie-breaker, speed (5 ft = 1 block).
+            Optional<StatBlock> block = TurnbaseServices.creatures().createStatBlock(living);
+            if (block.isPresent()) {
+                StatBlock sb = block.get();
+                OptionalInt feet = TurnbaseServices.creatures().speedFeet(living);
+                double speed = (feet.isPresent() ? feet.getAsInt() : sb.speedFeet()) / 5.0;
+                return new Participant(e.getUUID().toString(), sb.initiativeBonus(), sb.abilityModifier(Ability.DEX),
+                    false, speed, false);
+            }
+        }
         double speed = player ? EncounterSettings.playerSpeedBlocks : EncounterSettings.mobSpeedBlocks;
-        // Placeholder stats until character sheets / stat blocks load: initiative bonus and Dex modifier 0, nobody surprised.
+        // Players (until character sheets exist) and mobs without a stat block file: bonus and Dex modifier 0.
         return new Participant(e.getUUID().toString(), 0, 0, player, speed, false);
     }
 

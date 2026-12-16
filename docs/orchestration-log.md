@@ -95,3 +95,18 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
 - **Broke:** each mob worker re-reads ~90 files and big source areas (~170k tokens average); for small follow-ups
   the lead patching with a script is far cheaper than a worker.
 - **Result:** 97 stat blocks, 20 equipment files, single key order; build OK.
+
+## 2026-12-16 — Run 7: datapack loaders + server config (2 workers + lead)
+- **Pattern:** lead wrote one contract file first (`server/service/CreatureData` + service slot), then 2 parallel
+  workers with disjoint packages (creature stat blocks; weapons/armor + armor-class rule). Lead meanwhile wrote the
+  ModConfigSpec and wired stat blocks into `CombatEncounter.participantOf`. Workers ran Gradle through the lock.
+- **Agents:** 2 workers ≈ 140k + 114k ≈ 254k tokens; ~10–12 min wall time.
+- **Result:** 97 stat blocks, 11 weapons, 9 armors load with 0 errors; 262 JUnit, 42/42 GameTests (14 new). ~3,100 lines.
+- **Worked:** one tiny lead-owned interface was enough of a contract; the two workers never collided. Workers found
+  real issues (DefaultedRegistry returns pig/air for unknown ids; HashMap order made "first wins" random; vanilla
+  skeletons only count bows) and asked instead of deciding.
+- **Broke:** Gson was not on the Gradle test classpath — both workers' parser tests failed to compile until the lead
+  added it to build.gradle (lead-owned). The lead's own held-weapon rule in the brief was wrong vs vanilla (crossbow);
+  patched after the report. Lead patch with a Python splice dropped a closing brace — caught by the build.
+- **Lesson:** check the test classpath for any library a worker brief tells them to use; derive rules in briefs from
+  the same vanilla source the data came from.

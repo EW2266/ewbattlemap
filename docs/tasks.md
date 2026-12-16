@@ -50,9 +50,15 @@ Status: todo / doing (agent) / review / done
 
 ## M3 integration (lead)
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
-- [ ] ModConfigSpec for encounter settings (radius etc. are constants in EncounterSettings) — user asked for configurable range
+- [x] ModConfigSpec for encounter settings: `server/config/TurnbaseServerConfig` (`config/ewturnbase-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
 - [ ] Mob movement limited to its speed budget on its turn (vanilla AI moves freely within the tick limit)
-- [ ] Wire stat_block/weapon/armor JSON loaders (v1 data in place; open questions: docs/proposals/v1-open-questions.md)
+- [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
+      (CreatureData service, variants, held-item speed), `server/data/equipment` (EquipmentRegistry, item → weapon/armor),
+      `rules/data/equipment` (ArmorClassRule). Mob initiative bonus, DEX tie-break and speed now come from stat blocks.
+- [ ] Per-entity StatBlock storage for encounter participants (HP, legendary counters) — needed by attack resolution
+- [ ] Use attacks/weapons/AC in combat (attack rolls vs AC, damage dice) — data is loaded, nothing resolves it yet
+- [ ] Player AC from worn armor (EquipmentRegistry.armorFor) once players get character sheets
+- [ ] Group initiative uses the first member's bonus: slime/magma sizes share one entity type but have different stat blocks
 - [ ] First client playtest (nothing client-side has run yet): freeze visuals, movement HUD/lock/FOV, rubber-banding
 
 ## Late milestone (after basic view + attacks are done) — user decision 2026-12-16
