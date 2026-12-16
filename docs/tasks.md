@@ -47,3 +47,10 @@ Status: todo / doing (agent) / review / done
 
 ## M4 — client camera/UI, M5 — KubeJS integration
 (planned after spikes)
+
+## M3 integration (lead)
+- [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
+- [ ] ModConfigSpec for encounter settings (radius etc. are constants in EncounterSettings) — user asked for configurable range
+- [ ] Mob movement limited to its speed budget on its turn (vanilla AI moves freely within the tick limit)
+- [ ] Wire stat_block/weapon/armor JSON loaders (data is draft until the user approves the M2c proposals)
+- [ ] First client playtest (nothing client-side has run yet): freeze visuals, movement HUD/lock/FOV, rubber-banding
