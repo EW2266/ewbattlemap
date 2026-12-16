@@ -48,15 +48,30 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   begins an attack: raises a bow, starts a melee approach within range, creeper starts its fuse), the encounter
   starts: everything in range freezes and rolls initiative. No free attack before initiative.
   Same when a player attacks a mob outside combat.
-- **Surprise (default = user's rule, SRD 5.1 style):** only if the attacker was actively hiding (Stealth check)
-  and beat the target's passive Perception, and the target hadn't noticed any threat. A surprised creature can't
-  move, act or react on its first turn; after that turn ends it can react. Merely unseen ≠ surprised.
-  Config option: SRD 5.2.1 style (surprise = disadvantage on the initiative roll).
+- **Surprise = SRD 5.2.1 (user decision, revised 2026-12-15):** a combatant caught unawares by the start of combat
+  rolls Initiative with Disadvantage; turns are otherwise normal. Typical case: an ambusher who took the Hide action
+  (DC 15 Stealth while out of sight) is Invisible, so it rolls Initiative with Advantage, and an unaware target is
+  surprised. Incapacitated at the roll → Disadvantage. Advantage and disadvantage cancel.
+  The older SRD 5.1 rule (surprised creature loses its first turn) remains an opt-in config variant only.
   In v1, vanilla mobs never hide unless data marks them stealthy; players can ambush via Hide.
+- **Group initiative (SRD 5.2.1):** a group of identical creatures (same entity type) shares one Initiative roll.
 - **Projectiles land in their shooter's turn:** the turn waits until the projectile hits or stops; then the next
   turn starts. (Frozen state only applies between turns.)
-- Initiative ties: higher DEX modifier, then players before non-players, then random. Cover: none in v1.
+- Initiative ties (engine acts as GM, which SRD 5.2.1 allows): higher DEX modifier, then players before
+  non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.
   Ready action: v2.
+
+## Randomness (decision 2026-12-15)
+- Not the world seed: world seeds are often public or crackable, which would make every roll predictable,
+  and a single seed would replay the same rolls. Each encounter gets a fresh seed from a secure random source
+  (`SeededRng`), stored with the encounter and written to the debug log so a fight can be replayed.
+- Optional config "deterministic rolls" (testing/tournaments): seed = hash(world seed, encounter counter).
+- Tests always use fixed seeds or scripted Rngs.
+
+## Rules reference
+- `docs/reference/srd-5.2.1.txt` — the official SRD 5.2.1 PDF as text (rules questions are answered from it,
+  citing section + line). `srd-5.2.1-monsters.json` / `-conditions.json` — structured data (322 monsters,
+  14 conditions) for mob stat-block mapping later. Dev reference only, not shipped. See docs/reference/README.md.
 
 ## Rules content (spike S4)
 - Base on **SRD 5.2.1** (CC-BY-4.0). Ship the exact attribution from `docs/spikes/S4-srd-rules.md` in a

@@ -17,6 +17,7 @@ Status: todo / doing (agent) / review / done
 ## M2 — Rules core (pure Java, parallel workers by package)
 - [x] dice: expressions, crits, d20 tests, attack vs AC / check vs DC (65 tests)
 - [x] sheet: abilities, proficiency, skills, HP/temp/resist, death saves, mob/boss stat blocks (88 tests)
+- [x] SRD 5.2.1 surprise as default + initiative advantage when hidden/Invisible (209 tests)
 - [x] turn: initiative + tie-breaks, surprise rules, turn budget, movement ledger, encounter state machine (51 tests)
 
 ## M2b — Rules follow-ups (from M2 worker questions, lead decisions)
@@ -26,6 +27,8 @@ Status: todo / doing (agent) / review / done
 - [ ] Conditions layer (incapacitated blocks legendary actions & reactions, paralyzed/unconscious auto-crit within 1 block,
       exhaustion, knock-out at 1 HP)
 - [ ] Legendary actions vs pending resolutions: allow a boss's legendary-action projectile to hold the next turn
+- [ ] Group initiative: identical creatures share one roll (InitiativeOrder.addWithTotal already supports it; server groups by entity type)
+- [ ] Encounter RNG: fresh secure seed per encounter, logged; optional deterministic mode (world seed + counter)
 - [ ] Jump cost value (placeholder 1.0 block) — decide in playtest
 
 ## M4 prep (when camera/UI work starts)

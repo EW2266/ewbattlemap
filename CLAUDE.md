@@ -32,7 +32,10 @@ Continues the AI orchestration experiment from `~/modpack` (lead agent + paralle
 4. Architecture layers (keep them separate, see design.md):
    `rules/` (plain Java, no Minecraft imports, JUnit-tested) → `api/` (public action API) →
    `server/` (encounters, freeze, enforcement) → `client/` (camera, UI). KubeJS is optional, compile-only.
-5. Commits are authored as EW2266 only; no Claude co-author/attribution lines. Don't push or
+5. **Rules questions are answered from `docs/reference/srd-5.2.1.txt`** (SRD 5.2.1, the rules base), citing the
+   section and line. If the user states a rule that differs from SRD 5.2.1 (e.g. an older-edition rule), point it
+   out with the quote and ask before implementing it. Ambiguous "GM decides" points go to the user as decisions.
+6. Commits are authored as EW2266 only; no Claude co-author/attribution lines. Don't push or
    publish anywhere without asking.
 
 ## Machine constraints
