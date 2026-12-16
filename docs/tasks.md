@@ -33,8 +33,8 @@ Status: todo / doing (agent) / review / done
 - [ ] Jump cost value (placeholder 1.0 block) — decide in playtest
 
 ## M2c — Standard data (needs user decisions on HP scale + mob mapping)
-- [ ] SRD 5.2.1 weapon + armor tables → data JSON (damage, properties, mastery, AC/Str/Stealth), cited to PDF lines
-- [ ] Vanilla mob → stat block mapping (SRD creatures where they exist, own blocks otherwise), user approves the list
+- [ ] doing (W1 weapons, W2 armor): SRD 5.2.1 weapon + armor tables → data JSON (damage, properties, mastery, AC/Str/Stealth), cited to PDF lines
+- [ ] doing (W3): Vanilla mob → stat block mapping (SRD creatures where they exist, own blocks otherwise), user approves the list
 - [ ] Vanilla item → SRD weapon/armor mapping (swords, axes, bow, crossbow, trident, mace; leather…netherite armor, shield)
 
 ## M4 prep (when camera/UI work starts)
