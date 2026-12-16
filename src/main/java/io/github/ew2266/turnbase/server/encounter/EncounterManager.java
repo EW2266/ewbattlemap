@@ -113,7 +113,8 @@ public final class EncounterManager {
      * targets someone already gathered. Creative players take part only as triggers; spectators never.
      * Value: whether the entity is hostile to the players. Non-player triggers are hostile (they targeted or were
      * attacked by a player); a gathered mob is hostile if it is a non-calm Enemy or targets a gathered player. A mob
-     * that only targets a hostile mob (e.g. an iron golem) joins as a non-hostile third party.
+     * that only targets a hostile mob (e.g. an iron golem), and every passive or calm neutral mob in range, joins as a
+     * non-hostile third party: it takes turns (vanilla AI wanders) but never keeps the encounter going.
      */
     static Map<LivingEntity, Boolean> gather(ServerLevel level, List<? extends LivingEntity> triggers, String group) {
         double r = EncounterSettings.radius;
@@ -133,7 +134,8 @@ public final class EncounterManager {
             boolean targetsPlayer = target instanceof ServerPlayer && result.containsKey(target);
             boolean hostile = targetsPlayer
                 || (mob instanceof Enemy && !(mob instanceof NeutralMob neutral && !neutral.isAngry()));
-            if (hostile || (target != null && result.containsKey(target))) result.put(c, hostile);
+            // Passive and neutral mobs in range join too, as non-hostile third parties (user decision 2026-12-16).
+            result.put(c, hostile);
         }
         return result;
     }

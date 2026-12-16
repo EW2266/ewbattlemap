@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -83,6 +84,34 @@ public final class IntegrationGameTests {
                 cleanup(player);
                 throw e;
             }
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9")
+    @SuppressWarnings("removal")
+    public static void passiveMobInRangeJoinsAsThirdParty(GameTestHelper helper) {
+        String group = EncounterManager.TEST_TAG_PREFIX + "passive";
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.addTag(group);
+        Vec3 p = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 2, 4)));
+        player.moveTo(p.x, p.y, p.z, 0, 0);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 2, 4));
+        zombie.addTag(group);
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 2, 7));
+        cow.addTag(group);
+        zombie.setTarget(player);
+        helper.runAfterDelay(2, () -> {
+            try {
+                CombatEncounter enc = EncounterManager.find(player).orElse(null);
+                helper.assertTrue(enc != null, "encounter should start");
+                helper.assertTrue(enc.contains(cow), "a passive cow in range should join");
+                helper.assertTrue(!enc.isHostile(cow), "the cow must not count as hostile");
+                helper.assertTrue(enc.initiativeOf(cow).isPresent(), "the cow should be in the initiative order");
+            } finally {
+                cleanup(player);
+            }
+            helper.succeed();
         });
     }
 

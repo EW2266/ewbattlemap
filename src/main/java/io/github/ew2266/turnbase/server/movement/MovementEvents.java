@@ -7,6 +7,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
@@ -57,6 +59,15 @@ public final class MovementEvents {
     @SubscribeEvent
     public static void onEnderPearl(EntityTeleportEvent.EnderPearl event) {
         if (gate().isGated(event.getPlayer())) event.setCanceled(true);
+    }
+
+    /** Wind charges are blocked in combat until the actions system makes them an action (user decision 2026-12-16). */
+    @SubscribeEvent
+    public static void onWindCharge(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity() instanceof ServerPlayer player && gate().isGated(player)
+            && event.getItemStack().is(Items.WIND_CHARGE)) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent

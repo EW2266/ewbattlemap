@@ -1,4 +1,4 @@
-# Data formats (lead-owned contract, v0 — drafts until loaders exist in M3)
+# Data formats (lead-owned contract, v1 — user tables of 2026-12-16; loaders come later)
 
 All files are datapack JSON under `src/main/resources/data/ewturnbase/ewturnbase/<kind>/<name>.json`
 (namespace `ewturnbase`, folder `ewturnbase/<kind>` so packs can override or add files).
@@ -16,30 +16,42 @@ or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `bu
   "damage": "1d8",
   "damage_type": "slashing",
   "properties": ["versatile"],            // finesse, light, heavy, two_handed, versatile, thrown, reach, ammunition, loading
-  "versatile_damage": "1d10",             // only with versatile
+  "versatile_damage": "1d10",             // only with versatile; never used while a shield is held (SRD versatile rule)
   "range_ft": null,                        // {"normal": 150, "long": 600} for ranged / thrown
   "mastery": "sap",                        // cleave | graze | nick | push | sap | slow | topple | vex | null (unarmed/improvised)
-  "items": ["minecraft:iron_sword"],       // vanilla item ids and/or item tags ("#minecraft:swords"); [] for the unarmed strike
+  "tiers": {"minecraft:wooden_sword": 0, "minecraft:golden_sword": 0, "minecraft:stone_sword": 1,
+            "minecraft:iron_sword": 2, "minecraft:diamond_sword": 3, "minecraft:netherite_sword": 4},
+  "riders": [],                            // extra on-hit text, e.g. "+1d6 bludgeoning per 5 ft fallen" (mace)
   "source": "..."
 }
 ```
+`tiers` maps every vanilla item of this weapon to its tier bonus (user decision 2026-12-16). Attack roll:
+`d20 + ability mod + PB + tier`; damage: `die + ability mod + tier`. Damage strings may be constants (`"1"`).
+`[]`/`{}` tiers for the unarmed strike.
 
 ## armor/<name>.json
 ```json
 {
   "srd_name": "Chain Mail",
-  "category": "heavy",                     // light | medium | heavy | shield
+  "category": "heavy",                     // light | medium | heavy | shield | none (unarmored)
+  "rank": 5,                               // armor tier order, see rule below
   "base_ac": 16,
-  "dex_cap": 0,                            // null = full Dex modifier (light), 2 (medium), 0 (heavy)
+  "dex_cap": 0,                            // null = full Dex modifier, 2 (medium), 0 (heavy)
   "strength_requirement": 13,              // null if none; below it: speed -10 ft
   "stealth_disadvantage": true,
-  "ac_bonus": null,                        // shields: 2 (shields have base_ac and dex_cap null)
-  "items": ["minecraft:chainmail_chestplate"],
+  "ac_bonus": null,                        // shields: 2 (shields have base_ac/dex_cap/rank null)
+  "items": ["minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots"],
   "source": "..."
 }
 ```
-How vanilla's 4 armor pieces combine into one SRD armor is an open design question (see docs/proposals/M2c-equipment.md).
-Damage strings may be constants without dice (e.g. `"1"` for the unarmed strike).
+**Armor rule (user decisions 2026-12-16):**
+- Rank order: unarmored (0) < leather (1) < hide (2: carved pumpkin and mob heads in the head slot count as hide)
+  < gold (3) < chainmail (4) < iron (5) < diamond (6) < netherite (7). No copper tier (not in 1.21.1; user: ignore copper).
+- Only worn armor slots count (head, chest, legs, feet); empty slots are ignored. All empty = unarmored (10 + DEX).
+- The LOWEST rank among the worn pieces decides the armor used.
+- Turtle shell ranks like an iron helmet (rank 5), no extra AC.
+- Elytra in the chest slot: use (lowest rank of the other worn pieces) − 1, minimum unarmored. Holding it changes nothing.
+- Shield: +2 AC, lost while a bow or crossbow is being drawn/loaded (in main or off hand).
 
 ## stat_block/<entity_path>.json
 ```json
@@ -77,3 +89,15 @@ Stat block encodings (added after the M2c mob run):
 - `attacks_per_action` is the count; which attacks a mixed multiattack uses is a `multiattack_rule` trait.
 - `damage: "0"` where vanilla deals no damage; second damage types / riders live in `extra` text for now.
 - Legendary action options are traits with id prefix `legendary_action_`.
+
+**v1 stat block rules (user tables, docs/design-input/mob-tables-2026-12-16.md):**
+- Every value comes from the user's tables, not from SRD creature blocks (user: "just use my table"). Exception:
+  Polar Bear multiattack follows the SRD (two Rend attacks every turn). `srd_creature` is null everywhere.
+- HP: `max_hp_level1: "vanilla"`; the table's HP goes to `notes` only.
+- New fields: `"creature_type": "undead"`, `"tags": ["piglin"]` (the table's tag in parentheses, lowercase),
+  `"ability_mods": {"str": 1, "dex": -2, "con": 3}` (the table gives modifiers, not scores; `abilities` is dropped).
+- Attacks use `"ability": "str"|"dex"|null` plus `damage` without the modifier (`"1d4 + STR"` → `"damage": "1d4",
+  "ability": "str"`); `to_hit` is null (engine computes PB + ability mod). `"1 + STR"` → `"damage": "1"`.
+- The listed natural attack is used when the mob is unarmed; a mob holding a weapon uses the weapon instead
+  (plus any chassis damage riders from its traits).
+- Values the tables don't give (speed, INT/WIS/CHA, saves, skills) are `null` — open questions for the user.
