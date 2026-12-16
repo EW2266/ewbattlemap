@@ -80,9 +80,15 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   per item/tag (damage dice, properties, mastery). Values come from the SRD 5.2.1 PDF, never from secondary sites.
 - Vanilla mobs map to the closest **real** SRD 5.2.1 creature (e.g. Zombie, Skeleton, Giant Spider, Iron Golem exist);
   mobs with no SRD match (Creeper, Enderman, …) get our own stat blocks built with SRD-style numbers, labelled as ours.
-- Weapon masteries exist in SRD 5.2.1 and fit the action system; Pistol (1d10, Vex) and Musket (1d12, Slow) are SRD
-  martial ranged weapons (good for steampunk packs).
+- Weapon masteries exist in SRD 5.2.1 and fit the action system; only weapons with a vanilla item get mapped.
 - Open decision for the user: HP scale (SRD HP drives vanilla max_health 1:1, or hearts stay vanilla and HP is ours).
+
+## Scope: vanilla only (user rule 2026-12-15)
+Only vanilla Minecraft mobs, items, blocks and mechanics. Standalone mod, no modpack setting or theme.
+
+## Later (parked, not designed yet)
+- SRD content without a vanilla equivalent: firearms (pistol, musket), spells/spellcasting, species, backgrounds/feats.
+- Integrations with other mods (magic mods, Origins-style mods, camera/renderer mods), modpack themes.
 
 ## Rules content (spike S4)
 - Base on **SRD 5.2.1** (CC-BY-4.0). Ship the exact attribution from `docs/spikes/S4-srd-rules.md` in a

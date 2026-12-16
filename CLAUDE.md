@@ -21,6 +21,11 @@ Continues the AI orchestration experiment from `~/modpack` (lead agent + paralle
 
 ## Ground rules
 
+0. **Vanilla Minecraft only (user rule, 2026-12-15).** This is a standalone mod, not tied to any modpack or
+   setting. Only vanilla mobs, items, blocks and mechanics are supported for now. SRD content with no vanilla
+   equivalent (e.g. pistols, muskets, spells, species) is parked in design.md "Later", not designed or built.
+   Support for other mods comes later.
+
 1. **From scratch (user rule, 2026-12-15).** No code from other mods, even open-source ones
    (Critfall, Initiative, Top Down View, …). Workers do **not** read other mods' source code or
    decompile their jars. Allowed sources: Minecraft/NeoForge sources and docs, Java/library docs,
