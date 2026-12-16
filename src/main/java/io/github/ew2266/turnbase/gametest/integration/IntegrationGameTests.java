@@ -115,6 +115,39 @@ public final class IntegrationGameTests {
         });
     }
 
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 100)
+    @SuppressWarnings("removal")
+    public static void passiveMobWanderingInJoinsLater(GameTestHelper helper) {
+        String group = EncounterManager.TEST_TAG_PREFIX + "latejoin";
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.addTag(group);
+        Vec3 p = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 2, 4)));
+        player.moveTo(p.x, p.y, p.z, 0, 0);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 2, 4));
+        zombie.addTag(group);
+        zombie.setTarget(player);
+        Cow[] cow = {null};
+        helper.runAfterDelay(2, () -> {
+            if (EncounterManager.find(player).isEmpty()) {
+                cleanup(player);
+                helper.fail("encounter did not start");
+            }
+            cow[0] = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 2, 7));
+            cow[0].addTag(group);
+        });
+        helper.runAfterDelay(45, () -> {
+            try {
+                CombatEncounter enc = EncounterManager.find(player).orElse(null);
+                helper.assertTrue(enc != null && enc.contains(cow[0]), "a cow arriving mid-combat should join");
+                helper.assertTrue(!enc.isHostile(cow[0]), "the late cow must not be hostile");
+            } finally {
+                cleanup(player);
+            }
+            helper.succeed();
+        });
+    }
+
     private static void cleanup(ServerPlayer player) {
         EncounterManager.find(player).ifPresent(enc -> enc.end("test cleanup"));
         var players = player.getServer().getPlayerList();

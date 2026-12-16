@@ -213,7 +213,9 @@ public final class CombatEncounter implements EncounterListener {
                 prevSwinging = living.swinging;
             }
             boolean attackDone = attackObserved && now - attackTick >= EncounterSettings.mobAttackGraceTicks;
-            if (attackDone || elapsed >= EncounterSettings.mobTurnTickLimit) {
+            boolean passive = !isHostile(actor) && !(actor instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null);
+            int limit = passive ? EncounterSettings.passiveMobTurnTickLimit : EncounterSettings.mobTurnTickLimit;
+            if (attackDone || elapsed >= limit) {
                 mobDone = true;
                 TurnbaseServices.freeze().freeze(level, List.of(actor));
             }

@@ -1,7 +1,7 @@
 # M2c equipment: vanilla weapons and armor mapped to SRD 5.2.1 — v1, decided
 
-Status: **v1 — decided** by the user's tables of 2026-12-16 (`docs/design-input/mob-tables-2026-12-16.md`,
-Tables 2–3 and "Decisions"), encoded per `docs/data-format.md` v1. Only the open questions at the end still need
+Status: **v1.1 — decided** by the user's tables of 2026-12-16 (`docs/design-input/mob-tables-2026-12-16.md`,
+Tables 2–3, "Decisions" and "Round 2 answers" 32–37), encoded per `docs/data-format.md` v1 + v1.1. Only the open questions at the end still need
 the user. The earlier draft (questions a–f: Shortbow / Light Crossbow, chest-only armor, no tiers) is superseded.
 
 Data: `src/main/resources/data/ewturnbase/ewturnbase/weapon/` and `.../armor/`. SRD numbers checked in
@@ -20,12 +20,17 @@ Attack = `d20 + ability mod + PB + tier`; damage = `die + ability mod + tier` (t
 | `trident.json` | Trident L20823–20829 | trident 2 | 1d8 piercing | Thrown (20/60), Versatile (1d10) | Topple |
 | `longbow.json` | Longbow L20910–20917 (Martial Ranged, L20871) | bow 0 | 1d8 piercing | Ammunition (150/600), Heavy, Two-Handed | Slow |
 | `heavy_crossbow.json` | Heavy Crossbow L20899–20904 (Martial Ranged) | crossbow 0 | 1d10 piercing | Ammunition (100/400), Heavy, Loading, Two-Handed | Push |
+| `war_pick.json` | War Pick L20847–20853 (Martial Melee) | all six pickaxes 0 (**placeholder**, see open question 1) | 1d8 piercing | Versatile (1d10) | Sap |
+| `unarmed_strike.json` | Unarmed Strike L34496–34510 | empty hand, no tiers | 1 + STR bludgeoning | — | — |
+| `improvised_shovel.json`, `improvised_hoe.json` | Improvised Weapons L33632–33646 | six shovels / six hoes, all 0 (placeholder) | 1d4 bludgeoning / slashing, no PB | — | — |
 
 - Versatile 1d10 is never used while a shield is held (SRD versatile rule, user decision).
 - Piglins treat golden weapons as +1 (Gilded Affinity): a piglin stat-block trait, not weapon data.
 - Removed: `shortbow.json`, `light_crossbow.json`.
-- Kept, converted to v1 fields, **not decided**: `unarmed_strike.json` (tiers `{}`, SRD L34496–34510) and
-  `improvised_pickaxe/shovel/hoe.json` (1d4, no PB, SRD L33632–33646; tiers all 0 as a placeholder).
+- Removed: `improvised_pickaxe.json` (pickaxes = War Pick, round 2 answer 33).
+- Pickaxes = War Pick; shovels and hoes stay improvised (answer 33). Empty hand = Unarmed Strike 1 + STR, no tier
+  (answer 32). Other held items (stick, bone, fishing rod, …) are improvised (answer 34; no data file yet).
+- Durability is not lost per hit in combat; uses are counted and applied at the end of the encounter (answer 37).
 
 ## Armor (decided)
 
@@ -37,31 +42,29 @@ unarmored; turtle shell ranks like an iron helmet (no extra AC); elytra in the c
 |---|---|---|---|---|---|---|---|
 | 0 | `unarmored.json` | — (base AC rule L32689–32694) | none | 10 + Dex | — | — | none |
 | 1 | `leather.json` | Leather Armor L21025–21031 | light | 11 + Dex | — | — | 4 leather pieces |
-| 2 | `hide.json` | Hide Armor L21050–21056 | medium | 12 + Dex (max 2) | — | — | carved pumpkin; skeleton / wither skeleton skull; zombie / creeper / dragon / piglin head |
+| 2 | `hide.json` | Hide Armor L21050–21056 | medium | 12 + Dex (max 2) | — | — | carved pumpkin; skeleton / wither skeleton skull; zombie / creeper / dragon / piglin / player head |
 | 3 | `gold.json` | Ring Mail L21111–21117 (**lead proposal**) | heavy | 14 | — | disadvantage | 4 golden pieces |
 | 4 | `chainmail.json` | Scale Mail L21074–21080 | medium | 14 + Dex (max 2) | — | disadvantage | 4 chainmail pieces |
 | 5 | `iron.json` | Chain Mail L21123–21129 | heavy | 16 | 13 | disadvantage | 4 iron pieces + turtle_helmet |
 | 6 | `diamond.json` | Splint Armor L21135–21141 | heavy | 17 | 15 | disadvantage | 4 diamond pieces |
 | 7 | `netherite.json` | Plate Armor L21147–21153 | heavy | 18 | 15 | disadvantage | 4 netherite pieces |
-| — | `shield.json` | Shield L21167–21172 | shield | +2 | — | — | shield; `notes`: lost while a bow/crossbow is drawn/loaded; needs a free hand |
+| — | `shield.json` | Shield L21167–21172 | shield | +2 | — | — | shield; `notes`: lost while a bow/crossbow is drawn/loaded; needs a free hand; everyone trained |
 
 Removed (renamed by material): `chain_shirt.json`, `chain_mail.json`, `hide_armor.json`, `leather_armor.json`,
 `plate_armor.json`, `splint_armor.json`.
 
+- `minecraft:player_head` counts as Hide (answer 35; id checked in Items.java L1573 / Blocks.java L3011-3012).
+- Everyone counts as trained in armor and shields (answer 36; SRD L20982–20992 untrained penalties never apply yet).
+- Strength requirements and the Heavy weapon property use score = 10 + 2 × modifier and apply to mobs too (answer 5).
+- No copper armor (not in 1.21.1; user: ignore copper).
+
 ## Open questions (user)
 
-1. **Gold armor stats**: Ring Mail (AC 14, no Str requirement, Stealth disadvantage) is a lead proposal.
-2. **Unarmed strike** for empty hands: keep SRD 1 + STR bludgeoning with no tiers?
-3. **Tools** (pickaxes, shovels, hoes) are not in the tables. Keep improvised 1d4 without PB, damage types
-   piercing / bludgeoning / slashing, tier 0 for every material? Or material tiers, or a Weapon Equivalent
-   (SRD L33647–33650: e.g. pickaxe = War Pick)?
-4. **Player head** (`minecraft:player_head`) is a head but not a mob head; it is in no armor file. Hide too?
+1. **War Pick tiers**: all six pickaxes are tier 0 for now. Use the sword/axe tiers (wooden 0, golden 0, stone 1,
+   iron 2, diamond 3, netherite 4)?
+2. **Improvised tools (shovels, hoes)**: tiers are all 0 as a placeholder, and the damage types (shovel bludgeoning,
+   hoe slashing) were chosen by ewturnbase (SRD L33632–33646 leaves the type to the GM). Confirm or change?
+3. **Other held items** (answer 34: improvised): which damage type, and does a generic improvised fallback need its
+   own data file (none exists yet)?
+4. **Gold armor stats**: Ring Mail (AC 14, no Str requirement, Stealth disadvantage) is still a lead proposal.
 5. **Unarmored `srd_name`** is `null` (no SRD armor entry). OK?
-6. **Scores vs modifiers**: the SRD Heavy weapon property (L20335–20338: Disadvantage unless Str/Dex *score* ≥ 13)
-   and armor Strength requirements (Str 13 / 15) use scores, but v1 stat blocks give only modifiers. How should
-   the engine compare (e.g. mod +1 = score 12 or 13)? And should Heavy apply to mobs at all?
-7. **Copper armor**: pending per the Armor rule (none in 1.21.1); no file.
-8. **Other held items** (stick, bone, fishing rod, …) in melee: improvised fallback or unarmed strike?
-9. **Durability** inside encounters: keep vanilla loss?
-10. **Armor/shield training** (SRD L20982–20992: no shield AC and Str/Dex disadvantage without training): with no
-    classes yet, is everyone trained?

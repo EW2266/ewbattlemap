@@ -127,3 +127,57 @@ Attack rolls use `1d20 + Ability Mod + PB + Tier`. Damage rolls use `Base Die + 
 | **Allay** | Fey | 1/4 (`+2`) | `-3 / +3 / +0` | **AC:** 13 | **HP:** 20 | **Spark Touch:** `1` Force | **Fly 30 ft. (Hover).** **Item Fetcher:** Collects matching dropped items within `30 ft.` and delivers them to its bonded creature or note block. |
 | **Strider** | Monstrosity *(Nether)* | 1/2 (`+2`) | `+1 / +0 / +2` | **AC:** 11 | **HP:** 20 | **Leg Kick:** `1d6 + STR` Bludgeoning | **Lava Walker:** Walks across lava as solid ground; **Cold Vulnerability:** Takes `5` Cold damage per turn outside lava/warmth unless ridden with Warped Fungus on a Stick. |
 | **Parrot** (user: parrot only) | Beast | 1/8 (`+2`) | `-3 / +3 / +0` | **AC:** 12 | **HP:** 6 | **Beak:** `1` Piercing | **Fly 25 ft.** **Mimicry:** Imitates nearby mob sounds and dances near jukeboxes. |
+
+## Round 2 answers (user, 2026-12-16) — numbers refer to docs/proposals/v1-open-questions.md
+1. Add a `speed_ft` value per mob = converted vanilla movement speed (rule below). Fly/swim-only mobs: slow land
+   speed, never 0 (minimum 5 ft).
+2. INT/WIS/CHA, saves, skills, passive Perception: lead decides from CR (rule below).
+3. Initiative = DEX modifier.
+4. Attacks with no ability: to-hit = PB only.
+5. Score from modifier = 10 + 2 × mod. Heavy property and STR requirements apply to mobs too.
+6. HP = base max health (zombie leaders' bonus ignored).
+7/8. One damage type each: Creeper Fire; Evoker fangs Piercing; Dragon breath Force; Enderman water Force;
+   Sunlight Radiant; Snowball Cold; lasers Force. "A / B" attacks are ONE attack. (Other dual types: still open.)
+9. Save attacks: no damage on a successful save.
+10. Ranged effects use an attack roll (to-hit); if it hits, the target then makes the save for the rider effect.
+11. "+N" (Blaze, Shulker, Wither) is the ability modifier.
+12. Blaze volley / Wither skulls: one action = 3 attacks.
+13. Durations: vanilla time converted to rounds (lead rule below).
+14. Cave Spider: no extra poison damage; a CON save (DC 11) or Poisoned.
+15. "2x" = SRD Vulnerability.
+16. Cow/mooshroom/pig/sheep CR: lead decides by health.
+17. Villager and wandering trader: NO attack. Their only combat action is to flee (= Dash). The wandering trader can
+    also drink an invisibility potion.
+18. Ghast Fiend; Silverfish Monstrosity; Endermite Aberration.
+19. Slime / magma cube: follow Minecraft size rules, a different CR per size.
+20. Summoned Vexes join the encounter. Illusioner: one bonus action does both.
+21. Witch: one potion per turn, picked freely.
+22. Legendary action options: decided later (lead must remind the user).
+23. Elder Guardian: follow vanilla, lead decides (below).
+24. Variants (killer rabbit, panda temperaments, screaming goat): own stat blocks.
+25. Horses: see open follow-up.
+26. Add vanilla undead immunities (poison immunity + Poisoned condition for all undead; fire immunity where vanilla
+    makes the entity fire-immune: wither skeleton, zombified piglin, zoglin, wither).
+27. Mobs only enter an encounter when a player is involved (already true). Bees lose the sting (follow-up on death timing).
+28. Alternate ACs as traits: OK.  29. Snow golem: Cold only.  30. Frog: melee, 10 ft reach.  31. Bee tag: insect.
+32. Empty hand: Unarmed Strike 1 + STR, no tier.
+33. Tools improvised, EXCEPT pickaxes = War Pick (SRD 1d8 piercing, Versatile 1d10, Sap; L20847).
+34. Other held items: improvised.  35. Player head = Hide.  36. Everyone counts as trained (armor, shields).
+37. Durability is NOT lost per hit during combat; it is applied at the end of combat from counted uses.
+38. Passive mobs: shorter turn limit (1 s); passive mobs that wander into range mid-combat join.
+
+## Lead rules for delegated answers (2026-12-16; user may override)
+- **Speed (1):** vanilla ground speed relative to a walking player: ratio = (attr × goal_modifier)² / 0.1
+  (Mob.setSpeed also sets zza = speed, Mob.java L557-560; player walks with speed 0.1 and input 1.0).
+  speed_ft = 30 × ratio, rounded to the nearest 5, minimum 5. goal_modifier = the speed modifier of the mob's main
+  chase/attack goal for hostiles, of its random-stroll goal otherwise (cite the goal line). Fly/swim speeds: same
+  conversion from FLYING_SPEED or the swim control, stored as traits.
+- **Mental stats (2):** CR 0–1/8: INT −4, WIS 0, CHA −3 (beasts) / −1 (others); CR 1/4–2: INT −2…0 by type, WIS +1,
+  CHA −1; CR 3–9: WIS +2; CR 10+: WIS +3, CHA +2. No save or skill proficiencies unless the table names one;
+  passive Perception = 10 + WIS. (Workers apply this table; humanoids/fiends/fey get INT 0.)
+- **Durations (13):** 1 round = 6 s (SRD). rounds = ceil(vanilla ticks / 120), minimum 1.
+- **CR by health (16):** sheep (8 HP) CR 1/8; cow, mooshroom, pig (10 HP) CR 1/4.
+- **Elder Guardian (23):** laser like the guardian's but charges faster (vanilla 60 vs 80 ticks); swim speed by the
+  speed rule; Mining Fatigue aura as in vanilla: range 50 blocks (250 ft), applied every 1200 ticks, lasts 6000 ticks
+  (ElderGuardian.java L66-68) → Disadvantage on attack rolls (vanilla mining fatigue also slows attacks); no
+  movement penalty (vanilla has none).

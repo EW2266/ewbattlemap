@@ -40,6 +40,7 @@ or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `bu
   "strength_requirement": 13,              // null if none; below it: speed -10 ft
   "stealth_disadvantage": true,
   "ac_bonus": null,                        // shields: 2 (shields have base_ac/dex_cap/rank null)
+  "notes": null,                           // optional free-text rules (e.g. the shield drawn-bow rule)
   "items": ["minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots"],
   "source": "..."
 }
@@ -101,3 +102,15 @@ Stat block encodings (added after the M2c mob run):
 - The listed natural attack is used when the mob is unarmed; a mob holding a weapon uses the weapon instead
   (plus any chassis damage riders from its traits).
 - Values the tables don't give (speed, INT/WIS/CHA, saves, skills) are `null` — open questions for the user.
+
+**v1.1 additions (round 2 answers, 2026-12-16):**
+- Variants: `stat_block/<entity_path>__<variant>.json` with `"variant": "<name>"` (e.g. `rabbit__killer`,
+  `slime__size_1`, `panda__aggressive`, `goat__screaming`). The base file has `"variant": null`. The engine picks the
+  variant from vanilla state (slime size, rabbit type, panda gene, goat screaming flag).
+- `speed_ft` is required (never null, never 0); `initiative_bonus` = DEX mod; INT/WIS/CHA filled by the lead rule.
+- Attacks: `damage_type` is always ONE type. `"ability": null` → to-hit = PB only. Ranged effects: attack roll first,
+  then `"rider_save": {"ability": "con", "dc": 11, "effect": "poisoned", "rounds": 1}` on a hit (null if none).
+  Save attacks: no damage on a success. Durations in rounds (1 round = 6 s = 120 ticks, rounded up).
+- Creatures with no attack (villager, wandering trader): `attacks: []`, trait `flee` (Dash is their action).
+- Weapons: `pickaxe` items → `war_pick.json`. Durability: not lost per hit in combat; counted and applied at the
+  end of the encounter. Everyone counts as trained in armor and shields (no classes yet).

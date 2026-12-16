@@ -22,6 +22,15 @@ public final class EncounterSettings {
     /** {@code encounter.mobTurnTickLimit}: a mob's turn lasts at most this many ticks of live AI. */
     public static volatile int mobTurnTickLimit = 60;
 
+    /**
+     * {@code encounter.passiveMobTurnTickLimit}: turn length for a non-hostile participant with no target (passive mobs
+     * never attack, so they would always use the full limit; user decision 2026-12-16: 1 s).
+     */
+    public static volatile int passiveMobTurnTickLimit = 20;
+
+    /** {@code encounter.joinScanIntervalTicks}: how often mobs that wander into range mid-combat are added. */
+    public static volatile int joinScanIntervalTicks = 20;
+
     /** {@code encounter.mobAttackGraceTicks}: after a mob's attack attempt, AI keeps running this long, then re-freezes. */
     public static volatile int mobAttackGraceTicks = 10;
 

@@ -275,8 +275,31 @@ public final class EncounterManager {
 
     static void tick(MinecraftServer server) {
         lastTick = server.getTickCount();
-        for (CombatEncounter enc : List.copyOf(ENCOUNTERS)) enc.tick(lastTick);
+        for (CombatEncounter enc : List.copyOf(ENCOUNTERS)) {
+            enc.tick(lastTick);
+            if (!enc.isEnded() && lastTick % EncounterSettings.joinScanIntervalTicks == 0) scanLateJoiners(enc);
+        }
         ENCOUNTERS.removeIf(CombatEncounter::isEnded);
+    }
+
+    /**
+     * Mobs that wander into range of a running encounter join it (user decision 2026-12-16: passive mobs too).
+     * Hostility uses the same rule as {@link #gather}.
+     */
+    static void scanLateJoiners(CombatEncounter enc) {
+        double r = EncounterSettings.radius;
+        List<Entity> anchors = List.copyOf(enc.members());
+        for (Entity anchor : anchors) {
+            if (!(anchor instanceof ServerPlayer)) continue;
+            for (Mob mob : enc.level().getEntitiesOfClass(Mob.class, anchor.getBoundingBox().inflate(r), e ->
+                    e.isAlive() && find(e).isEmpty() && Objects.equals(enc.testGroup(), testGroup(e))
+                        && e.distanceToSqr(anchor) <= r * r)) {
+                LivingEntity target = mob.getTarget();
+                boolean hostile = (target instanceof ServerPlayer && enc.contains(target))
+                    || (mob instanceof Enemy && !(mob instanceof NeutralMob neutral && !neutral.isAngry()));
+                enc.join(mob, hostile);
+            }
+        }
     }
 
     /** Ends every encounter (server stop). */

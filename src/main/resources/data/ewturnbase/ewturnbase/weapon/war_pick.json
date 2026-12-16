@@ -1,0 +1,22 @@
+{
+  "srd_name": "War Pick",
+  "category": "martial_melee",
+  "damage": "1d8",
+  "damage_type": "piercing",
+  "properties": [
+    "versatile"
+  ],
+  "versatile_damage": "1d10",
+  "range_ft": null,
+  "mastery": "sap",
+  "tiers": {
+    "minecraft:wooden_pickaxe": 0,
+    "minecraft:golden_pickaxe": 0,
+    "minecraft:stone_pickaxe": 0,
+    "minecraft:iron_pickaxe": 0,
+    "minecraft:diamond_pickaxe": 0,
+    "minecraft:netherite_pickaxe": 0
+  },
+  "riders": [],
+  "source": "SRD 5.2.1, Weapons table (Martial Melee Weapons, L20654), srd-5.2.1.txt L20847-20853; pickaxes = War Pick: user round 2 answer 33 (docs/design-input/mob-tables-2026-12-16.md L164). Tiers all 0 as placeholder. OPEN QUESTION: War Pick tiers like swords (wooden/golden 0, stone 1, iron 2, diamond 3, netherite 4)?"
+}
