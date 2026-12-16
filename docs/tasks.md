@@ -54,3 +54,7 @@ Status: todo / doing (agent) / review / done
 - [ ] Mob movement limited to its speed budget on its turn (vanilla AI moves freely within the tick limit)
 - [ ] Wire stat_block/weapon/armor JSON loaders (v1 data in place; open questions: docs/proposals/v1-open-questions.md)
 - [ ] First client playtest (nothing client-side has run yet): freeze visuals, movement HUD/lock/FOV, rubber-banding
+
+## Late milestone (after basic view + attacks are done) — user decision 2026-12-16
+- [ ] Legendary action OPTIONS for Ender Dragon, Wither, Warden, Elder Guardian (counts already set: 3/3, 3/3,
+      2/2, 1/1). Lead must bring a proposal to the user at that point.

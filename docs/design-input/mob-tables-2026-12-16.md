@@ -182,3 +182,35 @@ Attack rolls use `1d20 + Ability Mod + PB + Tier`. Damage rolls use `Base Die + 
   speed rule; Mining Fatigue aura as in vanilla: range 50 blocks (250 ft), applied every 1200 ticks, lasts 6000 ticks
   (ElderGuardian.java L66-68) → Disadvantage on attack rolls (vanilla mining fatigue also slows attacks); no
   movement penalty (vanilla has none).
+
+## Round 3 answers (user, 2026-12-16) — numbers refer to docs/proposals/v1.1-open-questions.md
+1. Every mob that can attack uses its chase/attack speed. 2. Fly/swim: lead decides from vanilla (rule below).
+3. Chasing state counts; base slime/magma files = size 4. (Skeleton bow vs melee: asked again.)
+4. Wither is fly-only (land 5 ft); guardian land 5 ft.
+5. Dragon Bite/Claw slashing; Llama Spit bludgeoning, range from vanilla; Panda bludgeoning; cow row bludgeoning.
+6. No damage on a successful save — overrides "half on success" in the tables (creeper, witch Harming, spider poison).
+7. Missing ranges: lead decides from vanilla.  8. Missing DCs: 8 + PB + ability mod.
+9. Shulker "+2" = CON; killer rabbit "+2" is an ability modifier; Blaze/Wither melee hit once.
+10. Bee poison: CON save (no extra damage), like the cave spider.  11. Missing amounts: lead decides from vanilla.
+12. Durations: vanilla.  13. Witch: one potion per turn, thrown OR drunk.
+14. Slime/magma CR per size as proposed (slime 0 / 1/8 / 1/2, magma 1/8 / 1/4 / 1); damage scales with size as in
+    vanilla; split count as in vanilla (2–4).
+15. Add fire immunity for ghast, vex, shulker, warden, ender dragon.
+16. Villager/trader PB +2; trader's invisibility potion costs an Action (one use per turn).
+17. Bee dies at a random time within 5 rounds after stinging; never regains the sting.
+18. Mount trait only on skeleton horse.  19. Variants (other panda genes, playful/aggressive, screaming goat, killer
+    rabbit AC): lead decides from vanilla.  20. Elder Guardian aura: players only; swim speed as in vanilla.
+21. War Pick tiers like swords; gold = Ring Mail 14 confirmed.  22. Improvised types: lead decides.
+- Legendary action options: a LATE milestone task, after the basic view and attacks are done.
+
+## Lead rules for round 3 delegated answers
+- **Fly/swim speed (2, 20):** ft = 30 × (vanilla blocks per second ÷ 4.317), nearest 5, min 5, where blocks per second
+  is the mob's real cruising/chase speed from its move control (FlyingMoveControl, swim controls, custom phantom/ghast/
+  dragon movement) — cite the lines. The user's printed values (bee 30, bat 20, allay 30, parrot 25, dolphin 60,
+  guardian 40) stay.
+- **Ranges (7, 5):** range_ft = 5 × the vanilla attack/goal range in blocks (normal); long = 2× normal unless vanilla
+  has a hard limit (then long = normal). Cite the goal line.
+- **Amounts (11):** convert vanilla numbers: half-hearts → HP 1:1; effect levels per vanilla; cite lines.
+- **Variants (19):** stats from vanilla differences only (e.g. panda gene behaviour, killer rabbit armor/attack);
+  anything with no vanilla difference = same as the parent.
+- **Improvised (22):** shovel bludgeoning, hoe slashing, any other held item bludgeoning (`improvised_other.json`).
