@@ -1,26 +1,27 @@
 {
   "entity": "minecraft:wither_skeleton",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "undead",
   "tags": [],
   "ac": 13,
-  "speed_ft": null,
+  "speed_ft": 25,
   "ability_mods": {
     "str": 3,
     "dex": 1,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [
@@ -28,7 +29,9 @@
     "necrotic",
     "poison"
   ],
-  "condition_immunities": [],
+  "condition_immunities": [
+    "poisoned"
+  ],
   "attacks_per_action": 1,
   "attacks": [
     {
@@ -40,7 +43,13 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": "Necrotic Touch: +1d6 necrotic",
+      "rider_save": {
+        "ability": "con",
+        "dc": 12,
+        "effect": "max_hp_reduction",
+        "rounds": 2
+      }
     }
   ],
   "traits": [
@@ -50,10 +59,10 @@
     },
     {
       "id": "necrotic_touch",
-      "summary": "Its unarmed and melee attacks deal +1d6 necrotic damage and reduce the target's max HP on a failed DC 12 CON save."
+      "summary": "Its unarmed and melee attacks deal +1d6 necrotic damage; on a hit, DC 12 CON save or the target's max HP is reduced (amount OPEN) for 2 rounds (vanilla Wither effect 200 ticks, monster/WitherSkeleton.java L93)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java:83-84 adds none; build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:167. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java:83-84 adds none; build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:167. speed_ft 25: attr 0.25 x goal modifier 1.2 -> (0.25x1.2)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java L84 (MOVEMENT_SPEED 0.25), L50 (MeleeAttackGoal 1.2; spawns with a stone sword, monster/WitherSkeleton.java L71)). Alternative: with a bow the RangedBowAttackGoal 1.0 (L49) applies: 20 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, undead); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L54 (ewturnbase original; values as given by the user 2026-12-16)"
 }

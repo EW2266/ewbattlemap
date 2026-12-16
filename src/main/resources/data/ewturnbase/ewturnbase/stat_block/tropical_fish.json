@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:tropical_fish",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "aquatic"
   ],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -4,
     "dex": 2,
     "con": -1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 0,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "0",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,10 +39,15 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+    },
     {
       "id": "aquatic_only",
       "summary": "Suffocates out of water."
@@ -52,6 +58,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:158). Shared row with cod and salmon.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cod / Salmon / Tropical Fish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:158). Shared row with cod and salmon. Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cod / Salmon / Tropical Fish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

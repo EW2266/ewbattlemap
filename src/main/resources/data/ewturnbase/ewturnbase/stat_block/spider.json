@@ -1,26 +1,27 @@
 {
   "entity": "minecraft:spider",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "beast",
   "tags": [],
   "ac": 14,
-  "speed_ft": null,
+  "speed_ft": 25,
   "ability_mods": {
     "str": 2,
     "dex": 3,
     "con": 1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -36,7 +37,8 @@
       "range_ft": null,
       "damage": "1d8",
       "damage_type": "piercing",
-      "extra": "+2d6 poison (CON DC 11 half)"
+      "extra": "+2d6 poison (CON DC 11 half)",
+      "rider_save": null
     },
     {
       "name": "Web",
@@ -47,7 +49,13 @@
       "range_ft": null,
       "damage": "0",
       "damage_type": null,
-      "extra": "Recharge 5-6; restrains target (DC 12 STR to escape); range and attack ability not given"
+      "extra": "Recharge 5-6; ranged attack roll (answer 10), to-hit PB only (answer 4); on a hit the target is Restrained; DC 12 STR to escape (table); whether an on-hit save exists and its DC: OPEN; range not given",
+      "rider_save": {
+        "ability": "str",
+        "dc": null,
+        "effect": "restrained",
+        "rounds": null
+      }
     }
   ],
   "traits": [
@@ -61,6 +69,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 16: build/mcsrc/net/minecraft/world/entity/monster/Spider.java:86-87. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 16: build/mcsrc/net/minecraft/world/entity/monster/Spider.java:86-87. speed_ft 25: attr 0.3 x goal modifier 1.0 -> (0.3x1.0)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Spider.java L87 (MOVEMENT_SPEED 0.3), L58 + L183 (SpiderAttackGoal = MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, beast); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L37 (ewturnbase original; values as given by the user 2026-12-16)"
 }

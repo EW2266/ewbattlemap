@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:frog",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "amphibious"
   ],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -2,
     "dex": 3,
     "con": 0,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 0,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/8",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,10 +39,15 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+    },
     {
       "id": "amphibious_high_leap",
       "summary": "Amphibious; jump distance doubled (20 ft. vertical/horizontal)."
@@ -52,6 +58,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:290). Tongue Lash '(10 ft.)' encoded as melee reach 10 ft; could be a range instead (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Frog'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:290). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:289) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/FrogAi.java:108 RandomStroll.stroll) x move-control factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:112 SmoothSwimmingMoveControl outside-water factor 0.1) = 0.1; 300 x 0.1^2 = 3.00 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tongue Lash: melee, 10 ft reach (answer 30).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Frog'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

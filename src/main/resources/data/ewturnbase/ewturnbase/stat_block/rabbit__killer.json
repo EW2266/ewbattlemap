@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:rabbit",
+  "variant": "killer",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 12,
+  "speed_ft": 55,
+  "ability_mods": {
+    "str": -4,
+    "dex": 3,
+    "con": -1,
+    "int": -4,
+    "wis": 0,
+    "cha": -3
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite",
+      "kind": "melee",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+2",
+      "damage_type": "piercing",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "leaper",
+      "summary": "High jump mobility."
+    },
+    {
+      "id": "hostile",
+      "summary": "Hostile: attacks players and wolves on sight."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269). Killer Rabbit (vanilla Rabbit.Variant.EVIL). Bite '1d6 + 2 Piercing' encoded as written: damage 1d6+2, ability null (question: is +2 an ability mod?). Vanilla gives it armor 8 and +5 attack damage (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:78-80, :355-362); AC kept at the rabbit's 12 (table gives none). Speed 55 ft (lead rule, hostile -> chase goal): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269) x MeleeAttackGoal 1.4 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:357) = 0.42; 300 x 0.42^2 = 52.92 -> 55 ft (rabbits move by jumps, RabbitMoveControl Rabbit.java:481-495). Other values as the rabbit row (question). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Rabbit'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+}

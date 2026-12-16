@@ -1,30 +1,35 @@
 {
   "entity": "minecraft:husk",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "undead",
   "tags": [],
   "ac": 8,
-  "speed_ft": null,
+  "speed_ft": 15,
   "ability_mods": {
     "str": 1,
     "dex": -2,
     "con": 3,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [],
-  "condition_immunities": [],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
   "attacks_per_action": 1,
   "attacks": [
     {
@@ -36,7 +41,13 @@
       "range_ft": null,
       "damage": "1d4",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": "Parched Touch: on a hit, CON DC 11 or 1 level of Exhaustion (Hunger)",
+      "rider_save": {
+        "ability": "con",
+        "dc": 11,
+        "effect": "exhaustion",
+        "rounds": null
+      }
     }
   ],
   "traits": [
@@ -50,10 +61,10 @@
     },
     {
       "id": "parched_touch",
-      "summary": "Its melee hits force a DC 11 CON save or the target gains 1 level of Exhaustion (Hunger)."
+      "summary": "Its melee hits force a DC 11 CON save or the target gains 1 level of Exhaustion (Hunger). How it is removed: OPEN (vanilla Hunger lasts 140 x effective difficulty ticks, monster/Husk.java L58-60)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:123 uses Zombie.createAttributes (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127). Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:123 uses Zombie.createAttributes (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127). Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java L123 (Zombie.createAttributes: monster/Zombie.java L123, 0.23); goals inherited from Zombie, monster/Zombie.java L110 (ZombieAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, undead); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L30 (ewturnbase original; values as given by the user 2026-12-16)"
 }

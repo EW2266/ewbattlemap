@@ -172,9 +172,10 @@ Attack rolls use `1d20 + Ability Mod + PB + Tier`. Damage rolls use `Base Die + 
   speed_ft = 30 × ratio, rounded to the nearest 5, minimum 5. goal_modifier = the speed modifier of the mob's main
   chase/attack goal for hostiles, of its random-stroll goal otherwise (cite the goal line). Fly/swim speeds: same
   conversion from FLYING_SPEED or the swim control, stored as traits.
-- **Mental stats (2):** CR 0–1/8: INT −4, WIS 0, CHA −3 (beasts) / −1 (others); CR 1/4–2: INT −2…0 by type, WIS +1,
-  CHA −1; CR 3–9: WIS +2; CR 10+: WIS +3, CHA +2. No save or skill proficiencies unless the table names one;
-  passive Perception = 10 + WIS. (Workers apply this table; humanoids/fiends/fey get INT 0.)
+- **Mental stats (2), complete rule (revised 2026-12-16):** INT: humanoid/fiend/fey/dragon/aberration 0 (+1 at
+  CR 3+), monstrosity/elemental/giant −2, beast/undead/construct/ooze −4. WIS: CR < 1/4 → 0, 1/4–2 → +1, 3–9 → +2,
+  10+ → +3. CHA: beasts −3; others CR ≤ 2 → −1, 3–9 → 0, 10+ → +2. No save/skill proficiencies unless the table
+  names one; passive Perception = 10 + WIS.
 - **Durations (13):** 1 round = 6 s (SRD). rounds = ceil(vanilla ticks / 120), minimum 1.
 - **CR by health (16):** sheep (8 HP) CR 1/8; cow, mooshroom, pig (10 HP) CR 1/4.
 - **Elder Guardian (23):** laser like the guardian's but charges faster (vanilla 60 vs 80 ticks); swim speed by the

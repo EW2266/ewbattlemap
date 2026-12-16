@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:goat",
+  "variant": "screaming",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 11,
+  "speed_ft": 10,
+  "ability_mods": {
+    "str": 1,
+    "dex": 2,
+    "con": 1,
+    "int": -4,
+    "wis": 1,
+    "cha": -3
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Ram",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "sure_footed",
+      "summary": "Advantage on saves/checks against being knocked Prone or pushed off ledges."
+    },
+    {
+      "id": "screaming_variant",
+      "summary": "Louder aggro/knockback force (as written; combat effect open)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/goat/Goat.java:120). Speed 10 ft (lead speed rule): MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/goat/Goat.java:120) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/goat/GoatAi.java:103 RandomStroll.stroll) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Screaming goat (vanilla isScreamingGoat, build/mcsrc/net/minecraft/world/entity/animal/goat/Goat.java:89). Numbers as the goat row; vanilla screaming goats ram more often (100-300 vs 600-6000 ticks, build/mcsrc/net/minecraft/world/entity/animal/goat/GoatAi.java:50-51) (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Goat'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+}

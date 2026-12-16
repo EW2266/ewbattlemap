@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:dolphin",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "aquatic"
   ],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": 2,
     "dex": 3,
     "con": 1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1d6",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -60,6 +62,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Dolphin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:152 RandomSwimmingGoal) x move-control factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:73 SmoothSwimmingMoveControl outside-water factor 0.1) = 0.12; 300 x 0.12^2 = 4.32 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Swim 60 ft as printed in the table; the lead rule with the in-water move-control step (setSpeed = 1.2 x 1.0 x 0.02, zza = 1.2; build/mcsrc/net/minecraft/world/entity/ai/control/SmoothSwimmingMoveControl.java tick) gives 300 x 0.024 x 1.2 = 8.6 -> 10 ft; on the attribute alone 432 ft (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Dolphin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

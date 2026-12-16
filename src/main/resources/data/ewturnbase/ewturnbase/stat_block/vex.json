@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:vex",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "spirit"
   ],
   "ac": 14,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -2,
     "dex": 3,
     "con": 0,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": 0,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "necrotic",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -48,10 +50,10 @@
     },
     {
       "id": "fly",
-      "summary": "Fly 30 ft. (hover)."
+      "summary": "Fly 30 ft (hover), as given by the table. The speed rule has no input: VexMoveControl adds velocity directly (build/mcsrc/.../monster/Vex.java L310-330)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 14: build/mcsrc/net/minecraft/world/entity/monster/Vex.java:98-99. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 14: build/mcsrc/net/minecraft/world/entity/monster/Vex.java:98-99. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/monster/Vex.java L78 (no gravity), L310-330 (VexMoveControl adds velocity directly, default MOVEMENT_SPEED 0.7 (ai/attributes/Attributes.java L116) is never read; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, fey).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L41 (ewturnbase original; values as given by the user 2026-12-16)"
 }

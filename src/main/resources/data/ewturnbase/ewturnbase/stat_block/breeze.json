@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:breeze",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "air"
   ],
   "ac": 15,
-  "speed_ft": null,
+  "speed_ft": 45,
   "ability_mods": {
     "str": 0,
     "dex": 3,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -2,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1d6",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Wind Charge",
@@ -49,7 +51,13 @@
       "range_ft": null,
       "damage": "1d4",
       "damage_type": "bludgeoning",
-      "extra": "Action; +15 ft knockback; 10-ft AoE; range, attack ability and whether it is an attack roll or save not given"
+      "extra": "Action; ranged attack roll (answer 10), to-hit PB only (answer 4); on a hit +15 ft knockback (save ability/DC not given: OPEN); 10-ft AoE; range not given",
+      "rider_save": {
+        "ability": null,
+        "dc": null,
+        "effect": "knockback_15ft",
+        "rounds": null
+      }
     }
   ],
   "traits": [
@@ -59,6 +67,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 30: build/mcsrc/net/minecraft/world/entity/monster/breeze/Breeze.java:59-62. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 30: build/mcsrc/net/minecraft/world/entity/monster/breeze/Breeze.java:59-62. speed_ft 45: attr 0.63 x goal modifier 0.6 -> (0.63x0.6)^2/0.1 x 30 = 42.87 ft (build/mcsrc/net/minecraft/world/entity/monster/breeze/Breeze.java L61 (MOVEMENT_SPEED 0.63); brain AI: monster/breeze/Slide.java L56 (WalkTarget speed 0.6 = BreezeAi.java L31 SPEED_MULTIPLIER_WHEN_SLIDING)). Alternative: it also long-jumps (monster/breeze/LongJump.java), not converted. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, elemental); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L48 (ewturnbase original; values as given by the user 2026-12-16)"
 }

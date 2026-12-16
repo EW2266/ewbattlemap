@@ -1,26 +1,27 @@
 {
   "entity": "minecraft:rabbit",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "beast",
   "tags": [],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 10,
   "ability_mods": {
     "str": -4,
     "dex": 3,
     "con": -1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 0,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "0",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -36,7 +37,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -50,6 +52,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269). Killer rabbit is a variant of minecraft:rabbit, not its own entity id; its bite is only in the trait text (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Rabbit'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269). Speed 10 ft (lead speed rule): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269) x goal modifier 0.6 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:106 WaterAvoidingRandomStrollGoal) = 0.18; 300 x 0.18^2 = 9.72 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Rabbit'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

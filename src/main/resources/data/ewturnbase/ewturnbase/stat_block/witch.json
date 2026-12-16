@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:witch",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "outcast"
   ],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 20,
   "ability_mods": {
     "str": 0,
     "dex": 2,
     "con": 1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": 0,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Harming",
@@ -52,7 +54,8 @@
       },
       "damage": "2d8",
       "damage_type": "necrotic",
-      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; half on success"
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; half on success (as written in the table)",
+      "rider_save": null
     },
     {
       "name": "Poison",
@@ -66,7 +69,8 @@
       },
       "damage": "1d4",
       "damage_type": "poison",
-      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; Poisoned + 1d4 poison per turn; negates on success; duration not given"
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; Poisoned + 1d4 poison per turn; negates on success; 8 rounds (vanilla Potion of Poison 900 ticks, item/alchemy/Potions.java L68)",
+      "rider_save": null
     },
     {
       "name": "Slowness",
@@ -80,7 +84,8 @@
       },
       "damage": "0",
       "damage_type": null,
-      "extra": "Alchemical Arsenal (Action); SAVE DEX DC 13; 20-ft range, 10-ft radius; speed halved; negates on success; duration not given"
+      "extra": "Alchemical Arsenal (Action); SAVE DEX DC 13; 20-ft range, 10-ft radius; speed halved; negates on success; 15 rounds (vanilla Potion of Slowness 1800 ticks, item/alchemy/Potions.java L41)",
+      "rider_save": null
     },
     {
       "name": "Weakness",
@@ -94,20 +99,21 @@
       },
       "damage": "0",
       "damage_type": null,
-      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; target's melee damage -1d4; negates on success; duration not given"
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; target's melee damage -1d4; negates on success; 15 rounds (vanilla Potion of Weakness 1800 ticks, item/alchemy/Potions.java L83)",
+      "rider_save": null
     }
   ],
   "traits": [
     {
       "id": "alchemical_arsenal",
-      "summary": "Action: throws one potion (Harming, Poison, Slowness or Weakness) at a point within 20 ft, 10-ft radius, DC 13; see attacks."
+      "summary": "Action: throws one potion per turn, picked freely (user answer 21): Harming, Poison, Slowness or Weakness, at a point within 20 ft, 10-ft radius, DC 13; see attacks. Vanilla splash durations shrink with distance from the impact (projectile/ThrownPotion.java L143-151); the full duration is used here."
     },
     {
       "id": "brewed_draughts",
-      "summary": "Bonus Action: drinks Instant Health (2d4 + 2 HP), Fire Resistance, Water Breathing or Swiftness (+10 ft speed)."
+      "summary": "Bonus Action: drinks Instant Health (2d4 + 2 HP), Fire Resistance, Water Breathing or Swiftness (+10 ft speed); the last three last 30 rounds (vanilla 3600 ticks, item/alchemy/Potions.java L30, L60, L34)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 26: build/mcsrc/net/minecraft/world/entity/monster/Witch.java:107-108. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 26: build/mcsrc/net/minecraft/world/entity/monster/Witch.java:107-108. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Witch.java L108 (MOVEMENT_SPEED 0.25), L66 (RangedAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, humanoid).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L46 (ewturnbase original; values as given by the user 2026-12-16)"
 }

@@ -1,26 +1,27 @@
 {
   "entity": "minecraft:chicken",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "beast",
   "tags": [],
   "ac": 10,
-  "speed_ft": null,
+  "speed_ft": 20,
   "ability_mods": {
     "str": -4,
     "dex": 1,
     "con": -1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 0,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "0",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -36,7 +37,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -46,6 +48,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 4 (build/mcsrc/net/minecraft/world/entity/animal/Chicken.java:72).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Chicken'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 4 (build/mcsrc/net/minecraft/world/entity/animal/Chicken.java:72). Speed 20 ft (lead speed rule): MOVEMENT_SPEED 0.25 (build/mcsrc/net/minecraft/world/entity/animal/Chicken.java:72) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Chicken.java:61 WaterAvoidingRandomStrollGoal) = 0.25; 300 x 0.25^2 = 18.75 ft -> 20 ft. INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Chicken'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

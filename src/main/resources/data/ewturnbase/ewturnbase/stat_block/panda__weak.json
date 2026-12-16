@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:panda",
+  "variant": "weak",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 11,
+  "speed_ft": 5,
+  "ability_mods": {
+    "str": 2,
+    "dex": -1,
+    "con": 2,
+    "int": -4,
+    "wis": 1,
+    "cha": -3
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": -1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite / Slam",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": null,
+      "extra": "damage type as written 'Bludgeoning/Piercing'",
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "weak",
+      "summary": "Weak: 10 HP."
+    },
+    {
+      "id": "bamboo_affinity",
+      "summary": "Consumes bamboo to recover 1d6 HP."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Panda.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/animal/Panda.java:291-292); weak panda 10 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:625). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.15 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:292) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:287 WaterAvoidingRandomStrollGoal) = 0.15; 300 x 0.15^2 = 6.75 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Bite / Slam damage type 'Bludgeoning/Piercing' still open: damage_type null. Panda gene 'weak' (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:730-737). Other numbers as the panda row (question). Vanilla max_health 10 for weak pandas (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:624-625); max_hp_level1 'vanilla' covers it.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Panda'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+}

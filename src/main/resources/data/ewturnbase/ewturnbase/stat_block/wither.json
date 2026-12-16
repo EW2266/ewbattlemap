@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:wither",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,26 +9,31 @@
     "titan"
   ],
   "ac": 17,
-  "speed_ft": null,
+  "speed_ft": 110,
   "ability_mods": {
     "str": 5,
     "dex": 2,
     "con": 5,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 3,
+    "cha": 2
   },
   "proficiency_bonus": 5,
   "challenge_rating": "15",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 13,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [],
-  "condition_immunities": [],
-  "attacks_per_action": 1,
+  "immunities": [
+    "fire",
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
+  "attacks_per_action": 3,
   "attacks": [
     {
       "name": "Body Slam",
@@ -38,18 +44,25 @@
       "range_ft": null,
       "damage": "2d6",
       "damage_type": "necrotic",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Wither Skull",
       "kind": "ranged",
-      "ability": null,
+      "ability": "str",
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "2d8+5",
+      "damage": "2d8",
       "damage_type": "necrotic",
-      "extra": "Three Wither Skulls: 2d8 + 5 necrotic each (as written) + max HP drain; range, attack ability and drain amount not given"
+      "extra": "One action = 3 Wither Skull attacks (answer 12); ranged attack roll; table '2d8 + 5': +5 = ability modifier (answer 11), STR is the only contract-legal match (CON +5 also matches) - confirm; on a hit max HP drain (amount, save and duration OPEN; vanilla Wither II 200 ticks Normal / 800 ticks Hard = 2 / 7 rounds, projectile/WitherSkull.java L80-90); range not given",
+      "rider_save": {
+        "ability": null,
+        "dc": null,
+        "effect": "max_hp_drain",
+        "rounds": null
+      }
     }
   ],
   "traits": [
@@ -66,18 +79,22 @@
       "summary": "Immune to projectiles while below 50% HP."
     },
     {
-      "id": "three_wither_skulls",
-      "summary": "Fires three Wither Skulls (2d8 + 5 necrotic each) with max HP drain."
-    },
-    {
       "id": "dash_and_shatter",
       "summary": "Moves 30 ft and breaks non-obsidian blocks."
+    },
+    {
+      "id": "multiattack_rule",
+      "summary": "Action: Three Wither Skulls = 3 Wither Skull attacks (user answer 12). Whether Body Slam is also made 3 times per action, or once: OPEN."
+    },
+    {
+      "id": "fly",
+      "summary": "Fly 110 ft (speed rule: FLYING_SPEED 0.6, build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java L538, x RangedAttackGoal 1.0, L101; raw 108.0 ft)."
     }
   ],
   "legendary": {
     "actions_per_round": 3,
     "resistances_per_day": 3
   },
-  "notes": "Vanilla max_health 300: build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java:534-536. Legendary 3/3 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 300: build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java:534-536. Legendary 3/3 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. speed_ft 110: attr 0.6 x goal modifier 1.0 -> (0.6x1.0)^2/0.1 x 30 = 108.00 ft (build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java L537 (MOVEMENT_SPEED 0.6), L101 (RangedAttackGoal 1.0); ai/control/FlyingMoveControl.java L35-38 (MOVEMENT_SPEED on ground, FLYING_SPEED in the air)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 15, undead); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L59 (ewturnbase original; values as given by the user 2026-12-16)"
 }

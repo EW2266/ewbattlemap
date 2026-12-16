@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:blaze",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "fire"
   ],
   "ac": 13,
-  "speed_ft": null,
+  "speed_ft": 15,
   "ability_mods": {
     "str": 1,
     "dex": 2,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -2,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [
     "cold"
@@ -31,7 +32,7 @@
     "fire"
   ],
   "condition_immunities": [],
-  "attacks_per_action": 1,
+  "attacks_per_action": 3,
   "attacks": [
     {
       "name": "Fiery Touch",
@@ -42,27 +43,29 @@
       "range_ft": null,
       "damage": "1d6",
       "damage_type": "fire",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Fire Volley",
       "kind": "ranged",
-      "ability": null,
+      "ability": "dex",
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "1d6+2",
+      "damage": "1d6",
       "damage_type": "fire",
-      "extra": "Fires 3 flame bolts, 1d6 + 2 fire each (as written); range, attack ability and action cost not given"
+      "extra": "One action = 3 Fire Volley attacks (answer 12); ranged attack roll; table '1d6 + 2': +2 = ability modifier (answer 11), DEX is the only contract-legal match (CON +2 also matches) - confirm; range not given",
+      "rider_save": null
     }
   ],
   "traits": [
     {
-      "id": "fire_volley",
-      "summary": "Fires 3 flame bolts (1d6 + 2 fire each)."
+      "id": "multiattack_rule",
+      "summary": "Action: Fire Volley = 3 Fire Volley attacks (user answer 12). Whether Fiery Touch is also made 3 times per action, or once: OPEN."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Blaze.java:53-54 adds none. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Blaze.java:53-54 adds none. speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/monster/Blaze.java L54 (MOVEMENT_SPEED 0.23), L211/L246 (BlazeAttackGoal setWantedPosition 1.0)). Alternative: it also rises toward targets above it (L128); no fly speed in the table. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, elemental); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L50 (ewturnbase original; values as given by the user 2026-12-16)"
 }

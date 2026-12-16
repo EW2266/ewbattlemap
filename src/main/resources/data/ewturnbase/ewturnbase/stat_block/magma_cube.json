@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:magma_cube",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "ooze"
   ],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 110,
   "ability_mods": {
     "str": 2,
     "dex": 0,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -2,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [
@@ -40,7 +41,8 @@
       "range_ft": null,
       "damage": "1d6",
       "damage_type": "bludgeoning",
-      "extra": "+1d6 fire"
+      "extra": "+1d6 fire",
+      "rider_save": null
     }
   ],
   "traits": [
@@ -50,6 +52,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health size squared: build/mcsrc/net/minecraft/world/entity/monster/Slime.java:87-92 sets MAX_HEALTH = size*size; natural spawn size 1 << nextInt(3) = 1/2/4 (build/mcsrc/net/minecraft/world/entity/monster/Slime.java:362-367), i.e. 1 / 4 / 16 HP; build/mcsrc/net/minecraft/world/entity/monster/MagmaCube.java:38-41 calls Slime.setSize (armor 3 x size). One block for all sizes; table has one row. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health size squared: build/mcsrc/net/minecraft/world/entity/monster/Slime.java:87-92 sets MAX_HEALTH = size*size; natural spawn size 1 << nextInt(3) = 1/2/4 (build/mcsrc/net/minecraft/world/entity/monster/Slime.java:362-367), i.e. 1 / 4 / 16 HP; build/mcsrc/net/minecraft/world/entity/monster/MagmaCube.java:38-41 calls Slime.setSize (armor 3 x size). speed_ft 110: attr 0.6 x goal modifier 1.0 -> (0.6x1.0)^2/0.1 x 30 = 108.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Slime.java L93 (MOVEMENT_SPEED = 0.2 + 0.1 x size) and L492 (SlimeKeepOnJumpingGoal setWantedMovement 1.0); base file uses size 4 (largest natural size, matches the table CR) until decided). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, elemental); INT not stated by the rule for this CR/type (null, open). Base file (variant null) = table row; the size variants slime__size_N / magma_cube__size_N carry per-size values; what this base file is for is OPEN.",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L56 (ewturnbase original; values as given by the user 2026-12-16)"
 }

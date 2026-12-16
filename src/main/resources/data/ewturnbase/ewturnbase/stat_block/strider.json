@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:strider",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "nether"
   ],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 10,
   "ability_mods": {
     "str": 1,
     "dex": 0,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -2,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1d6",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -52,6 +54,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Strider.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/monster/Strider.java:356-357).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Strider'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Strider.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/monster/Strider.java:356-357). Speed 10 ft (lead speed rule): MOVEMENT_SPEED 0.175 (build/mcsrc/net/minecraft/world/entity/monster/Strider.java:357) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/monster/Strider.java:167 RandomStrollGoal) = 0.175; 300 x 0.175^2 = 9.19 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, monstrosity); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Outside lava the strider is 'suffocating': MOVEMENT_SPEED x0.66 (build/mcsrc/net/minecraft/world/entity/monster/Strider.java:76-77, :172-179) -> 0.1155 -> 4.0 ft -> 5 ft (question: which state to use).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Strider'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

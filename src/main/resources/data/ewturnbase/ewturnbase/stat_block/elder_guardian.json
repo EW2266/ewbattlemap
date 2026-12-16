@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:elder_guardian",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "aquatic"
   ],
   "ac": 18,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": 5,
     "dex": 2,
     "con": 5,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": 1,
+    "wis": 3,
+    "cha": 2
   },
   "proficiency_bonus": 4,
   "challenge_rating": "10",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 13,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "2d6",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Laser Beam",
@@ -48,14 +50,19 @@
       "reach_ft": null,
       "range_ft": null,
       "damage": "5d8",
-      "damage_type": null,
-      "extra": "SAVE DEX DC 17; 60-ft line; damage type as written 'Force/Radiant'"
+      "damage_type": "force",
+      "extra": "SAVE DEX DC 17; 60-ft line; no damage on success; Action; charges like the Guardian's laser but faster (vanilla 60 vs 80 ticks); both round up to 1 round under the duration rule",
+      "rider_save": null
     }
   ],
   "traits": [
     {
+      "id": "swim",
+      "summary": "Swim 25 ft."
+    },
+    {
       "id": "mining_fatigue_aura",
-      "summary": "Targets within 150 ft. suffer Mining Fatigue (Disadvantage on tool/attack rolls; halved speed)."
+      "summary": "Creatures within 250 ft. (50 blocks) get Mining Fatigue: Disadvantage on attack rolls; no speed penalty. Applied every 10 rounds (1200 ticks), lasts 50 rounds (6000 ticks)."
     },
     {
       "id": "thorns_aura",
@@ -66,6 +73,6 @@
     "actions_per_round": 1,
     "resistances_per_day": 1
   },
-  "notes": "Vanilla max_health: 80 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35). Table gives no swim speed, no legendary action options, and no Action/charge text for the laser (questions). Laser damage type 'Force/Radiant' as written in attack extra, damage_type null.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Elder Guardian'; legendary 1/1 per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions); vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 80 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1); vanilla elder guardians only flop on land. INT/WIS/CHA by the lead CR rule (CR 10, aberration); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 13; initiative = DEX mod. Laser damage type Force (round-2 answer 7); no damage on a successful save (answer 9). Mining Fatigue aura per lead rule 23: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:66-68 (every 1200 ticks, 6000-tick effect, 50-block radius; vanilla applies it to players only). Laser charge time: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:39-40 (60) vs build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:114-115 (80). Swim 25 ft by the lead speed rule: MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35) x RandomStrollGoal 1.0 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:74) = 0.3; 300 x 0.09 = 27 -> 25 ft. Legendary action options: none yet (decided later, answer 22).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Elder Guardian'; legendary 1/1 per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions); vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

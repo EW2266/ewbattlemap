@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:turtle",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "amphibious"
   ],
   "ac": 15,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": 0,
     "dex": 0,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,16 +39,21 @@
       "range_ft": null,
       "damage": "1d4",
       "damage_type": "piercing",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+    },
     {
       "id": "amphibious_heavy_shell",
       "summary": "Amphibious; high natural AC from shell; lays eggs on home beach sand."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/animal/Turtle.java:206). Table AC '15 (Shell)'.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Turtle'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/animal/Turtle.java:206). Table AC '15 (Shell)'. Speed 5 ft: MOVEMENT_SPEED 0.25 (animal/Turtle.java:206) x stroll 1.0 (Turtle.java:202 TurtleRandomStrollGoal), but TurtleMoveControl halves the speed on land each tick (Turtle.java:566-567) then lerps toward 0.25 (Turtle.java:586-587): steady state ~0.084 -> 300 x 0.084^2 = 2.1 ft -> minimum 5 ft. Without the move-control step the rule gives 20 ft (question). INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Turtle'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:creeper",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "fungoid"
   ],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 20,
   "ability_mods": {
     "str": 0,
     "dex": 2,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -2,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     },
     {
       "name": "Detonate",
@@ -48,8 +50,9 @@
       "reach_ft": null,
       "range_ft": null,
       "damage": "6d6",
-      "damage_type": null,
-      "extra": "SAVE DEX DC 13; 15-ft radius; half on success; damage type as written 'Thunder/Fire'; self-destructs"
+      "damage_type": "fire",
+      "extra": "SAVE DEX DC 13; 15-ft radius; half on success (as written in the table); self-destructs",
+      "rider_save": null
     }
   ],
   "traits": [
@@ -59,6 +62,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Creeper.java:72-73 adds none. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Creeper.java:72-73 adds none. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Creeper.java L73 (MOVEMENT_SPEED 0.25), L64 (MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, monstrosity); INT not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L36 (ewturnbase original; values as given by the user 2026-12-16)"
 }

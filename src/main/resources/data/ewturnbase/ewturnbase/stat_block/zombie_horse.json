@@ -1,30 +1,35 @@
 {
   "entity": "minecraft:zombie_horse",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "undead",
   "tags": [],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": 2,
     "dex": 1,
     "con": 1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -1
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/2",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [],
-  "condition_immunities": [],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
   "attacks_per_action": 1,
   "attacks": [
     {
@@ -36,7 +41,8 @@
       "range_ft": null,
       "damage": "2d4",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
@@ -46,6 +52,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 15 fixed (build/mcsrc/net/minecraft/world/entity/animal/horse/ZombieHorse.java:37). 'No sunlight burn': encoded by giving no sunlight trait (question: is an explicit sunlight_immune trait wanted?). Mount trait carried over from the Horse row (question). No Undead Fortitude or immunities added.",
-  "source": "user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions): 'Skeleton horse / zombie horse = Horse row but Undead, Hooves 2d4 + STR, no sunlight burn'; user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Horse / Donkey / Mule'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 15 fixed (build/mcsrc/net/minecraft/world/entity/animal/horse/ZombieHorse.java:37). No Undead Fortitude. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/horse/ZombieHorse.java:37) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:167 WaterAvoidingRandomStrollGoal) = 0.14; 300 x 0.14^2 = 5.88 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, undead); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Undead: poison immunity and Poisoned condition immunity (answer 26). No sunlight burn (no sunlight trait). Horse-row traits kept as they are for now.",
+  "source": "user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions): 'Skeleton horse / zombie horse = Horse row but Undead, Hooves 2d4 + STR, no sunlight burn'; user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Horse / Donkey / Mule'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

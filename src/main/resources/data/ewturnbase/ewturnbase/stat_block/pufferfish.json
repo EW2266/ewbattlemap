@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:pufferfish",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "aquatic"
   ],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -2,
     "dex": 0,
     "con": 2,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,16 +39,26 @@
       "range_ft": null,
       "damage": "1d4",
       "damage_type": "poison",
-      "extra": "Poisoned (CON DC 11)"
+      "extra": null,
+      "rider_save": {
+        "ability": "con",
+        "dc": 11,
+        "effect": "poisoned",
+        "rounds": 1
+      }
     }
   ],
   "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+    },
     {
       "id": "inflate_reaction",
       "summary": "Swells when a creature approaches within 5 ft., dealing poison/knockback. Inflated AC 16."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:140). Table AC '11 (16 inflated)': ac = 11, inflated AC in trait. 'Inflate & Sting' encoded as a melee attack with no ability; it may be meant as a save effect (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Pufferfish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:140). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Inflate & Sting: attack roll first, then CON DC 11 or Poisoned (answer 10). 1 round: vanilla poison lasts 60 x puff state ticks, max 120 (build/mcsrc/net/minecraft/world/entity/animal/Pufferfish.java:147, :163) -> ceil(120/120) = 1.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Pufferfish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

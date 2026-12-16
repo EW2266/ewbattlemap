@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:squid",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "aquatic"
   ],
   "ac": 11,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -1,
     "dex": 2,
     "con": 1,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 1,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,16 +39,21 @@
       "range_ft": null,
       "damage": "1d4",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": null,
+      "rider_save": null
     }
   ],
   "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+    },
     {
       "id": "ink_cloud",
       "summary": "Aquatic only. Ink Cloud imposes Disadvantage on attacks against it when fleeing."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:55). Shared row with glow_squid; trait split per entity as the table states.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Squid / Glow Squid'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:55). Shared row with glow_squid; trait split per entity as the table states. Speed 5 ft: swim-only mob: minimum 5 ft; Squid moves by SquidRandomMovementGoal setting a direction directly (animal/Squid.java:50), no MOVEMENT_SPEED use. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Squid / Glow Squid'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

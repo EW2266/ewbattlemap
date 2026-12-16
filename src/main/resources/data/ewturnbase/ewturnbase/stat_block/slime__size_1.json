@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:slime",
+  "variant": "size_1",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "ooze",
+  "tags": [],
+  "ac": 8,
+  "speed_ft": 25,
+  "ability_mods": {
+    "str": 1,
+    "dex": -2,
+    "con": 2,
+    "int": -4,
+    "wis": 0,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Pseudopod",
+      "kind": "melee",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "0",
+      "damage_type": "bludgeoning",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "amorphous",
+      "summary": "Amorphous (no further text in the table)."
+    },
+    {
+      "id": "split",
+      "summary": "Does not split (vanilla: only size > 1 splits, Slime.java L204)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Variant size 1: vanilla max_health = size^2 = 1 (Slime.java L92). Vanilla tiny slimes (size 1) deal no damage (Slime.java L279-281 isDealsDamage = !isTiny; L123-124): Pseudopod damage '0' with ability null (to-hit PB only) until decided. CR 0 is a WORKER PROPOSAL from HP (user answer 19: a different CR per size; table CR = largest natural size 4). speed_ft 25: attr 0.3 x goal modifier 1.0 -> (0.3x1.0)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Slime.java L93 (MOVEMENT_SPEED = 0.2 + 0.1 x size = 0.3), L492 (SlimeKeepOnJumpingGoal setWantedMovement 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 0, ooze). Note: it moves in hops; jump delay 10-29 ticks (Slime.java L169-170), /3 when aggressive (L532-533); the rule ignores the delay.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L40 (ewturnbase original; values as given by the user 2026-12-16); size variant per user answer 19 (CR proposed by data worker, 2026-12-16)"
+}

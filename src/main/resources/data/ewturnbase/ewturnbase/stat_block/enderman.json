@@ -1,5 +1,6 @@
 {
   "entity": "minecraft:enderman",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
@@ -8,21 +9,21 @@
     "void"
   ],
   "ac": 14,
-  "speed_ft": null,
+  "speed_ft": 60,
   "ability_mods": {
     "str": 3,
     "dex": 3,
     "con": 3,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": 1,
+    "wis": 2,
+    "cha": 0
   },
   "proficiency_bonus": 2,
   "challenge_rating": "3",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 12,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,13 +39,14 @@
       "range_ft": null,
       "damage": "1d8",
       "damage_type": "bludgeoning",
-      "extra": "+1d6 necrotic"
+      "extra": "+1d6 necrotic",
+      "rider_save": null
     }
   ],
   "traits": [
     {
       "id": "water_vulnerability",
-      "summary": "Takes 5 Acid/Force damage (type as written) per turn in water or rain."
+      "summary": "Takes 5 force damage per turn in water or rain (type per user answer 7)."
     },
     {
       "id": "multiattack_rule",
@@ -56,6 +58,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 40: build/mcsrc/net/minecraft/world/entity/monster/EnderMan.java:110-112. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "notes": "Vanilla max_health 40: build/mcsrc/net/minecraft/world/entity/monster/EnderMan.java:110-112. speed_ft 60: attr 0.45 x goal modifier 1.0 -> (0.45x1.0)^2/0.1 x 30 = 60.75 ft (build/mcsrc/net/minecraft/world/entity/monster/EnderMan.java L113 (MOVEMENT_SPEED 0.3) + L72-73/L134 (+0.15 while it has a target = 0.45), L98 (MeleeAttackGoal 1.0)). Alternative: without a target (attr 0.3): 25 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 3, aberration); INT/CHA not stated by the rule for this CR/type (null, open).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L49 (ewturnbase original; values as given by the user 2026-12-16)"
 }

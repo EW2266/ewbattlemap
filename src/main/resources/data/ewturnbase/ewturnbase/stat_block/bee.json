@@ -1,28 +1,29 @@
 {
   "entity": "minecraft:bee",
+  "variant": null,
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
   "creature_type": "beast",
   "tags": [
-    "swarm/insect"
+    "insect"
   ],
   "ac": 12,
-  "speed_ft": null,
+  "speed_ft": 5,
   "ability_mods": {
     "str": -4,
     "dex": 2,
     "con": 0,
-    "int": null,
-    "wis": null,
-    "cha": null
+    "int": -4,
+    "wis": 0,
+    "cha": -3
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/8",
-  "initiative_bonus": null,
-  "saving_throw_proficiencies": null,
-  "skills": null,
-  "passive_perception": null,
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -38,7 +39,8 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "piercing",
-      "extra": "+1d4 poison"
+      "extra": "+1d4 poison",
+      "rider_save": null
     }
   ],
   "traits": [
@@ -52,10 +54,10 @@
     },
     {
       "id": "barbed_stinger",
-      "summary": "After stinging, loses Sting attack until resting/pollinating."
+      "summary": "After stinging, loses its Sting attack until resting/pollinating (applies in combat, round-2 answer 27)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:543). Tag 'Swarm/Insect' kept as one string as written (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Bee'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:543). Speed 5 ft: fly-only group, land speed minimum 5 ft (round-2 answer 1, lead brief); the formula would give 25 ft: MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:545) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:1284 BeeWanderGoal moveTo) = 0.3; 300 x 0.3^2 = 27.00 ft -> 25 ft (not used, question). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tag 'insect' (answer 31). Vanilla: a bee that has stung never stings again and dies at a random time later (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:240, :369-370); death timing is open. Sting poison rider '+1d4 poison' kept in extra (vanilla Poison effect 10 s normal / 18 s hard, build/mcsrc/net/minecraft/world/entity/animal/Bee.java:229-236). Fly 30 ft as printed in the table; the lead rule gives FLYING_SPEED 0.6 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:544) x 1.0 -> 108 -> 110 ft (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Bee'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }
