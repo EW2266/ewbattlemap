@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "humanoid",
+  "tags": [
+    "illager"
+  ],
   "ac": 12,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 9,
-    "dex": 16,
-    "con": 12,
-    "int": 14,
-    "wis": 13,
-    "cha": 12
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 2,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "2",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
+  "challenge_rating": "3",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,36 +30,32 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Bow",
-      "kind": "ranged",
-      "to_hit": 5,
-      "reach_ft": null,
-      "range_ft": {
-        "normal": 80,
-        "long": 320
-      },
-      "damage": "1d6+3",
-      "damage_type": "piercing",
-      "extra": null
-    },
-    {
-      "name": "Blindness",
-      "kind": "save",
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "ability": "str",
       "to_hit": null,
-      "reach_ft": null,
+      "reach_ft": 5,
       "range_ft": null,
-      "damage": "0",
-      "damage_type": "psychic",
-      "extra": "SAVE WIS DC 12; one creature within 60 ft; Blinded until end of its next turn; Recharge 5-6"
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": null
     }
   ],
   "traits": [
     {
-      "id": "mirror_images",
-      "summary": "Bonus action, Recharge 5-6: illusory copies give Disadvantage on attack rolls against it until the start of its next turn."
+      "id": "mirror_image",
+      "summary": "Bonus Action (shared with Invisibility as written): creates 3 illusory duplicates."
+    },
+    {
+      "id": "invisibility",
+      "summary": "Bonus Action (shared with Mirror Image as written): turns invisible."
+    },
+    {
+      "id": "blinding_shot",
+      "summary": "Its ranged attacks force a DC 13 CON save or the target is Blinded for 1 turn."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 32, speed 0.5 (monster/Illusioner.java:75-76); bow, blindness, mirror images; registered but never spawns naturally. Why: Unused illager archer-caster, CR 2. DC = 8 + PB + Int.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 32: build/mcsrc/net/minecraft/world/entity/monster/Illusioner.java:75-76. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L45 (ewturnbase original; values as given by the user 2026-12-16)"
 }

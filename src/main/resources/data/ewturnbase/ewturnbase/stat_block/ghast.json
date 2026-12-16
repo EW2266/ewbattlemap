@@ -3,53 +3,63 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "fiend (or aberration)",
+  "tags": [],
   "ac": 11,
-  "speed_ft": 0,
-  "abilities": {
-    "str": 14,
-    "dex": 12,
-    "con": 10,
-    "int": 5,
-    "wis": 13,
-    "cha": 6
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": 1,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 5
-  },
-  "passive_perception": 15,
+  "challenge_rating": "3",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "fire"
-  ],
+  "immunities": [],
   "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Fireball",
-      "kind": "ranged",
-      "to_hit": 3,
+      "name": "Tentacle Lash",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": null
+    },
+    {
+      "name": "Explosive Fireball",
+      "kind": "save",
+      "ability": null,
+      "to_hit": null,
       "reach_ft": null,
       "range_ft": {
         "normal": 120,
-        "long": 480
+        "long": null
       },
-      "damage": "3d6",
+      "damage": "4d6",
       "damage_type": "fire",
-      "extra": "explodes on impact; can be deflected back (proposal: a creature within 5 ft of the target may use its Reaction to attack the fireball, AC 10, and redirect it at the ghast)"
+      "extra": "SAVE DEX DC 13; 15-ft radius; effect on success not given"
     }
   ],
   "traits": [
     {
-      "id": "fly",
-      "summary": "Fly 30 ft."
+      "id": "deflectable",
+      "summary": "A melee hit reflects its fireball back."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 10 (monster/Ghast.java:102-103), fire immune (EntityType.java:384); fireball can be knocked back by hitting it. Why: Huge floating Nether creature, glass cannon, CR 1. NOT the SRD 'Ghast' (srd-5.2.1.txt L48388), which is an unrelated undead.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 10: build/mcsrc/net/minecraft/world/entity/monster/Ghast.java:102-103. creature_type kept as written: 'Fiend (or Aberration)'. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L55 (ewturnbase original; values as given by the user 2026-12-16)"
 }

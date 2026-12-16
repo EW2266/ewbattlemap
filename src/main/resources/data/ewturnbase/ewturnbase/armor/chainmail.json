@@ -1,0 +1,17 @@
+{
+  "srd_name": "Scale Mail",
+  "category": "medium",
+  "rank": 4,
+  "base_ac": 14,
+  "dex_cap": 2,
+  "strength_requirement": null,
+  "stealth_disadvantage": true,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:chainmail_helmet",
+    "minecraft:chainmail_chestplate",
+    "minecraft:chainmail_leggings",
+    "minecraft:chainmail_boots"
+  ],
+  "source": "SRD 5.2.1, Armor table (Medium Armor, L21049), srd-5.2.1.txt L21074-21080; mapping and rank: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule)"
+}

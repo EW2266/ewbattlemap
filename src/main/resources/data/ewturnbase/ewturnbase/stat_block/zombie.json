@@ -1,55 +1,55 @@
 {
   "entity": "minecraft:zombie",
-  "srd_creature": "Zombie",
+  "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "undead",
+  "tags": [],
   "ac": 8,
-  "speed_ft": 20,
-  "abilities": {
-    "str": 13,
-    "dex": 6,
-    "con": 16,
-    "int": 3,
-    "wis": 6,
-    "cha": 5
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": -2,
+    "con": 3,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": -2,
-  "saving_throw_proficiencies": [
-    "wis"
-  ],
-  "skills": {},
-  "passive_perception": 8,
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "poison"
-  ],
-  "condition_immunities": [
-    "exhaustion",
-    "poisoned"
-  ],
+  "immunities": [],
+  "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
       "name": "Slam",
       "kind": "melee",
-      "to_hit": 3,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d8+1",
+      "damage": "1d4",
       "damage_type": "bludgeoning",
       "extra": null
     }
   ],
   "traits": [
     {
+      "id": "sunlight_burn",
+      "summary": "Takes 1d4 Radiant/Fire damage (type as written) in direct sun unless shaded or wearing a helmet."
+    },
+    {
       "id": "undead_fortitude",
-      "summary": "Dropping to 0 HP from non-radiant, non-critical damage: Con save (DC 5 + damage taken) to stay at 1 HP instead."
+      "summary": "When a non-radiant hit would drop it to 0 HP: CON save (DC 5 + damage taken); on a success it drops to 1 HP instead."
     }
   ],
   "legendary": null,
-  "notes": "SRD mapping. Vanilla: max_health 20 (build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); Zombie.java:120-126 adds none), speed 0.23, attack 3, armor 2 (monster/Zombie.java:123-125). Darkvision 60 ft in SRD (no contract field). Baby zombies: see open questions. Undead per vanilla tags (data/tags/EntityTypeTagsProvider.java:27-40; IGNORES_POISON_AND_REGEN = undead, L138), so poison immunity is consistent. SRD HP 15 not used (level 1 HP = vanilla max_health). Note for lead: docs/data-format.md example lists Slam 1d6+1; SRD L56605 says 1d8+1 (used here).",
-  "source": "SRD 5.2.1, Zombie, srd-5.2.1.txt L56540-56546 (name, type, AC 8, HP 15 (2d8+6), Speed 20 ft, Initiative -2), L56557-56564 (abilities, Wis save +0), L56569-56573 (immunities, PP 8, CR 1/4 PB +2), L56598-56602 (Undead Fortitude), L56605-56606 (Slam +3, 1d8+1 bludgeoning)"
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); Zombie.createAttributes adds none (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127); registered build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:170. Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L29 (ewturnbase original; values as given by the user 2026-12-16)"
 }

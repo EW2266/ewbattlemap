@@ -3,73 +3,69 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "aberration",
+  "tags": [
+    "sculk"
+  ],
   "ac": 18,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 26,
-    "dex": 10,
-    "con": 24,
-    "int": 3,
-    "wis": 14,
-    "cha": 6
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 6,
+    "dex": 0,
+    "con": 5,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
-  "proficiency_bonus": 5,
-  "challenge_rating": "14",
-  "initiative_bonus": 0,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 12,
+  "proficiency_bonus": 4,
+  "challenge_rating": "12",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "fire"
-  ],
-  "condition_immunities": [
-    "blinded",
-    "frightened"
-  ],
-  "attacks_per_action": 2,
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
   "attacks": [
     {
       "name": "Slam",
       "kind": "melee",
-      "to_hit": 13,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "3d10+8",
+      "damage": "3d10",
       "damage_type": "bludgeoning",
       "extra": null
     },
     {
       "name": "Sonic Boom",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "4d10",
+      "damage": "6d8",
       "damage_type": "thunder",
-      "extra": "SAVE CON DC 20; one creature it senses within 75 ft, ignores cover; half on success; Recharge 5-6"
+      "extra": "SAVE CON DC 17; 60-ft line; Recharge 5-6; ignores cover and shields; effect on success not given"
     }
   ],
   "traits": [
     {
-      "id": "vibration_sense",
-      "summary": "Blind; senses creatures by movement and sound within 80 ft (blindsight-like); a creature that doesn't move is hidden from it."
+      "id": "blindsight",
+      "summary": "Blindsight 60 ft (blind beyond)."
     },
     {
-      "id": "darkness_aura",
-      "summary": "Creatures within 100 ft are under the vanilla Darkness effect."
-    },
-    {
-      "id": "unstoppable",
-      "summary": "Cannot be pushed or knocked back."
-    },
-    {
-      "id": "multiattack_rule",
-      "summary": "Multiattack: two Slams."
+      "id": "legendary_resistance",
+      "summary": "Legendary Resistance (2/Day)."
     }
   ],
-  "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 500, speed 0.3, knockback resistance 1.0, attack 30, attack knockback 1.5 (monster/warden/Warden.java:183-187); sonic boom 10 damage ignoring armor (ai/behavior/warden/SonicBoom.java:79), range 15 blocks horizontal (SonicBoom.java:44); blind, senses vibrations; Darkness aura (Warden.java:87-89); fire immune (EntityType.java:727). Why: Apex Deep Dark threat, CR 14 (PB +5, L44998). Sonic boom as a Con save since vanilla ignores armor. Legendary values null - open question.",
-  "source": "ewturnbase original"
+  "legendary": {
+    "actions_per_round": 2,
+    "resistances_per_day": 2
+  },
+  "notes": "Vanilla max_health 500: build/mcsrc/net/minecraft/world/entity/monster/warden/Warden.java:181-183. Legendary 2/2 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L58 (ewturnbase original; values as given by the user 2026-12-16)"
 }

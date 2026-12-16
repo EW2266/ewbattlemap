@@ -9,8 +9,14 @@
   "versatile_damage": "1d10",
   "range_ft": null,
   "mastery": "topple",
-  "items": [
-    "#minecraft:axes"
-  ],
-  "source": "SRD 5.2.1, Weapons table, srd-5.2.1.txt L20655-20661"
+  "tiers": {
+    "minecraft:wooden_axe": 0,
+    "minecraft:golden_axe": 0,
+    "minecraft:stone_axe": 1,
+    "minecraft:iron_axe": 2,
+    "minecraft:diamond_axe": 3,
+    "minecraft:netherite_axe": 4
+  },
+  "riders": [],
+  "source": "SRD 5.2.1, Weapons table (Martial Melee Weapons, L20654), srd-5.2.1.txt L20655-20661; tiers: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 2)"
 }

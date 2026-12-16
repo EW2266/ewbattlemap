@@ -3,22 +3,24 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 13,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 4,
-    "dex": 16,
-    "con": 10,
-    "int": 1,
-    "wis": 8,
-    "cha": 3
+  "creature_type": "aberration",
+  "tags": [],
+  "ac": 12,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -2,
+    "dex": 2,
+    "con": 0,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "0",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 9,
+  "challenge_rating": "1/8",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -28,21 +30,22 @@
     {
       "name": "Bite",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "dex",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d4",
+      "damage": "1",
       "damage_type": "piercing",
       "extra": null
     }
   ],
   "traits": [
     {
-      "id": "ender_lure",
-      "summary": "Endermen within range attack it (vanilla)."
+      "id": "small_size",
+      "summary": "Small Size."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 8, speed 0.25, attack 2 (monster/Endermite.java:50); despawns after ~2 minutes. Why: Tiny vermin, CR 0. To-hit uses Dex (finesse-like); damage kept near vanilla.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 8: build/mcsrc/net/minecraft/world/entity/monster/Endermite.java:49-50. Shared 'Silverfish / Endermite' row; creature type 'Monstrosity / Aberration' read in order (endermite = aberration). Swarm Call is silverfish-only per the table. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L39 (ewturnbase original; values as given by the user 2026-12-16)"
 }

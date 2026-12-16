@@ -6,8 +6,14 @@
   "properties": [],
   "range_ft": null,
   "mastery": null,
-  "items": [
-    "#minecraft:shovels"
-  ],
-  "source": "SRD 5.2.1, Rules Glossary 'Improvised Weapons', srd-5.2.1.txt L33632-33646 (1d4, no proficiency bonus); damage type chosen by ewturnbase (the SRD leaves it to the GM)"
+  "tiers": {
+    "minecraft:wooden_shovel": 0,
+    "minecraft:golden_shovel": 0,
+    "minecraft:stone_shovel": 0,
+    "minecraft:iron_shovel": 0,
+    "minecraft:diamond_shovel": 0,
+    "minecraft:netherite_shovel": 0
+  },
+  "riders": [],
+  "source": "SRD 5.2.1, Rules Glossary 'Improvised Weapons', srd-5.2.1.txt L33632-33646 (1d4, no proficiency bonus); damage type chosen by ewturnbase (the SRD leaves it to the GM); tiers all 0 as placeholder. OPEN QUESTION: tools are not in the user's tables yet"
 }

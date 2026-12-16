@@ -1,24 +1,28 @@
 {
   "entity": "minecraft:vindicator",
-  "srd_creature": "Berserker",
+  "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "humanoid",
+  "tags": [
+    "illager"
+  ],
   "ac": 13,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 16,
-    "dex": 12,
-    "con": 17,
-    "int": 9,
-    "wis": 11,
-    "cha": 9
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 3,
+    "dex": 1,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 10,
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,23 +30,24 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Greataxe",
+      "name": "Unarmed Strike",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d12+3",
-      "damage_type": "slashing",
+      "damage": "1",
+      "damage_type": "bludgeoning",
       "extra": null
     }
   ],
   "traits": [
     {
-      "id": "bloodied_frenzy",
-      "summary": "Advantage on attack rolls and saving throws while Bloodied."
+      "id": "reckless",
+      "summary": "Advantage on its melee attacks; attacks against it also have Advantage."
     }
   ],
   "legendary": null,
-  "notes": "SRD mapping (uncertain; nearest comparator). Vanilla: max_health 24, speed 0.35, attack 5 (monster/Vindicator.java:84-89), iron axe. Axe-wielding raider. SRD HP 67 not used.",
-  "source": "SRD 5.2.1, Berserker, srd-5.2.1.txt L44899-44906 (name, Medium or Small Humanoid, AC 13, HP 67 (9d8+27), Speed 30 ft, Init +1), L44914-44926 (abilities, gear, PP 10, CR 2 PB +2), L44929-44930 (Bloodied Frenzy), L44933-44934 (Greataxe +5 1d12+3 slashing)"
+  "notes": "Vanilla max_health 24: build/mcsrc/net/minecraft/world/entity/monster/Vindicator.java:84-88. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L43 (ewturnbase original; values as given by the user 2026-12-16)"
 }

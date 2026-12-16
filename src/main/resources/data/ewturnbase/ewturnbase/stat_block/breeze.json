@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 14,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 10,
-    "dex": 17,
-    "con": 12,
-    "int": 6,
-    "wis": 13,
-    "cha": 8
+  "creature_type": "elemental",
+  "tags": [
+    "air"
+  ],
+  "ac": 15,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 3,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
+  "challenge_rating": "2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,34 +30,35 @@
   "attacks_per_action": 1,
   "attacks": [
     {
+      "name": "Gust Slam",
+      "kind": "melee",
+      "ability": "dex",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": null
+    },
+    {
       "name": "Wind Charge",
       "kind": "ranged",
-      "to_hit": 5,
+      "ability": null,
+      "to_hit": null,
       "reach_ft": null,
-      "range_ft": {
-        "normal": 60,
-        "long": 120
-      },
+      "range_ft": null,
       "damage": "1d4",
       "damage_type": "bludgeoning",
-      "extra": "target pushed 15 ft away"
+      "extra": "Action; +15 ft knockback; 10-ft AoE; range, attack ability and whether it is an attack roll or save not given"
     }
   ],
   "traits": [
     {
-      "id": "projectile_deflection",
-      "summary": "Ranged weapon attacks against it miss and are deflected (vanilla)."
-    },
-    {
-      "id": "leap",
-      "summary": "Can jump up to 30 ft as part of its move."
-    },
-    {
-      "id": "fall_immunity",
-      "summary": "Takes no fall damage."
+      "id": "deflect_projectiles",
+      "summary": "Immune to non-magical arrows and bolts; reflects them back at the attacker."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 30, speed 0.63, attack 3 (monster/breeze/Breeze.java:59-64); deflects projectiles (Breeze.java:189-191); wind charge knockback. Why: Trial-chamber wind spirit, CR 1. Low damage, strong push, like vanilla.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 30: build/mcsrc/net/minecraft/world/entity/monster/breeze/Breeze.java:59-62. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L48 (ewturnbase original; values as given by the user 2026-12-16)"
 }

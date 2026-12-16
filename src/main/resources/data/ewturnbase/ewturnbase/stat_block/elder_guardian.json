@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 16,
-  "speed_ft": 10,
-  "abilities": {
-    "str": 18,
-    "dex": 10,
-    "con": 16,
-    "int": 6,
-    "wis": 14,
-    "cha": 8
+  "creature_type": "aberration",
+  "tags": [
+    "aquatic"
+  ],
+  "ac": 18,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 5,
+    "dex": 2,
+    "con": 5,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
-  "proficiency_bonus": 3,
-  "challenge_rating": "5",
-  "initiative_bonus": 0,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 12,
+  "proficiency_bonus": 4,
+  "challenge_rating": "10",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,31 +30,42 @@
   "attacks_per_action": 1,
   "attacks": [
     {
+      "name": "Tail / Spine Lash",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d6",
+      "damage_type": "piercing",
+      "extra": null
+    },
+    {
       "name": "Laser Beam",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "3d8",
-      "damage_type": "force",
-      "extra": "SAVE CON DC 14; one creature it can see within 80 ft; half on success"
+      "damage": "5d8",
+      "damage_type": null,
+      "extra": "SAVE DEX DC 17; 60-ft line; damage type as written 'Force/Radiant'"
     }
   ],
   "traits": [
     {
-      "id": "swim",
-      "summary": "Swim 30 ft."
+      "id": "mining_fatigue_aura",
+      "summary": "Targets within 150 ft. suffer Mining Fatigue (Disadvantage on tool/attack rolls; halved speed)."
     },
     {
-      "id": "spikes",
-      "summary": "A creature that hits it with a melee attack takes 1d6 piercing damage."
-    },
-    {
-      "id": "mining_fatigue_curse",
-      "summary": "Creatures in its monument are cursed with Mining Fatigue (vanilla, mostly outside combat)."
+      "id": "thorns_aura",
+      "summary": "Melee attackers take 1d6 Piercing."
     }
   ],
-  "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 80, attack 8, speed 0.3 (monster/ElderGuardian.java:35); applies Mining Fatigue III in a large radius (ElderGuardian.java:67). Why: Ocean-monument mini-boss, CR 5 (PB +3, L44157). Legendary values left null - open question.",
-  "source": "ewturnbase original"
+  "legendary": {
+    "actions_per_round": 1,
+    "resistances_per_day": 1
+  },
+  "notes": "Vanilla max_health: 80 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35). Table gives no swim speed, no legendary action options, and no Action/charge text for the laser (questions). Laser damage type 'Force/Radiant' as written in attack extra, damage_type null.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Elder Guardian'; legendary 1/1 per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions); vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

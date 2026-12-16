@@ -3,61 +3,53 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "undead",
+  "tags": [],
   "ac": 13,
-  "speed_ft": 10,
-  "abilities": {
-    "str": 12,
-    "dex": 16,
-    "con": 12,
-    "int": 3,
-    "wis": 12,
-    "cha": 4
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 3,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1/2",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 3
-  },
-  "passive_perception": 13,
+  "challenge_rating": "1",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "poison"
-  ],
-  "condition_immunities": [
-    "exhaustion",
-    "poisoned"
-  ],
+  "immunities": [],
+  "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
       "name": "Bite",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "dex",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d8+3",
-      "damage_type": "piercing",
+      "damage": "1d8",
+      "damage_type": "necrotic",
       "extra": null
     }
   ],
   "traits": [
     {
-      "id": "fly",
-      "summary": "Fly 60 ft."
+      "id": "sunlight_hypersensitivity",
+      "summary": "In direct sun: takes 2d4 (5) radiant damage at the start of its turn and has Disadvantage on attacks in daylight."
     },
     {
       "id": "flyby",
-      "summary": "Does not provoke opportunity attacks when flying out of reach."
-    },
-    {
-      "id": "sunlight_burning",
-      "summary": "Catches fire in direct sunlight (vanilla undead)."
+      "summary": "Flyby (no further text in the table)."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 20 (default; DefaultAttributes.java:133 uses Monster.createMonsterAttributes), attack 6 + size (monster/Phantom.java:85-87); undead, burns in daylight. Why: Flying undead swooper, CR 1/2. Flyby concept like SRD Giant Wasp (L58578), numbers our own. Undead (EntityTypeTagsProvider.java:40), fall-damage immune (L83-101).",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:133 (Monster.createMonsterAttributes, no MAX_HEALTH). Table gives no fly speed for the Phantom. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L35 (ewturnbase original; values as given by the user 2026-12-16)"
 }

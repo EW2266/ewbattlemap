@@ -1,0 +1,53 @@
+{
+  "entity": "minecraft:turtle",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [
+    "amphibious"
+  ],
+  "ac": 15,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 0,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4",
+      "damage_type": "piercing",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "amphibious_heavy_shell",
+      "summary": "Amphibious; high natural AC from shell; lays eggs on home beach sand."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/animal/Turtle.java:206). Table AC '15 (Shell)'.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Turtle'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

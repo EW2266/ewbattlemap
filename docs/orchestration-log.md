@@ -62,3 +62,16 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
   - Mob worker was the most expensive (206k) — big data tasks should be split (e.g. hostile vs neutral/bosses).
 - **Lesson:** contracts + NO_OP defaults + a Gradle lock make in-game code parallelizable. 6 workers was fine for
   RAM because only Gradle is heavy and it's serialized.
+
+## 2026-12-16 — Run 4: v1 data from the user's tables (3 parallel workers + lead code)
+- **Pattern:** user supplied full design tables. Lead saved them verbatim as `docs/design-input/` (later replaced the
+  HP column with vanilla values on the user's request), wrote contract v1, then 3 data workers with disjoint files
+  (equipment; hostile mobs; other mobs). New standing rule in every prompt: "don't decide — encode as written and ask".
+  Two mid-run SendMessage updates (HP column changed). Lead meanwhile did code (wind charge block, passive mobs join).
+- **Agents:** 3 workers, ≈ 83k + 98k + 114k ≈ 295k tokens; ~7 min wall time.
+- **Result:** 19 equipment + 82 stat block files, one key set, all JSON valid, ids verified; 38 consolidated questions.
+  Build OK, 27/27 GameTests.
+- **Worked:** design input as a repo file is a much better worker brief than a summary; the "ask, don't decide" rule
+  surfaced ~45 raw questions instead of silent guesses; workers matched each other's conventions by reading files.
+- **Broke / friction:** the question volume is high — dedup/grouping by the lead is required before the user sees it.
+  Mid-run brief changes (HP) worked via SendMessage but relied on workers reading messages before finishing.

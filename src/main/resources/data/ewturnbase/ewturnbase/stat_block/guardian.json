@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 14,
-  "speed_ft": 10,
-  "abilities": {
-    "str": 14,
-    "dex": 12,
-    "con": 14,
-    "int": 4,
-    "wis": 12,
-    "cha": 6
+  "creature_type": "aberration",
+  "tags": [
+    "aquatic"
+  ],
+  "ac": 17,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 3,
+    "dex": 2,
+    "con": 3,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "2",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
+  "challenge_rating": "4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,27 +30,43 @@
   "attacks_per_action": 1,
   "attacks": [
     {
+      "name": "Tail / Spine Lash",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "piercing",
+      "extra": null
+    },
+    {
       "name": "Laser Beam",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "2d6",
-      "damage_type": "force",
-      "extra": "SAVE CON DC 12; one creature it can see within 80 ft; half on success"
+      "damage": "3d8",
+      "damage_type": null,
+      "extra": "SAVE DEX DC 15; 60-ft line; Action; charges over 1 round; damage type as written 'Force/Radiant'"
     }
   ],
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim 40 ft."
+      "summary": "Aquatic: Swim speed 40 ft."
     },
     {
-      "id": "spikes",
-      "summary": "A creature that hits it with a melee attack takes 1d4 piercing damage."
+      "id": "water_independence",
+      "summary": "Can move on land (10 ft.) with Disadvantage."
+    },
+    {
+      "id": "thorns_aura",
+      "summary": "Melee attackers take 1d4 Piercing damage."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 30, attack 6, speed 0.5 (monster/Guardian.java:86-91); charged laser beam, thorns spikes. Why: Underwater sentinel, CR 2. Laser as a Con save because the vanilla beam can't miss once charged; DC = 8 + PB + Con.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:91). speed_ft left null; the 10 ft land speed is kept in the water_independence trait (question). Laser damage type 'Force/Radiant' as written in attack extra, damage_type null; table does not say half on success.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Guardian'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

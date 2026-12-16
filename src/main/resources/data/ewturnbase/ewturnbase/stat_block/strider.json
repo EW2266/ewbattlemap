@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:strider",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "monstrosity",
+  "tags": [
+    "nether"
+  ],
+  "ac": 11,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": 0,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Leg Kick",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "lava_walker",
+      "summary": "Walks across lava as solid ground."
+    },
+    {
+      "id": "cold_vulnerability",
+      "summary": "Takes 5 Cold damage per turn outside lava/warmth unless ridden with Warped Fungus on a Stick."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Strider.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/monster/Strider.java:356-357).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Strider'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

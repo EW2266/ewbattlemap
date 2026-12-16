@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:rabbit",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 12,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -4,
+    "dex": 3,
+    "con": -1,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Hop / Bite",
+      "kind": "melee",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "piercing",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "leaper",
+      "summary": "High jump mobility."
+    },
+    {
+      "id": "killer_rabbit_variant",
+      "summary": "Rare hostile variant with 1d6 + 2 Piercing bite."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/Rabbit.java:269). Killer rabbit is a variant of minecraft:rabbit, not its own entity id; its bite is only in the trait text (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Rabbit'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

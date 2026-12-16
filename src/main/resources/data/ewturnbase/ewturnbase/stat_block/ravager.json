@@ -1,24 +1,26 @@
 {
   "entity": "minecraft:ravager",
-  "srd_creature": "Rhinoceros",
+  "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 13,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 21,
-    "dex": 8,
-    "con": 15,
-    "int": 2,
-    "wis": 12,
-    "cha": 6
+  "creature_type": "monstrosity",
+  "tags": [],
+  "ac": 16,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 4,
+    "dex": 0,
+    "con": 3,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "2",
-  "initiative_bonus": -1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
+  "challenge_rating": "4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -28,16 +30,26 @@
     {
       "name": "Gore",
       "kind": "melee",
-      "to_hit": 7,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "2d8+5",
-      "damage_type": "piercing",
-      "extra": "if it moved 20+ ft straight toward a Large or smaller target first: plus 2d8 piercing and target Prone"
+      "damage": "2d8",
+      "damage_type": "bludgeoning",
+      "extra": null
     }
   ],
-  "traits": [],
+  "traits": [
+    {
+      "id": "siege_monster",
+      "summary": "Deals double damage to structures and objects."
+    },
+    {
+      "id": "trampling_charge",
+      "summary": "If it moves 20 ft straight before a Gore, the target makes a DC 15 STR save or is knocked Prone."
+    }
+  ],
   "legendary": null,
-  "notes": "SRD mapping (uncertain; nearest comparator). Vanilla: max_health 100, speed 0.3, knockback resistance 0.75, attack 12, attack knockback 1.5 (monster/Ravager.java:90-96). Vanilla roar after being stunned (knockback burst) not modelled - open question. Alternative comparator: Triceratops (CR 5). SRD HP 45 not used.",
-  "source": "SRD 5.2.1, Rhinoceros, srd-5.2.1.txt L59573 (name), L59577 (Large Beast), L59584-59588 (AC 13, HP 45 (6d10+12), Speed 40 ft, Init -1), L59598-59609 (abilities, PP 11, CR 2 PB +2), L59623-59626 (Gore +7 2d8+5, charge +2d8 and Prone). Interleaves with Tiger/Scorpion."
+  "notes": "Vanilla max_health 100: build/mcsrc/net/minecraft/world/entity/monster/Ravager.java:88-90. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L47 (ewturnbase original; values as given by the user 2026-12-16)"
 }

@@ -1,0 +1,17 @@
+{
+  "srd_name": "Ring Mail",
+  "category": "heavy",
+  "rank": 3,
+  "base_ac": 14,
+  "dex_cap": 0,
+  "strength_requirement": null,
+  "stealth_disadvantage": true,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:golden_helmet",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_leggings",
+    "minecraft:golden_boots"
+  ],
+  "source": "SRD 5.2.1, Armor table (Heavy Armor, L21110), srd-5.2.1.txt L21111-21117; gold = Heavy and rank 3: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule); Ring Mail stats are a LEAD PROPOSAL, not yet confirmed by the user"
+}

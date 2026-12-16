@@ -1,0 +1,51 @@
+{
+  "entity": "minecraft:horse",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 11,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": 1,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Hooves",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d4",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "mount",
+      "summary": "Supports rider and gear."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/Horse.java:50; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446). Shared row with donkey and mule; Sure-Footed applies to Mule/Donkey only per the table.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Horse / Donkey / Mule'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

@@ -3,56 +3,55 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "fey",
+  "tags": [
+    "spirit"
+  ],
   "ac": 14,
-  "speed_ft": 0,
-  "abilities": {
-    "str": 6,
-    "dex": 16,
-    "con": 10,
-    "int": 8,
-    "wis": 10,
-    "cha": 10
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -2,
+    "dex": 3,
+    "con": 0,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1/2",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 10,
+  "challenge_rating": "1/4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "fire"
-  ],
+  "immunities": [],
   "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Sword",
+      "name": "Spirit Touch",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "dex",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d6+3",
-      "damage_type": "slashing",
+      "damage": "1",
+      "damage_type": "necrotic",
       "extra": null
     }
   ],
   "traits": [
     {
-      "id": "fly",
-      "summary": "Fly 40 ft."
-    },
-    {
       "id": "incorporeal_movement",
-      "summary": "Moves through blocks and creatures."
+      "summary": "Moves through solid blocks and creatures; takes 1d10 force damage if it ends its turn inside a block."
     },
     {
-      "id": "limited_life",
-      "summary": "When summoned, it perishes after a limited number of rounds (proposal: 1d4+3)."
+      "id": "fly",
+      "summary": "Fly 30 ft. (hover)."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 14, attack 4 (monster/Vex.java:99), holds an iron sword, flies through blocks (Vex.java:75), fire immune (EntityType.java:703), limited life 30-119 s when summoned (Evoker.java:279). Why: Tiny summoned spirit, CR 1/2.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 14: build/mcsrc/net/minecraft/world/entity/monster/Vex.java:98-99. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L41 (ewturnbase original; values as given by the user 2026-12-16)"
 }

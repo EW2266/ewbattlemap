@@ -3,53 +3,63 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 9,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 21,
-    "dex": 6,
-    "con": 20,
-    "int": 3,
-    "wis": 6,
-    "cha": 5
+  "creature_type": "giant",
+  "tags": [],
+  "ac": 12,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 6,
+    "dex": -2,
+    "con": 4,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
-  "proficiency_bonus": 2,
-  "challenge_rating": "3",
-  "initiative_bonus": -2,
-  "saving_throw_proficiencies": [
-    "wis"
-  ],
-  "skills": {},
-  "passive_perception": 8,
+  "proficiency_bonus": 4,
+  "challenge_rating": "9",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "poison"
-  ],
-  "condition_immunities": [
-    "exhaustion",
-    "poisoned"
-  ],
+  "immunities": [],
+  "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Slam",
+      "name": "Colossal Slam",
       "kind": "melee",
-      "to_hit": 7,
-      "reach_ft": 10,
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 15,
       "range_ft": null,
-      "damage": "3d8+5",
+      "damage": "3d12",
+      "damage_type": "bludgeoning",
+      "extra": null
+    },
+    {
+      "name": "Rock Throw",
+      "kind": "ranged",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 60,
+        "long": 240
+      },
+      "damage": "4d8",
       "damage_type": "bludgeoning",
       "extra": null
     }
   ],
   "traits": [
     {
-      "id": "undead_fortitude",
-      "summary": "Dropping to 0 HP from non-radiant, non-critical damage: Con save (DC 5 + damage taken) to stay at 1 HP instead (from SRD Zombie L56598)."
+      "id": "large_huge_reach",
+      "summary": "Melee reach 15 ft."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 100, speed 0.5, attack 50 (monster/Giant.java:16); registered but never spawns naturally, no AI goals. Why: Huge zombie. Zombie traits scaled up to CR 3 (PB +2 per CR 3 line L44713). SRD Ogre Zombie (name L56608, abilities/traits to L56642) is the natural match, but its own AC/HP lines were not located (L56610-56612 belong to a neighbour: Initiative +0 conflicts with Dex 6, 8d12+16 with Con 18). Not undead in vanilla (absent from the zombies tag, EntityTypeTagsProvider.java:28-37); poison immunity kept from the zombie theme - deviation.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health: 100 (build/mcsrc/net/minecraft/world/entity/monster/Giant.java:16).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Giant'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

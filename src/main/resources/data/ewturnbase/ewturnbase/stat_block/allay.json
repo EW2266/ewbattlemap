@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:allay",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "fey",
+  "tags": [],
+  "ac": 13,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -3,
+    "dex": 3,
+    "con": 0,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Spark Touch",
+      "kind": "melee",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "force",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "fly",
+      "summary": "Fly 30 ft. (Hover)."
+    },
+    {
+      "id": "item_fetcher",
+      "summary": "Collects matching dropped items within 30 ft. and delivers them to its bonded creature or note block."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 20 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:149).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Allay'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

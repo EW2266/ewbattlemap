@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "humanoid",
+  "tags": [
+    "illager"
+  ],
   "ac": 12,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 9,
-    "dex": 12,
-    "con": 12,
-    "int": 16,
-    "wis": 14,
-    "cha": 14
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 2,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "3",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 12,
+  "challenge_rating": "4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,28 +30,35 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Evoker Fangs",
-      "kind": "save",
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "ability": "str",
       "to_hit": null,
-      "reach_ft": null,
+      "reach_ft": 5,
       "range_ft": null,
-      "damage": "3d6",
-      "damage_type": "piercing",
-      "extra": "SAVE DEX DC 13; every creature in a 5-ft-wide, 60-ft Line, or within 10 ft of the evoker if an enemy is that close; half on success"
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": null
     },
     {
-      "name": "Summon Vexes",
+      "name": "Evocation Fangs",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "0",
-      "damage_type": "force",
-      "extra": "no save; summons 3 vexes that act on the evoker's initiative; Recharge 6"
+      "damage": "3d8",
+      "damage_type": null,
+      "extra": "SAVE DEX DC 14; 20-ft line; damage type as written 'Piercing/Force'; effect on success not given"
     }
   ],
-  "traits": [],
+  "traits": [
+    {
+      "id": "summon_vexes",
+      "summary": "Recharge 6: summons 2 Vexes."
+    }
+  ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 24, speed 0.5 (monster/Evoker.java:70-71); fang attack and vex summoning; no melee. Why: Illager caster, CR 3 (PB +2). DC = 8 + PB + Int. Vanilla abilities written as innate actions, not SRD spells.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 24: build/mcsrc/net/minecraft/world/entity/monster/Evoker.java:70-71. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L44 (ewturnbase original; values as given by the user 2026-12-16)"
 }

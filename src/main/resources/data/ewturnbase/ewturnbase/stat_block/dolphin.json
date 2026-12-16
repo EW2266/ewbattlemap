@@ -3,24 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [
+    "aquatic"
+  ],
   "ac": 12,
-  "speed_ft": 0,
-  "abilities": {
-    "str": 12,
-    "dex": 14,
-    "con": 12,
-    "int": 6,
-    "wis": 12,
-    "cha": 7
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": 3,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1/8",
-  "initiative_bonus": 2,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 3
-  },
-  "passive_perception": 13,
+  "challenge_rating": "1/2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -28,27 +30,36 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Ram",
+      "name": "Bite",
       "kind": "melee",
-      "to_hit": 3,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d6+1",
-      "damage_type": "bludgeoning",
+      "damage": "1d6",
+      "damage_type": "piercing",
       "extra": null
     }
   ],
   "traits": [
+    {
+      "id": "amphibious",
+      "summary": "Amphibious."
+    },
     {
       "id": "swim",
       "summary": "Swim 60 ft."
     },
     {
       "id": "hold_breath",
-      "summary": "Must surface for air; dries out and takes damage on land (vanilla)."
+      "summary": "Can stay out of water for 1 hour."
+    },
+    {
+      "id": "dolphins_grace",
+      "summary": "Grants +15 ft. swim speed to nearby allies in water."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 10, speed 1.2, attack 3 (animal/Dolphin.java:164); retaliates when hit; needs air and water. Why: Aquatic beast, CR 1/8.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Dolphin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

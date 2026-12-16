@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:frog",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [
+    "amphibious"
+  ],
+  "ac": 12,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -2,
+    "dex": 3,
+    "con": 0,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/8",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Tongue Lash",
+      "kind": "melee",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": 10,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "amphibious_high_leap",
+      "summary": "Amphibious; jump distance doubled (20 ft. vertical/horizontal)."
+    },
+    {
+      "id": "biome_variants",
+      "summary": "Temperate (orange), Warm (white), Cold (green)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:290). Tongue Lash '(10 ft.)' encoded as melee reach 10 ft; could be a range instead (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Frog'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

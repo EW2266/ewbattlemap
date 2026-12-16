@@ -3,22 +3,26 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 12,
-  "speed_ft": 20,
-  "abilities": {
-    "str": 14,
-    "dex": 8,
-    "con": 15,
-    "int": 1,
-    "wis": 6,
-    "cha": 1
+  "creature_type": "elemental",
+  "tags": [
+    "ooze"
+  ],
+  "ac": 11,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": 0,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1/2",
-  "initiative_bonus": -1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 8,
+  "challenge_rating": "1",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [
@@ -28,27 +32,24 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Slam",
+      "name": "Fiery Leap",
       "kind": "melee",
-      "to_hit": 4,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d6+2",
+      "damage": "1d6",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": "+1d6 fire"
     }
   ],
   "traits": [
     {
       "id": "split",
-      "summary": "On death, a cube larger than size 1 splits into 2-4 cubes one size smaller."
-    },
-    {
-      "id": "size_scaling",
-      "summary": "Proposal: AC +1 per size step and Slam 2d6+2 at size 4."
+      "summary": "At 0 HP splits into two smaller Magma Cubes."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health = size squared (Slime.java:92), armor = 3*size (monster/MagmaCube.java:40), attack = size, fire immune (EntityType.java:490); size 1 still deals damage (MagmaCube.java:99-101). Why: Like slime but tougher and fire immune, CR 1/2 baseline.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health size squared: build/mcsrc/net/minecraft/world/entity/monster/Slime.java:87-92 sets MAX_HEALTH = size*size; natural spawn size 1 << nextInt(3) = 1/2/4 (build/mcsrc/net/minecraft/world/entity/monster/Slime.java:362-367), i.e. 1 / 4 / 16 HP; build/mcsrc/net/minecraft/world/entity/monster/MagmaCube.java:38-41 calls Slime.setSize (armor 3 x size). One block for all sizes; table has one row. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L56 (ewturnbase original; values as given by the user 2026-12-16)"
 }

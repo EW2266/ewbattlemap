@@ -1,3 +1,5 @@
+> **Superseded 2026-12-16** by docs/design-input/mob-tables-2026-12-16.md and the v1 proposal docs (M2c-mobs-hostile-v1.md, M2c-mobs-other-v1.md). Kept for history.
+
 # M2c proposal: vanilla mob stat blocks
 
 Status: **draft for user approval.** Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/*.json`

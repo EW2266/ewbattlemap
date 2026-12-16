@@ -1,0 +1,21 @@
+{
+  "srd_name": "Longbow",
+  "category": "martial_ranged",
+  "damage": "1d8",
+  "damage_type": "piercing",
+  "properties": [
+    "ammunition",
+    "heavy",
+    "two_handed"
+  ],
+  "range_ft": {
+    "normal": 150,
+    "long": 600
+  },
+  "mastery": "slow",
+  "tiers": {
+    "minecraft:bow": 0
+  },
+  "riders": [],
+  "source": "SRD 5.2.1, Weapons table (Martial Ranged Weapons, L20871), srd-5.2.1.txt L20910-20917 (ammunition: Arrow); tiers: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 2)"
+}

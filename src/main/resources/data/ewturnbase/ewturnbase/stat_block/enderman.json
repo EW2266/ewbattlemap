@@ -3,60 +3,59 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "aberration",
+  "tags": [
+    "void"
+  ],
   "ac": 14,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 16,
-    "dex": 16,
-    "con": 14,
-    "int": 6,
-    "wis": 12,
-    "cha": 7
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 3,
+    "dex": 3,
+    "con": 3,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "2",
-  "initiative_bonus": 3,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 3
-  },
-  "passive_perception": 13,
+  "challenge_rating": "3",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
   "condition_immunities": [],
-  "attacks_per_action": 1,
+  "attacks_per_action": 2,
   "attacks": [
     {
-      "name": "Slam",
+      "name": "Void Slam",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "2d6+3",
+      "damage": "1d8",
       "damage_type": "bludgeoning",
-      "extra": null
+      "extra": "+1d6 necrotic"
     }
   ],
   "traits": [
     {
-      "id": "teleport",
-      "summary": "Bonus action: teleports up to 30 ft to an unoccupied space it can see."
+      "id": "water_vulnerability",
+      "summary": "Takes 5 Acid/Force damage (type as written) per turn in water or rain."
     },
     {
-      "id": "projectile_evasion",
-      "summary": "Ranged weapon attacks against it automatically miss as it teleports away (vanilla behaviour)."
+      "id": "multiattack_rule",
+      "summary": "Makes two attacks per turn (unarmed or equipped weapon)."
     },
     {
-      "id": "water_sensitivity",
-      "summary": "Takes 1d4 damage at the start of its turn if in water or rain, then teleports."
-    },
-    {
-      "id": "gaze_provoked",
-      "summary": "Neutral until a creature looks at its face or attacks it."
+      "id": "void_blink",
+      "summary": "Reaction: teleports 30 ft when targeted by a projectile."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 40, speed 0.3, attack 7 (monster/EnderMan.java:112-116); teleports away from projectiles and when hurt; damaged by water (EnderMan.java:264). Why: No SRD equivalent. Tall teleporting brute, CR 2 (PB +2). Teleport idea comparable to SRD Blink Dog, numbers our own.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 40: build/mcsrc/net/minecraft/world/entity/monster/EnderMan.java:110-112. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L49 (ewturnbase original; values as given by the user 2026-12-16)"
 }

@@ -1,0 +1,17 @@
+{
+  "srd_name": "Plate Armor",
+  "category": "heavy",
+  "rank": 7,
+  "base_ac": 18,
+  "dex_cap": 0,
+  "strength_requirement": 15,
+  "stealth_disadvantage": true,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_boots"
+  ],
+  "source": "SRD 5.2.1, Armor table (Heavy Armor, L21110), srd-5.2.1.txt L21147-21153; mapping and rank: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule)"
+}

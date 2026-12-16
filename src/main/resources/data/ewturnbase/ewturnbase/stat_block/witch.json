@@ -3,71 +3,111 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 11,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 10,
-    "dex": 12,
-    "con": 12,
-    "int": 14,
-    "wis": 13,
-    "cha": 11
+  "creature_type": "humanoid",
+  "tags": [
+    "outcast"
+  ],
+  "ac": 12,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 0,
+    "dex": 2,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
-  "resistances": [
-    "necrotic"
-  ],
+  "challenge_rating": "2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
   "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Potion of Harming",
-      "kind": "ranged",
-      "to_hit": 3,
-      "reach_ft": null,
-      "range_ft": {
-        "normal": 30,
-        "long": 60
-      },
-      "damage": "2d6",
-      "damage_type": "necrotic",
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "bludgeoning",
       "extra": null
     },
     {
-      "name": "Potion of Poison",
+      "name": "Harming",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
-      "range_ft": null,
-      "damage": "0",
-      "damage_type": "poison",
-      "extra": "SAVE CON DC 11; one creature within 30 ft; Poisoned for 1 minute, repeat save at end of each turn; no effect on success"
+      "range_ft": {
+        "normal": 20,
+        "long": null
+      },
+      "damage": "2d8",
+      "damage_type": "necrotic",
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; half on success"
     },
     {
-      "name": "Potion of Slowness",
+      "name": "Poison",
       "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
-      "range_ft": null,
+      "range_ft": {
+        "normal": 20,
+        "long": null
+      },
+      "damage": "1d4",
+      "damage_type": "poison",
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; Poisoned + 1d4 poison per turn; negates on success; duration not given"
+    },
+    {
+      "name": "Slowness",
+      "kind": "save",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 20,
+        "long": null
+      },
       "damage": "0",
-      "damage_type": "bludgeoning",
-      "extra": "SAVE CON DC 11; one creature within 30 ft; Speed halved until end of witch's next turn; no effect on success"
+      "damage_type": null,
+      "extra": "Alchemical Arsenal (Action); SAVE DEX DC 13; 20-ft range, 10-ft radius; speed halved; negates on success; duration not given"
+    },
+    {
+      "name": "Weakness",
+      "kind": "save",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 20,
+        "long": null
+      },
+      "damage": "0",
+      "damage_type": null,
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; target's melee damage -1d4; negates on success; duration not given"
     }
   ],
   "traits": [
     {
-      "id": "drink_potion",
-      "summary": "Bonus action, once per encounter: drinks a healing potion and regains 2d4+2 HP (vanilla also drinks fire resistance / water breathing when needed)."
+      "id": "alchemical_arsenal",
+      "summary": "Action: throws one potion (Harming, Poison, Slowness or Weakness) at a point within 20 ft, 10-ft radius, DC 13; see attacks."
+    },
+    {
+      "id": "brewed_draughts",
+      "summary": "Bonus Action: drinks Instant Health (2d4 + 2 HP), Fire Resistance, Water Breathing or Swiftness (+10 ft speed)."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 26, speed 0.25 (monster/Witch.java:108); throws harming/poison/slowness/weakness potions; drinks healing; reduces magic damage by 85% (Witch.java:215-224). Why: Potion thrower, CR 1. Vanilla 85% reduction applies to magic, indirect magic, sonic boom and thorns (data/tags/DamageTypeTagsProvider.java:76), approximated by necrotic resistance (open question).",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 26: build/mcsrc/net/minecraft/world/entity/monster/Witch.java:107-108. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L46 (ewturnbase original; values as given by the user 2026-12-16)"
 }

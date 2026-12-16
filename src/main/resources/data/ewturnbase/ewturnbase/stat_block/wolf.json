@@ -1,27 +1,26 @@
 {
   "entity": "minecraft:wolf",
-  "srd_creature": "Wolf",
+  "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
   "ac": 12,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 14,
-    "dex": 15,
-    "con": 12,
-    "int": 3,
-    "wis": 12,
-    "cha": 6
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": 2,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
   "challenge_rating": "1/4",
-  "initiative_bonus": 2,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 5,
-    "stealth": 4
-  },
-  "passive_perception": 15,
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -31,21 +30,26 @@
     {
       "name": "Bite",
       "kind": "melee",
-      "to_hit": 4,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d6+2",
+      "damage": "2d4",
       "damage_type": "piercing",
-      "extra": "target Prone if Medium or smaller"
+      "extra": null
     }
   ],
   "traits": [
     {
       "id": "pack_tactics",
-      "summary": "Advantage on attacks against a creature that has a non-incapacitated ally of the wolf within 5 ft of it."
+      "summary": "Advantage on attacks when an ally is adjacent."
+    },
+    {
+      "id": "keen_hearing_and_smell",
+      "summary": "Advantage on Perception checks relying on hearing or smell."
     }
   ],
   "legendary": null,
-  "notes": "SRD mapping. Vanilla: max_health 8 wild / 40 tamed (animal/Wolf.java:161, 418, 421), speed 0.3, attack 4. 'vanilla' HP therefore changes on taming. SRD Darkvision 60 ft (no field). SRD HP 11 not used.",
-  "source": "SRD 5.2.1, Wolf, srd-5.2.1.txt L60309 (name), L60191-60194 (Medium Beast, AC 12, HP 11 (2d8+2), Speed 40 ft), L60201 (Init +2), L60211-60227 (abilities, skills, PP 15, CR 1/4 PB +2), L60236-60239 (Pack Tactics), L60313-60315 (Bite +4 1d6+2, Prone). Interleaves with Vulture/Warhorse."
+  "notes": "Vanilla max_health: 8 wild (build/mcsrc/net/minecraft/world/entity/animal/Wolf.java:161, :421), 40 tamed (build/mcsrc/net/minecraft/world/entity/animal/Wolf.java:418).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Wolf'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

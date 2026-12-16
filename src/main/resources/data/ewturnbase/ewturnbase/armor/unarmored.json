@@ -1,0 +1,12 @@
+{
+  "srd_name": null,
+  "category": "none",
+  "rank": 0,
+  "base_ac": 10,
+  "dex_cap": null,
+  "strength_requirement": null,
+  "stealth_disadvantage": false,
+  "ac_bonus": null,
+  "items": [],
+  "source": "SRD 5.2.1, 'Armor Class (AC)' glossary, srd-5.2.1.txt L32689-32694 (base AC 10 + Dex modifier); rank 0 and 'all worn slots empty' rule: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule)"
+}

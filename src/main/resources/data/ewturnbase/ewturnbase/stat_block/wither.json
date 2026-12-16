@@ -3,104 +3,81 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 17,
-  "speed_ft": 30,
-  "abilities": {
-    "str": 22,
-    "dex": 14,
-    "con": 24,
-    "int": 12,
-    "wis": 16,
-    "cha": 18
-  },
-  "proficiency_bonus": 6,
-  "challenge_rating": "20",
-  "initiative_bonus": 8,
-  "saving_throw_proficiencies": [
-    "con",
-    "wis"
+  "creature_type": "undead",
+  "tags": [
+    "titan"
   ],
-  "skills": {
-    "perception": 9
+  "ac": 17,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 5,
+    "dex": 2,
+    "con": 5,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
-  "passive_perception": 19,
+  "proficiency_bonus": 5,
+  "challenge_rating": "15",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [
-    "fire",
-    "necrotic",
-    "poison"
-  ],
-  "condition_immunities": [
-    "charmed",
-    "exhaustion",
-    "frightened",
-    "poisoned"
-  ],
-  "attacks_per_action": 3,
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
   "attacks": [
+    {
+      "name": "Body Slam",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d6",
+      "damage_type": "necrotic",
+      "extra": null
+    },
     {
       "name": "Wither Skull",
       "kind": "ranged",
-      "to_hit": 10,
-      "reach_ft": null,
-      "range_ft": {
-        "normal": 120,
-        "long": 240
-      },
-      "damage": "2d8+4",
-      "damage_type": "necrotic",
-      "extra": "target Withered: 1d6 necrotic at start of each of its turns, SAVE CON DC 21 at end of each of its turns ends it"
-    },
-    {
-      "name": "Blue Skull",
-      "kind": "save",
+      "ability": null,
       "to_hit": null,
       "reach_ft": null,
       "range_ft": null,
-      "damage": "6d6",
-      "damage_type": "force",
-      "extra": "SAVE DEX DC 21; 10-ft-radius Sphere within 120 ft; half on success; Recharge 5-6"
+      "damage": "2d8+5",
+      "damage_type": "necrotic",
+      "extra": "Three Wither Skulls: 2d8 + 5 necrotic each (as written) + max HP drain; range, attack ability and drain amount not given"
     }
   ],
   "traits": [
     {
-      "id": "fly",
-      "summary": "Fly 40 ft (hover)."
-    },
-    {
-      "id": "multiattack_rule",
-      "summary": "Multiattack: three Wither Skulls (one per head)."
-    },
-    {
-      "id": "wither_armor",
-      "summary": "While Bloodied, ranged weapon attacks deal no damage to it."
-    },
-    {
-      "id": "awakening_blast",
-      "summary": "When first summoned it cannot act or be harmed for 1 round, then explodes: SAVE DEX DC 21, 30-ft Emanation, 8d6 force, half on success (proposal)."
-    },
-    {
-      "id": "effect_immunity",
-      "summary": "Ignores all potion effects (vanilla)."
-    },
-    {
-      "id": "legendary_action_skull",
-      "summary": "Legendary action: fires one Wither Skull."
-    },
-    {
-      "id": "legendary_action_dash",
-      "summary": "Legendary action (costs 2): charges up to its fly speed, breaking non-obsidian blocks in its path."
+      "id": "sunlight_immune",
+      "summary": "Does not burn in sunlight."
     },
     {
       "id": "legendary_resistance",
-      "summary": "3/day: turns a failed save into a success."
+      "summary": "Legendary Resistance (3/Day)."
+    },
+    {
+      "id": "wither_armor",
+      "summary": "Immune to projectiles while below 50% HP."
+    },
+    {
+      "id": "three_wither_skulls",
+      "summary": "Fires three Wither Skulls (2d8 + 5 necrotic each) with max HP drain."
+    },
+    {
+      "id": "dash_and_shatter",
+      "summary": "Moves 30 ft and breaks non-obsidian blocks."
     }
   ],
   "legendary": {
     "actions_per_round": 3,
     "resistances_per_day": 3
   },
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 300, armor 4 (boss/wither/WitherBoss.java:536-540); three heads fire wither skulls; when powered (health <= half, WitherBoss.java:576-578) arrows and wind charges deal no damage (WitherBoss.java:486-490); undead (EntityTypeTagsProvider.java:40); ignores effects (WitherBoss.java:530-532, 591-592); fire immune (EntityType.java:739); in c:bosses tag. Why: Summoned boss, CR 20 (PB +6), legendary 3/3. Attack bonus uses Cha + PB (magical skulls). DCs = 8 + PB + Con.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 300: build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java:534-536. Legendary 3/3 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L59 (ewturnbase original; values as given by the user 2026-12-16)"
 }

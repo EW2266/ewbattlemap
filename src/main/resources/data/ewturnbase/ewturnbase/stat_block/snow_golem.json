@@ -3,22 +3,24 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 9,
-  "speed_ft": 20,
-  "abilities": {
-    "str": 6,
-    "dex": 10,
-    "con": 8,
-    "int": 3,
-    "wis": 10,
-    "cha": 3
+  "creature_type": "construct",
+  "tags": [],
+  "ac": 11,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": -3,
+    "dex": 2,
+    "con": 0,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "0",
-  "initiative_bonus": 0,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 10,
+  "challenge_rating": "1/8",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -28,24 +30,29 @@
     {
       "name": "Snowball",
       "kind": "ranged",
-      "to_hit": 2,
+      "ability": null,
+      "to_hit": null,
       "reach_ft": null,
       "range_ft": {
-        "normal": 40,
-        "long": 80
+        "normal": 30,
+        "long": 90
       },
-      "damage": "0",
-      "damage_type": "bludgeoning",
-      "extra": "target pushed 5 ft; against a blaze deals 1d4 cold instead"
+      "damage": "1",
+      "damage_type": null,
+      "extra": "damage type as written 'Cold/Bludgeoning'"
     }
   ],
   "traits": [
     {
-      "id": "melting",
-      "summary": "Takes 1d4 damage at the start of its turn in rain, water or a hot biome."
+      "id": "water_heat_vulnerability",
+      "summary": "Takes 5 Cold/Water damage per turn in rain, water, or warm biomes (+1 temperature)."
+    },
+    {
+      "id": "snow_trail",
+      "summary": "Leaves snow layers on solid blocks walked over."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 4, speed 0.2 (animal/SnowGolem.java:59); snowballs do no damage except 3 to blazes (projectile/Snowball.java:63); melts in rain/water and hot biomes (SnowGolem.java:86). Why: Weak player-made ally, CR 0. Damage 0 matches vanilla.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health: 4 (build/mcsrc/net/minecraft/world/entity/animal/SnowGolem.java:59). Snowball damage type 'Cold/Bludgeoning' (in attack extra, damage_type null) and trait damage 'Cold/Water' kept as written (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Snow Golem'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

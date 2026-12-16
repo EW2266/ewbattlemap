@@ -1,0 +1,46 @@
+{
+  "entity": "minecraft:cow",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 10,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": -1,
+    "con": 1,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": null,
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Hoof / Slam / Bite",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4",
+      "damage_type": null,
+      "extra": "damage type as written 'Bludgeoning/Piercing'"
+    }
+  ],
+  "traits": [],
+  "legendary": null,
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:62). Table CR '1/8 to 1/4' (PB +2): challenge_rating left null (question). Attack name and damage type 'Bludgeoning/Piercing' kept as written (attack extra, damage_type null) for all four animals (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cow / Mooshroom / Pig / Sheep'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

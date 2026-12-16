@@ -1,6 +1,7 @@
 {
   "srd_name": "Shield",
   "category": "shield",
+  "rank": null,
   "base_ac": null,
   "dex_cap": null,
   "strength_requirement": null,
@@ -9,5 +10,6 @@
   "items": [
     "minecraft:shield"
   ],
-  "source": "SRD 5.2.1, Armor table, srd-5.2.1.txt L21167-21168 (name), L21172 (+2), L21159-21161 (no Str, no Stealth; two-column split)"
+  "notes": "+2 AC is lost while a bow or crossbow is being drawn/loaded (in main or off hand). Needs a free hand. Versatile weapons never use their versatile damage while a shield is held (SRD versatile rule).",
+  "source": "SRD 5.2.1, Armor table, srd-5.2.1.txt L21167-21168 (name), L21172 (+2), L21159-21161 (no Str, no Stealth; two-column split); drawn-bow rule: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule)"
 }

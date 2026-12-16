@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:camel",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
+  "ac": 11,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": -1,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite / Kick",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "two_rider_mount",
+      "summary": "Carries up to two creatures."
+    },
+    {
+      "id": "dash_leap",
+      "summary": "Long jump/dash across wide gaps (15 ft.)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health: 32 (build/mcsrc/net/minecraft/world/entity/animal/camel/Camel.java:108).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Camel'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
+}

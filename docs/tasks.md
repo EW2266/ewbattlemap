@@ -52,5 +52,5 @@ Status: todo / doing (agent) / review / done
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
 - [ ] ModConfigSpec for encounter settings (radius etc. are constants in EncounterSettings) — user asked for configurable range
 - [ ] Mob movement limited to its speed budget on its turn (vanilla AI moves freely within the tick limit)
-- [ ] Wire stat_block/weapon/armor JSON loaders (data is draft until the user approves the M2c proposals)
+- [ ] Wire stat_block/weapon/armor JSON loaders (v1 data in place; open questions: docs/proposals/v1-open-questions.md)
 - [ ] First client playtest (nothing client-side has run yet): freeze visuals, movement HUD/lock/FOV, rubber-banding

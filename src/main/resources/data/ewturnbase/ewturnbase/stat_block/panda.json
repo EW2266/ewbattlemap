@@ -1,64 +1,55 @@
 {
   "entity": "minecraft:panda",
-  "srd_creature": "Brown Bear",
+  "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "beast",
+  "tags": [],
   "ac": 11,
-  "speed_ft": 40,
-  "abilities": {
-    "str": 17,
-    "dex": 12,
-    "con": 15,
-    "int": 2,
-    "wis": 13,
-    "cha": 7
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": -1,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1",
-  "initiative_bonus": 1,
-  "saving_throw_proficiencies": [],
-  "skills": {
-    "perception": 3
-  },
-  "passive_perception": 13,
+  "challenge_rating": "1/4",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
   "condition_immunities": [],
-  "attacks_per_action": 2,
+  "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Bite",
+      "name": "Bite / Slam",
       "kind": "melee",
-      "to_hit": 5,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d8+3",
-      "damage_type": "piercing",
-      "extra": null
-    },
-    {
-      "name": "Claw",
-      "kind": "melee",
-      "to_hit": 5,
-      "reach_ft": 5,
-      "range_ft": null,
-      "damage": "1d4+3",
-      "damage_type": "slashing",
-      "extra": "target Prone if Large or smaller"
+      "damage": "1d6",
+      "damage_type": null,
+      "extra": "damage type as written 'Bludgeoning/Piercing'"
     }
   ],
   "traits": [
     {
-      "id": "climb",
-      "summary": "Climb 30 ft."
+      "id": "temperament_variants",
+      "summary": "Playful (rolls), Aggressive (retaliates with +1d4 damage), or Weak (10 HP)."
     },
     {
-      "id": "multiattack_mix",
-      "summary": "Multiattack is one Bite and one Claw."
+      "id": "bamboo_affinity",
+      "summary": "Consumes bamboo to recover 1d6 HP."
     }
   ],
   "legendary": null,
-  "notes": "SRD mapping (uncertain). Vanilla: max_health 20 (default; animal/Panda.java:291-292 adds speed 0.15, attack 6). Only aggressive pandas attack unprovoked; others retaliate. SRD Darkvision 60 ft (no field). SRD HP 22 not used.",
-  "source": "SRD 5.2.1, Brown Bear, srd-5.2.1.txt L57084 (name), L57088 (Large Beast), L57093-57096 (AC 11, Init +1, HP 22 (3d10+6), Speed 40 ft Climb 30 ft), L57106-57118 (abilities, Perception +3, PP 13, CR 1 PB +2), L57121-57129 (Multiattack Bite+Claw; Bite +5 1d8+3; Claw +5 1d4+3, Prone)"
+  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Panda.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/animal/Panda.java:291-292); weak panda 10 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:625). Attack name and damage type 'Bludgeoning/Piercing' kept as written (attack extra, damage_type null) (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Panda'; vanilla HP from build/mcsrc/net/minecraft/world/entity/"
 }

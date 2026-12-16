@@ -1,0 +1,17 @@
+{
+  "srd_name": "Leather Armor",
+  "category": "light",
+  "rank": 1,
+  "base_ac": 11,
+  "dex_cap": null,
+  "strength_requirement": null,
+  "stealth_disadvantage": false,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings",
+    "minecraft:leather_boots"
+  ],
+  "source": "SRD 5.2.1, Armor table (Light Armor, L21012), srd-5.2.1.txt L21025-21031; rank and items: user design input 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, Table 3; docs/data-format.md v1 Armor rule)"
+}

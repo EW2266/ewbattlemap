@@ -3,73 +3,66 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
-  "ac": 15,
-  "speed_ft": 20,
-  "abilities": {
-    "str": 10,
-    "dex": 15,
-    "con": 13,
-    "int": 6,
-    "wis": 12,
-    "cha": 8
+  "creature_type": "elemental",
+  "tags": [
+    "fire"
+  ],
+  "ac": 13,
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": 2,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
   "challenge_rating": "2",
-  "initiative_bonus": 2,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 11,
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
-  "vulnerabilities": [],
+  "vulnerabilities": [
+    "cold"
+  ],
   "immunities": [
     "fire"
   ],
   "condition_immunities": [],
-  "attacks_per_action": 3,
+  "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Fire Bolt",
-      "kind": "ranged",
-      "to_hit": 4,
-      "reach_ft": null,
-      "range_ft": {
-        "normal": 60,
-        "long": 120
-      },
+      "name": "Fiery Touch",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
       "damage": "1d6",
       "damage_type": "fire",
-      "extra": "target ignites (vanilla burning; engine rule TBD)"
+      "extra": null
     },
     {
-      "name": "Burning Touch",
-      "kind": "melee",
-      "to_hit": 4,
-      "reach_ft": 5,
+      "name": "Fire Volley",
+      "kind": "ranged",
+      "ability": null,
+      "to_hit": null,
+      "reach_ft": null,
       "range_ft": null,
       "damage": "1d6+2",
       "damage_type": "fire",
-      "extra": null
+      "extra": "Fires 3 flame bolts, 1d6 + 2 fire each (as written); range, attack ability and action cost not given"
     }
   ],
   "traits": [
     {
-      "id": "fly",
-      "summary": "Fly 30 ft (hover)."
-    },
-    {
-      "id": "multiattack_rule",
-      "summary": "Multiattack: three Fire Bolts; Burning Touch is a single attack."
-    },
-    {
-      "id": "water_sensitivity",
-      "summary": "Takes 1d4 damage at the start of its turn in water or rain."
-    },
-    {
-      "id": "snowball_weakness",
-      "summary": "Snowballs deal 1d4 cold damage to it (vanilla: 3 damage)."
+      "id": "fire_volley",
+      "summary": "Fires 3 flame bolts (1d6 + 2 fire each)."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 20 (default; monster/Blaze.java:53-54 adds attack 6, speed 0.23), fire immune (EntityType.java:214), hurt by water (Blaze.java:113); shoots 3 small fireballs per volley. Why: Nether fire spirit, CR 2. Three-bolt volley mirrors vanilla's 3 fireballs; to-hit = Dex + PB.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Blaze.java:53-54 adds none. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L50 (ewturnbase original; values as given by the user 2026-12-16)"
 }

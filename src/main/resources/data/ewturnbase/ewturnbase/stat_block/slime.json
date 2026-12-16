@@ -3,22 +3,24 @@
   "srd_creature": null,
   "level": 1,
   "max_hp_level1": "vanilla",
+  "creature_type": "ooze",
+  "tags": [],
   "ac": 8,
-  "speed_ft": 20,
-  "abilities": {
-    "str": 12,
-    "dex": 6,
-    "con": 14,
-    "int": 1,
-    "wis": 6,
-    "cha": 1
+  "speed_ft": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": -2,
+    "con": 2,
+    "int": null,
+    "wis": null,
+    "cha": null
   },
   "proficiency_bonus": 2,
-  "challenge_rating": "1/4",
-  "initiative_bonus": -2,
-  "saving_throw_proficiencies": [],
-  "skills": {},
-  "passive_perception": 8,
+  "challenge_rating": "1/2",
+  "initiative_bonus": null,
+  "saving_throw_proficiencies": null,
+  "skills": null,
+  "passive_perception": null,
   "resistances": [],
   "vulnerabilities": [],
   "immunities": [],
@@ -26,27 +28,28 @@
   "attacks_per_action": 1,
   "attacks": [
     {
-      "name": "Slam",
+      "name": "Pseudopod",
       "kind": "melee",
-      "to_hit": 3,
+      "ability": "str",
+      "to_hit": null,
       "reach_ft": 5,
       "range_ft": null,
-      "damage": "1d6+1",
+      "damage": "1d6",
       "damage_type": "bludgeoning",
-      "extra": "size 1 slimes deal no damage (vanilla)"
+      "extra": "+1d4 acid"
     }
   ],
   "traits": [
     {
-      "id": "split",
-      "summary": "On death, a slime larger than size 1 splits into 2-4 slimes one size smaller that join the initiative order."
+      "id": "amorphous",
+      "summary": "Amorphous (no further text in the table)."
     },
     {
-      "id": "size_scaling",
-      "summary": "Proposal: size 4 uses Slam 2d6+1; size 1 cannot attack."
+      "id": "split",
+      "summary": "At 0 HP splits into two smaller Slimes (if Medium or larger)."
     }
   ],
   "legendary": null,
-  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health = size squared (1, 4 or 16), speed 0.2+0.1*size, attack = size (monster/Slime.java:87-94, sizes 1/2/4 from Slime.java:360-368); size 1 deals no damage (Slime.java:279-281); splits into 2-4 smaller slimes (Slime.java:210). Why: One block for all sizes; CR 1/4 baseline for size 2 (size 4 roughly CR 1). SRD Ochre Jelly (L52052-52101) has a Split trait - concept borrowed, numbers our own.",
-  "source": "ewturnbase original"
+  "notes": "Vanilla max_health size squared: build/mcsrc/net/minecraft/world/entity/monster/Slime.java:87-92 sets MAX_HEALTH = size*size; natural spawn size 1 << nextInt(3) = 1/2/4 (build/mcsrc/net/minecraft/world/entity/monster/Slime.java:362-367), i.e. 1 / 4 / 16 HP; base attributes build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:149. One block for all sizes; table has one row. Not given by the table (null): speed_ft, initiative_bonus, INT/WIS/CHA, saves, skills, passive_perception.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L40 (ewturnbase original; values as given by the user 2026-12-16)"
 }
