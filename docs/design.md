@@ -1,0 +1,93 @@
+# Design — EW's Turnbase Engine
+
+## Goal
+A reusable combat framework for NeoForge 1.21.1: exploration stays real-time; combat becomes a
+turn-based encounter with an action economy, a tactical top-down camera and a character sheet.
+Other mods/packs extend it (new actions such as spells) through an API and KubeJS.
+
+## Decisions (2026-12-15)
+- Loader: **NeoForge 1.21.1 only.** Keep `rules/` loader-agnostic so Fabric stays possible later.
+- **From scratch**: no other mods' code, and no reading their source (user rule). Only MC/NeoForge sources + docs + SRD.
+- Freeze is **per encounter with a range**: only entities within the encounter range are in combat
+  and frozen between turns; everyone else continues in real time. Range is configurable.
+- Name "EW's Turnbase Engine", modid `ewturnbase` (changeable until first publish).
+- Licence: **MIT** for our code (2026-12-15); SRD-derived text stays CC-BY-4.0 in separate files.
+
+## Features (v1 scope)
+1. **Encounters.** Hostile engagement (or attack on a neutral) starts an encounter. Entities in
+   range join; initiative order; between turns, non-acting participants are frozen (AI, movement,
+   projectiles). Leaving range / all enemies down / flee ends it. Late joiners enter the order.
+2. **Top-down camera.** Toggleable tactical camera, auto-on when an encounter starts (configurable),
+   click-to-move / click-to-target, roof/occluder fading. Must not depend on renderer-internal
+   mixins (Embeddium/Sodium) — see spike S3.
+3. **Action economy.** Per turn: movement budget (blocks), 1 action, 1 bonus action, 1 reaction per
+   round. Mobs and bosses use the same budgets, set by data (per entity type / tag); bosses can get
+   extra actions (e.g. multiple turns or out-of-turn actions). Built-in actions (vanilla only):
+   - Action: melee attack, ranged attack (bow, crossbow, trident), dash (extra movement),
+     use item (eat/drink/potion/throw), interact (door/lever/chest), disengage/dodge (TBD)
+   - Movement: move (spends budget), jump (spends budget)
+   - Free/bonus (TBD which): pick up item, swap held item
+   - Reaction: opportunity attack (TBD in v1)
+4. **Character sheet.** Six ability scores, derived modifiers, proficiency, armor class, HP,
+   level; a sheet screen. Feeds attack rolls, damage, saves. Mobs get derived stats from attributes
+   unless data overrides them.
+
+## Architecture
+- `rules/` — pure Java: dice, d20 checks/advantage, ability scores, action budget, initiative
+  order, turn state machine. No Minecraft imports. JUnit-tested. Most parallelisable layer.
+- `api/` — public: `Action` definitions + registry, encounter/turn events, cost model. Built-in
+  actions register through the same API KubeJS/other mods use.
+- `server/` — encounter manager, participant tracking within range, freezing, server-side
+  enforcement of budgets (movement, item use, attacks), mob turn driver (AI runs only on its turn),
+  networking to clients. Data-driven configs (entity stat blocks, budgets) via datapacks.
+- `client/` — camera, turn-order HUD, action bar, targeting, character sheet screen.
+- `compat/kubejs/` — optional KubeJS plugin: register actions, listen to turn events.
+
+## Combat start, surprise, projectiles (user decisions 2026-12-15)
+- **Combat starts before the first attack.** The moment a hostile *decides* to attack (acquires a target and
+  begins an attack: raises a bow, starts a melee approach within range, creeper starts its fuse), the encounter
+  starts: everything in range freezes and rolls initiative. No free attack before initiative.
+  Same when a player attacks a mob outside combat.
+- **Surprise (default = user's rule, SRD 5.1 style):** only if the attacker was actively hiding (Stealth check)
+  and beat the target's passive Perception, and the target hadn't noticed any threat. A surprised creature can't
+  move, act or react on its first turn; after that turn ends it can react. Merely unseen ≠ surprised.
+  Config option: SRD 5.2.1 style (surprise = disadvantage on the initiative roll).
+  In v1, vanilla mobs never hide unless data marks them stealthy; players can ambush via Hide.
+- **Projectiles land in their shooter's turn:** the turn waits until the projectile hits or stops; then the next
+  turn starts. (Frozen state only applies between turns.)
+- Initiative ties: higher DEX modifier, then players before non-players, then random. Cover: none in v1.
+  Ready action: v2.
+
+## Rules content (spike S4)
+- Base on **SRD 5.2.1** (CC-BY-4.0). Ship the exact attribution from `docs/spikes/S4-srd-rules.md` in a
+  NOTICE file (in the jar), README, mod page and mods.toml description; state that material was adapted.
+  No endorsement claims; only "compatible with fifth edition" wording; never "d20 System" or brand names.
+- Paraphrase, don't copy, SRD text. SRD-derived text (e.g. condition tooltips) lives in separate files marked CC-BY.
+- 1 block = one 5 ft square: Speed 30 ft = 6 blocks, Dash doubles; diagonals count as 1.
+- Inside encounters, vanilla armor reduction / vanilla crits / Resistance effect are replaced by AC, nat-20 crits, halving.
+- Reaction resets at the start of your own turn. Dodge/Disengage are actions. Pick up / swap item = the one free
+  object interaction per turn. Bonus actions only when something grants one.
+- Bosses: Legendary Actions + Legendary Resistance (5.2.1). Lair turns would be our own optional feature.
+
+## Technical approach (spikes S1–S3)
+- **Freeze (S1):** cancel `EntityTickEvent.Pre` for frozen entity IDs on server AND client (own sync packet);
+  never freeze players, entities carrying players, or dying entities; projectiles from the encounter join the set;
+  store/zero velocity while frozen; zero post-hit invulnerability; cancel despawn; client fixes prev-rotation/anim fields.
+- **Movement (S2):** shared path-length accounting in `rules/`; server check in `ServerTickEvent.Post`, one
+  teleport-back with our own pending flag (repeated teleports lock high-ping players); client gates
+  `MovementInputUpdateEvent`. Off-turn players: input lock + -100% speed/jump modifiers + FOV fix + teleport-back on drift.
+  v1 bans mounting, elytra, pearls in encounters. Click-to-move: own A* in `rules/`, client steers input.
+- **Camera (S3):** v1 events only (forced third person, yaw snaps, pitch 50–65°, scroll zoom, released cursor,
+  own click ray via JOML unproject, face-movement-direction). Tier 2 (one mixin into vanilla `Camera`) only if playtests need it.
+
+## Open questions
+- What happens to players outside the range but in the same world during a long fight (nothing — confirmed by "per-encounter")? What if an outsider walks into range: auto-join?
+- Turn timer for multiplayer (AFK protection)?
+- Leveling: XP source (vanilla XP? kills? advancements?) and class system in v1 or later?
+
+
+## Spikes (research before building — findings in `docs/spikes/`)
+- S1 Per-encounter freeze: how to stop ticks/AI/movement/projectiles for selected entities only.
+- S2 Movement budget: enforcing per-turn distance for client-authoritative player movement.
+- S3 Top-down camera without renderer-internal mixins; click targeting; roof culling.
+- S4 SRD licence/attribution + which rules (action economy, conditions) we can use verbatim.

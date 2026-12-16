@@ -1,0 +1,48 @@
+# EW's Turnbase Engine (modid `ewturnbase`)
+
+A NeoForge 1.21.1 mod: real-time exploration, and fights that become turn-based encounters
+(entities in range freeze between turns), a tabletop-style action economy for players, mobs and
+bosses, a top-down tactical camera, and a player stat sheet. Built-in actions are vanilla only
+(melee, bow/crossbow, move, dash, jump, use item, pick up, interact). Other mods and KubeJS add
+actions (magic etc.) through a public action API. Intended for public release.
+
+## This repo is also an experiment
+
+Continues the AI orchestration experiment from `~/modpack` (lead agent + parallel subagents).
+- The main session is **lead**: owns `docs/design.md` and `docs/tasks.md`, splits work, reviews.
+- Workers get narrow tasks with **explicit file ownership** (one package / one doc each).
+- Every task needs a **machine check** before review: `./gradlew build` (compiles + JUnit) and,
+  for game behaviour, `./gradlew runGameTestServer`. UI/camera work needs a user playtest.
+- Default 3–5 parallel workers. **Only one Gradle process at a time** (RAM): workers write code and
+  run plain-Java unit tests only if told; the lead runs Gradle builds/GameTests.
+- After each orchestration run, add an entry to `docs/orchestration-log.md` (pattern, agent count,
+  what worked/broke, rough usage). The log is a deliverable.
+- The Workflow tool needs explicit user opt-in; default to Agent subagents.
+
+## Ground rules
+
+1. **From scratch (user rule, 2026-12-15).** No code from other mods, even open-source ones
+   (Critfall, Initiative, Top Down View, …). Workers do **not** read other mods' source code or
+   decompile their jars. Allowed sources: Minecraft/NeoForge sources and docs, Java/library docs,
+   the SRD. Optional compat with other mods only through their public APIs, later.
+2. **No D&D / Baldur's Gate branding, names, UI or art.** Rules content only from the SRD under its
+   licence, with the required attribution (see design.md "Rules content").
+3. **Verify APIs against source**, never from memory: NeoForge 1.21.1 / Minecraft sources come from
+   the Gradle cache after `./gradlew build` (see `docs/dev-notes.md`). Cite file paths in findings.
+4. Architecture layers (keep them separate, see design.md):
+   `rules/` (plain Java, no Minecraft imports, JUnit-tested) → `api/` (public action API) →
+   `server/` (encounters, freeze, enforcement) → `client/` (camera, UI). KubeJS is optional, compile-only.
+5. Commits are authored as EW2266 only; no Claude co-author/attribution lines. Don't push or
+   publish anywhere without asking.
+
+## Machine constraints
+
+WSL: ~11 GB RAM, 4 cores, user works on this PC by day. Gradle heap capped at 2 GB, no daemon,
+no parallel. Run game tests only as check steps; never leave a game/server running.
+
+## Layout
+
+- `src/main/java/io/github/ew2266/turnbase/` — mod code (`rules/`, `api/`, `server/`, `client/`).
+- `src/test/java/` — JUnit tests for `rules/`.
+- `docs/design.md` (source of truth), `docs/tasks.md` (board), `docs/orchestration-log.md`,
+  `docs/spikes/` (research findings, one file per spike).

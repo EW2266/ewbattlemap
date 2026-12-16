@@ -1,0 +1,17 @@
+package io.github.ew2266.turnbase;
+
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+
+@Mod(TurnbaseEngine.MODID)
+public final class TurnbaseEngine {
+    public static final String MODID = "ewturnbase";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public TurnbaseEngine(IEventBus modBus, ModContainer container) {
+        LOGGER.info("EW's Turnbase Engine loading");
+    }
+}
