@@ -1,0 +1,73 @@
+{
+  "entity": "minecraft:witch",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 11,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 10,
+    "dex": 12,
+    "con": 12,
+    "int": 14,
+    "wis": 13,
+    "cha": 11
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [
+    "necrotic"
+  ],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Potion of Harming",
+      "kind": "ranged",
+      "to_hit": 3,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 30,
+        "long": 60
+      },
+      "damage": "2d6",
+      "damage_type": "necrotic",
+      "extra": null
+    },
+    {
+      "name": "Potion of Poison",
+      "kind": "save",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": null,
+      "damage": "0",
+      "damage_type": "poison",
+      "extra": "SAVE CON DC 11; one creature within 30 ft; Poisoned for 1 minute, repeat save at end of each turn; no effect on success"
+    },
+    {
+      "name": "Potion of Slowness",
+      "kind": "save",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": null,
+      "damage": "0",
+      "damage_type": "bludgeoning",
+      "extra": "SAVE CON DC 11; one creature within 30 ft; Speed halved until end of witch's next turn; no effect on success"
+    }
+  ],
+  "traits": [
+    {
+      "id": "drink_potion",
+      "summary": "Bonus action, once per encounter: drinks a healing potion and regains 2d4+2 HP (vanilla also drinks fire resistance / water breathing when needed)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 26, speed 0.25 (monster/Witch.java:108); throws harming/poison/slowness/weakness potions; drinks healing; reduces magic damage by 85% (Witch.java:215-224). Why: Potion thrower, CR 1. Vanilla 85% reduction applies to magic, indirect magic, sonic boom and thorns (data/tags/DamageTypeTagsProvider.java:76), approximated by necrotic resistance (open question).",
+  "source": "ewturnbase original"
+}

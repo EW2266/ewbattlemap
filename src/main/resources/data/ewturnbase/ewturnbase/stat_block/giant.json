@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:giant",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 9,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 21,
+    "dex": 6,
+    "con": 20,
+    "int": 3,
+    "wis": 6,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "3",
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [
+    "wis"
+  ],
+  "skills": {},
+  "passive_perception": 8,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "exhaustion",
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 7,
+      "reach_ft": 10,
+      "range_ft": null,
+      "damage": "3d8+5",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "undead_fortitude",
+      "summary": "Dropping to 0 HP from non-radiant, non-critical damage: Con save (DC 5 + damage taken) to stay at 1 HP instead (from SRD Zombie L56598)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 100, speed 0.5, attack 50 (monster/Giant.java:16); registered but never spawns naturally, no AI goals. Why: Huge zombie. Zombie traits scaled up to CR 3 (PB +2 per CR 3 line L44713). SRD Ogre Zombie (name L56608, abilities/traits to L56642) is the natural match, but its own AC/HP lines were not located (L56610-56612 belong to a neighbour: Initiative +0 conflicts with Dex 6, 8d12+16 with Con 18). Not undead in vanilla (absent from the zombies tag, EntityTypeTagsProvider.java:28-37); poison immunity kept from the zombie theme - deviation.",
+  "source": "ewturnbase original"
+}

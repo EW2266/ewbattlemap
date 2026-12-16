@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:ghast",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 11,
+  "speed_ft": 0,
+  "abilities": {
+    "str": 14,
+    "dex": 12,
+    "con": 10,
+    "int": 5,
+    "wis": 13,
+    "cha": 6
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "perception": 5
+  },
+  "passive_perception": 15,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Fireball",
+      "kind": "ranged",
+      "to_hit": 3,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 120,
+        "long": 480
+      },
+      "damage": "3d6",
+      "damage_type": "fire",
+      "extra": "explodes on impact; can be deflected back (proposal: a creature within 5 ft of the target may use its Reaction to attack the fireball, AC 10, and redirect it at the ghast)"
+    }
+  ],
+  "traits": [
+    {
+      "id": "fly",
+      "summary": "Fly 30 ft."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 10 (monster/Ghast.java:102-103), fire immune (EntityType.java:384); fireball can be knocked back by hitting it. Why: Huge floating Nether creature, glass cannon, CR 1. NOT the SRD 'Ghast' (srd-5.2.1.txt L48388), which is an unrelated undead.",
+  "source": "ewturnbase original"
+}

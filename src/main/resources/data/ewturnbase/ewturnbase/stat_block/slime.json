@@ -1,0 +1,52 @@
+{
+  "entity": "minecraft:slime",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 8,
+  "speed_ft": 20,
+  "abilities": {
+    "str": 12,
+    "dex": 6,
+    "con": 14,
+    "int": 1,
+    "wis": 6,
+    "cha": 1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 8,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 3,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+1",
+      "damage_type": "bludgeoning",
+      "extra": "size 1 slimes deal no damage (vanilla)"
+    }
+  ],
+  "traits": [
+    {
+      "id": "split",
+      "summary": "On death, a slime larger than size 1 splits into 2-4 slimes one size smaller that join the initiative order."
+    },
+    {
+      "id": "size_scaling",
+      "summary": "Proposal: size 4 uses Slam 2d6+1; size 1 cannot attack."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health = size squared (1, 4 or 16), speed 0.2+0.1*size, attack = size (monster/Slime.java:87-94, sizes 1/2/4 from Slime.java:360-368); size 1 deals no damage (Slime.java:279-281); splits into 2-4 smaller slimes (Slime.java:210). Why: One block for all sizes; CR 1/4 baseline for size 2 (size 4 roughly CR 1). SRD Ochre Jelly (L52052-52101) has a Split trait - concept borrowed, numbers our own.",
+  "source": "ewturnbase original"
+}

@@ -1,0 +1,48 @@
+{
+  "entity": "minecraft:endermite",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 13,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 4,
+    "dex": 16,
+    "con": 10,
+    "int": 1,
+    "wis": 8,
+    "cha": 3
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 9,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4",
+      "damage_type": "piercing",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "ender_lure",
+      "summary": "Endermen within range attack it (vanilla)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 8, speed 0.25, attack 2 (monster/Endermite.java:50); despawns after ~2 minutes. Why: Tiny vermin, CR 0. To-hit uses Dex (finesse-like); damage kept near vanilla.",
+  "source": "ewturnbase original"
+}

@@ -35,3 +35,30 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
   - Workers reported the choices they made and the open questions; these became the M2b task list.
 - **Watch:** workers widen scope a little (extra hooks, `Slot` payments) — fine here, but review must check API size.
   Code is cheaper than research: ~90k tokens per worker vs ~115k for spikes.
+
+## 2026-12-16 — Run 3: M2c data + M2b follow-ups + M3 in-game core (6 parallel workers)
+- **Pattern:** user asked to run M2c and M3 in parallel. Lead first added contracts (`FreezeService`, `MovementGate`,
+  `TurnbaseServices` with NO_OP defaults), `tools/gradle.sh` (flock: one Gradle at a time), arena GameTest templates,
+  and the data-format contract. Then 6 Agent workers with strict package/folder ownership: equipment data, mob stat
+  blocks, rules follow-ups, freeze service, encounter manager, movement gate. One mid-run lead message (SendMessage)
+  to the freeze worker about projectile ownership.
+- **Agents:** 1 lead + 6 workers. Tokens ≈ 97k (equipment) + 206k (mobs) + 86k (rules) + 124k (freeze) + 160k
+  (encounter) + 125k (movement) ≈ 798k. Wall time ≈ 25 min (longest: freeze, encounter, mobs ~18–23 min).
+- **Result:** 17 equipment + 50 stat block JSON files with SRD line citations, 2 proposal docs for the user;
+  ~2,700 lines of server/client/GameTest code. Gate: build + 230/230 JUnit + 25/25 GameTests. No file conflicts;
+  no lead code fixes needed.
+- **Worked:**
+  - NO_OP service defaults let the encounter worker build and test before freeze/movement existed.
+  - The Gradle lock: three workers ran compile + GameTests repeatedly without RAM trouble (they queued).
+  - Workers verified APIs in source and caught real traps: channel-less mock players crash payload sends,
+    GameTest floor offset, deprecated `makeMockServerPlayerInLevel`, `EventBusSubscriber.bus` deprecation.
+  - The mob worker caught a wrong number in the LEAD's own contract (Zombie Slam 1d6+1 → SRD 5.2.1 says 1d8+1).
+    Lesson: the lead's examples need the same source check as worker output.
+- **Broke / friction:**
+  - Shared GameTest server: one worker's tests could disturb others' (the encounter worker added a tag gate so
+    only tagged entities join encounters on the GameTest server). Plan this isolation up front next time.
+  - Transient freeze test failures seen by other workers while the freeze worker was still iterating — expected
+    with a shared tree; the rule "report, don't fix other packages" held.
+  - Mob worker was the most expensive (206k) — big data tasks should be split (e.g. hostile vs neutral/bosses).
+- **Lesson:** contracts + NO_OP defaults + a Gradle lock make in-game code parallelizable. 6 workers was fine for
+  RAM because only Gradle is heavy and it's serialized.

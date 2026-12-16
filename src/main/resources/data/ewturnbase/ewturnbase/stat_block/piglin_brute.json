@@ -1,0 +1,48 @@
+{
+  "entity": "minecraft:piglin_brute",
+  "srd_creature": "Berserker",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 13,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 16,
+    "dex": 12,
+    "con": 17,
+    "int": 9,
+    "wis": 11,
+    "cha": 9
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Greataxe",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d12+3",
+      "damage_type": "slashing",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "bloodied_frenzy",
+      "summary": "Advantage on attack rolls and saving throws while Bloodied."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping (uncertain; nearest comparator). Vanilla: max_health 50, speed 0.35, attack 7 (monster/piglin/PiglinBrute.java:66), golden axe. Alternative comparator: Tough Boss (L54969, CR 4, AC 16, Pack Tactics) for a bastion guard. SRD HP 67 not used.",
+  "source": "SRD 5.2.1, Berserker, srd-5.2.1.txt L44899-44906 (name, Medium or Small Humanoid, AC 13, HP 67 (9d8+27), Speed 30 ft, Init +1), L44914-44926 (abilities, gear, PP 10, CR 2 PB +2), L44929-44930 (Bloodied Frenzy), L44933-44934 (Greataxe +5 1d12+3 slashing)"
+}

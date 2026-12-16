@@ -1,0 +1,106 @@
+{
+  "entity": "minecraft:wither",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 17,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 22,
+    "dex": 14,
+    "con": 24,
+    "int": 12,
+    "wis": 16,
+    "cha": 18
+  },
+  "proficiency_bonus": 6,
+  "challenge_rating": "20",
+  "initiative_bonus": 8,
+  "saving_throw_proficiencies": [
+    "con",
+    "wis"
+  ],
+  "skills": {
+    "perception": 9
+  },
+  "passive_perception": 19,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire",
+    "necrotic",
+    "poison"
+  ],
+  "condition_immunities": [
+    "charmed",
+    "exhaustion",
+    "frightened",
+    "poisoned"
+  ],
+  "attacks_per_action": 3,
+  "attacks": [
+    {
+      "name": "Wither Skull",
+      "kind": "ranged",
+      "to_hit": 10,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 120,
+        "long": 240
+      },
+      "damage": "2d8+4",
+      "damage_type": "necrotic",
+      "extra": "target Withered: 1d6 necrotic at start of each of its turns, SAVE CON DC 21 at end of each of its turns ends it"
+    },
+    {
+      "name": "Blue Skull",
+      "kind": "save",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": null,
+      "damage": "6d6",
+      "damage_type": "force",
+      "extra": "SAVE DEX DC 21; 10-ft-radius Sphere within 120 ft; half on success; Recharge 5-6"
+    }
+  ],
+  "traits": [
+    {
+      "id": "fly",
+      "summary": "Fly 40 ft (hover)."
+    },
+    {
+      "id": "multiattack_rule",
+      "summary": "Multiattack: three Wither Skulls (one per head)."
+    },
+    {
+      "id": "wither_armor",
+      "summary": "While Bloodied, ranged weapon attacks deal no damage to it."
+    },
+    {
+      "id": "awakening_blast",
+      "summary": "When first summoned it cannot act or be harmed for 1 round, then explodes: SAVE DEX DC 21, 30-ft Emanation, 8d6 force, half on success (proposal)."
+    },
+    {
+      "id": "effect_immunity",
+      "summary": "Ignores all potion effects (vanilla)."
+    },
+    {
+      "id": "legendary_action_skull",
+      "summary": "Legendary action: fires one Wither Skull."
+    },
+    {
+      "id": "legendary_action_dash",
+      "summary": "Legendary action (costs 2): charges up to its fly speed, breaking non-obsidian blocks in its path."
+    },
+    {
+      "id": "legendary_resistance",
+      "summary": "3/day: turns a failed save into a success."
+    }
+  ],
+  "legendary": {
+    "actions_per_round": 3,
+    "resistances_per_day": 3
+  },
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 300, armor 4 (boss/wither/WitherBoss.java:536-540); three heads fire wither skulls; when powered (health <= half, WitherBoss.java:576-578) arrows and wind charges deal no damage (WitherBoss.java:486-490); undead (EntityTypeTagsProvider.java:40); ignores effects (WitherBoss.java:530-532, 591-592); fire immune (EntityType.java:739); in c:bosses tag. Why: Summoned boss, CR 20 (PB +6), legendary 3/3. Attack bonus uses Cha + PB (magical skulls). DCs = 8 + PB + Con.",
+  "source": "ewturnbase original"
+}

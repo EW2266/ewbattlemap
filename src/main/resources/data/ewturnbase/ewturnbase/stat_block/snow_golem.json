@@ -1,0 +1,51 @@
+{
+  "entity": "minecraft:snow_golem",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 9,
+  "speed_ft": 20,
+  "abilities": {
+    "str": 6,
+    "dex": 10,
+    "con": 8,
+    "int": 3,
+    "wis": 10,
+    "cha": 3
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Snowball",
+      "kind": "ranged",
+      "to_hit": 2,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 40,
+        "long": 80
+      },
+      "damage": "0",
+      "damage_type": "bludgeoning",
+      "extra": "target pushed 5 ft; against a blaze deals 1d4 cold instead"
+    }
+  ],
+  "traits": [
+    {
+      "id": "melting",
+      "summary": "Takes 1d4 damage at the start of its turn in rain, water or a hot biome."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 4, speed 0.2 (animal/SnowGolem.java:59); snowballs do no damage except 3 to blazes (projectile/Snowball.java:63); melts in rain/water and hot biomes (SnowGolem.java:86). Why: Weak player-made ally, CR 0. Damage 0 matches vanilla.",
+  "source": "ewturnbase original"
+}

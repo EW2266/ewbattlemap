@@ -1,0 +1,75 @@
+{
+  "entity": "minecraft:blaze",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 15,
+  "speed_ft": 20,
+  "abilities": {
+    "str": 10,
+    "dex": 15,
+    "con": 13,
+    "int": 6,
+    "wis": 12,
+    "cha": 8
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 3,
+  "attacks": [
+    {
+      "name": "Fire Bolt",
+      "kind": "ranged",
+      "to_hit": 4,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 60,
+        "long": 120
+      },
+      "damage": "1d6",
+      "damage_type": "fire",
+      "extra": "target ignites (vanilla burning; engine rule TBD)"
+    },
+    {
+      "name": "Burning Touch",
+      "kind": "melee",
+      "to_hit": 4,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+2",
+      "damage_type": "fire",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "fly",
+      "summary": "Fly 30 ft (hover)."
+    },
+    {
+      "id": "multiattack_rule",
+      "summary": "Multiattack: three Fire Bolts; Burning Touch is a single attack."
+    },
+    {
+      "id": "water_sensitivity",
+      "summary": "Takes 1d4 damage at the start of its turn in water or rain."
+    },
+    {
+      "id": "snowball_weakness",
+      "summary": "Snowballs deal 1d4 cold damage to it (vanilla: 3 damage)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 20 (default; monster/Blaze.java:53-54 adds attack 6, speed 0.23), fire immune (EntityType.java:214), hurt by water (Blaze.java:113); shoots 3 small fireballs per volley. Why: Nether fire spirit, CR 2. Three-bolt volley mirrors vanilla's 3 fireballs; to-hit = Dex + PB.",
+  "source": "ewturnbase original"
+}

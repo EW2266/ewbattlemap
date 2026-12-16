@@ -1,0 +1,13 @@
+{
+  "srd_name": "Improvised Weapon",
+  "category": "improvised",
+  "damage": "1d4",
+  "damage_type": "slashing",
+  "properties": [],
+  "range_ft": null,
+  "mastery": null,
+  "items": [
+    "#minecraft:hoes"
+  ],
+  "source": "SRD 5.2.1, Rules Glossary 'Improvised Weapons', srd-5.2.1.txt L33632-33646 (1d4, no proficiency bonus); damage type chosen by ewturnbase (the SRD leaves it to the GM)"
+}

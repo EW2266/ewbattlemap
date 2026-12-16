@@ -1,0 +1,46 @@
+{
+  "entity": "minecraft:pillager",
+  "srd_creature": "Bandit",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 12,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 11,
+    "dex": 12,
+    "con": 12,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/8",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Light Crossbow",
+      "kind": "ranged",
+      "to_hit": 3,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 80,
+        "long": 320
+      },
+      "damage": "1d8+1",
+      "damage_type": "piercing",
+      "extra": null
+    }
+  ],
+  "traits": [],
+  "legendary": null,
+  "notes": "SRD mapping (uncertain; nearest comparator). Vanilla: max_health 24, speed 0.35, attack 5 (monster/Pillager.java:78-80). Scimitar dropped (vanilla pillagers only use crossbows). SRD HP 11 not used.",
+  "source": "SRD 5.2.1, Bandit, srd-5.2.1.txt L44557-44564 (name, Medium or Small Humanoid, AC 12, HP 11 (2d8+2), Speed 30 ft), L44609 (Init +1), L44617-44629 (abilities, gear, PP 10, CR 1/8 PB +2), L44632-44635 (Scimitar +3 1d6+1 slashing; Light Crossbow +3 range 80/320 1d8+1 piercing). Interleaves with Balor."
+}

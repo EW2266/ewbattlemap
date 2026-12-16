@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:zombie_villager",
+  "srd_creature": "Zombie",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 8,
+  "speed_ft": 20,
+  "abilities": {
+    "str": 13,
+    "dex": 6,
+    "con": 16,
+    "int": 3,
+    "wis": 6,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [
+    "wis"
+  ],
+  "skills": {},
+  "passive_perception": 8,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "exhaustion",
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 3,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d8+1",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "undead_fortitude",
+      "summary": "Dropping to 0 HP from non-radiant, non-critical damage: Con save (DC 5 + damage taken) to stay at 1 HP instead."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping (variant). Vanilla: max_health 20 (DefaultAttributes.java:172 uses Zombie.createAttributes). Curable in vanilla (weakness + golden apple) - outside combat, not modelled. SRD HP 15 not used (level 1 HP = vanilla max_health). Note for lead: docs/data-format.md example lists Slam 1d6+1; SRD L56605 says 1d8+1 (used here).",
+  "source": "SRD 5.2.1, Zombie, srd-5.2.1.txt L56540-56546 (name, type, AC 8, HP 15 (2d8+6), Speed 20 ft, Initiative -2), L56557-56564 (abilities, Wis save +0), L56569-56573 (immunities, PP 8, CR 1/4 PB +2), L56598-56602 (Undead Fortitude), L56605-56606 (Slam +3, 1d8+1 bludgeoning)"
+}

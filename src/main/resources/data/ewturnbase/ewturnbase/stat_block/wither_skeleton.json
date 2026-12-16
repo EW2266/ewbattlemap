@@ -1,0 +1,51 @@
+{
+  "entity": "minecraft:wither_skeleton",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 14,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 16,
+    "dex": 13,
+    "con": 15,
+    "int": 6,
+    "wis": 8,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 9,
+  "resistances": [],
+  "vulnerabilities": [
+    "bludgeoning"
+  ],
+  "immunities": [
+    "fire",
+    "poison"
+  ],
+  "condition_immunities": [
+    "exhaustion",
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Stone Sword",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d8+3",
+      "damage_type": "slashing",
+      "extra": "plus 1d4 necrotic (vanilla Wither effect)"
+    }
+  ],
+  "traits": [],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 20 (default; DefaultAttributes.java:167), speed 0.25, attack 4 set on spawn (monster/WitherSkeleton.java:82), stone sword, fire immune (EntityType.java:744); hits apply Wither. Why: Tall Nether skeleton: SRD Skeleton chassis (L53964-54039) made stronger in Str for a melee brute at CR 1; necrotic rider models vanilla Wither effect. Undead (skeletons tag, EntityTypeTagsProvider.java:27, 40).",
+  "source": "ewturnbase original"
+}

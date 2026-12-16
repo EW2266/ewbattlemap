@@ -1,0 +1,62 @@
+{
+  "entity": "minecraft:enderman",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 14,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 16,
+    "dex": 16,
+    "con": 14,
+    "int": 6,
+    "wis": 12,
+    "cha": 7
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "perception": 3
+  },
+  "passive_perception": 13,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d6+3",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "teleport",
+      "summary": "Bonus action: teleports up to 30 ft to an unoccupied space it can see."
+    },
+    {
+      "id": "projectile_evasion",
+      "summary": "Ranged weapon attacks against it automatically miss as it teleports away (vanilla behaviour)."
+    },
+    {
+      "id": "water_sensitivity",
+      "summary": "Takes 1d4 damage at the start of its turn if in water or rain, then teleports."
+    },
+    {
+      "id": "gaze_provoked",
+      "summary": "Neutral until a creature looks at its face or attacks it."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 40, speed 0.3, attack 7 (monster/EnderMan.java:112-116); teleports away from projectiles and when hurt; damaged by water (EnderMan.java:264). Why: No SRD equivalent. Tall teleporting brute, CR 2 (PB +2). Teleport idea comparable to SRD Blink Dog, numbers our own.",
+  "source": "ewturnbase original"
+}

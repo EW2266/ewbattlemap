@@ -1,0 +1,56 @@
+{
+  "entity": "minecraft:zoglin",
+  "srd_creature": "Giant Boar",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 13,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 17,
+    "dex": 10,
+    "con": 16,
+    "int": 2,
+    "wis": 7,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [
+    "str"
+  ],
+  "skills": {},
+  "passive_perception": 8,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire",
+    "poison"
+  ],
+  "condition_immunities": [
+    "exhaustion",
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Gore",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d6+3",
+      "damage_type": "piercing",
+      "extra": "if it moved 20+ ft straight toward a Large or smaller target first: plus 2d6 piercing and target Prone"
+    }
+  ],
+  "traits": [
+    {
+      "id": "bloodied_fury",
+      "summary": "Advantage on melee attack rolls while Bloodied."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping, modified (uncertain). Vanilla: max_health 40, speed 0.3, attack 6 (monster/Zoglin.java:161-165), fire immune (EntityType.java:765), undead. ewturnbase deviation: Giant Boar plus undead immunities (poison; exhaustion, poisoned) and fire immunity from vanilla. Attacks every non-zoglin creature. SRD HP 42 not used.",
+  "source": "SRD 5.2.1, Giant Boar, srd-5.2.1.txt L57602-57606 (Large Beast, AC 13, HP 42 (5d10+15), Speed 40 ft), L57613 (Init +0), L57621-57628 (abilities, Str save +5), L57637-57639 (PP 8, CR 2 PB +2), L57643 (Bloodied Fury), L57679-57683 (Gore +5 2d6+3, charge +2d6 and Prone). Interleaves with Giant Ape and Giant Badger; confirmed by arithmetic (5d10+15 with Con 16; +5 = Str 3 + PB 2)."
+}

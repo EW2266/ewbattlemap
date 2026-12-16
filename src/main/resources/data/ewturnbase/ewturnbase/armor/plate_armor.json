@@ -1,0 +1,13 @@
+{
+  "srd_name": "Plate Armor",
+  "category": "heavy",
+  "base_ac": 18,
+  "dex_cap": 0,
+  "strength_requirement": 15,
+  "stealth_disadvantage": true,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:netherite_chestplate"
+  ],
+  "source": "SRD 5.2.1, Armor table, srd-5.2.1.txt L21147-21153"
+}

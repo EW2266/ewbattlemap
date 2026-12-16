@@ -12,14 +12,14 @@ or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `bu
 ```json
 {
   "srd_name": "Longsword",
-  "category": "martial_melee",            // simple_melee | simple_ranged | martial_melee | martial_ranged
+  "category": "martial_melee",            // simple_melee | simple_ranged | martial_melee | martial_ranged | unarmed | improvised (no proficiency)
   "damage": "1d8",
   "damage_type": "slashing",
   "properties": ["versatile"],            // finesse, light, heavy, two_handed, versatile, thrown, reach, ammunition, loading
   "versatile_damage": "1d10",             // only with versatile
   "range_ft": null,                        // {"normal": 150, "long": 600} for ranged / thrown
-  "mastery": "sap",                        // cleave | graze | nick | push | sap | slow | topple | vex
-  "items": ["minecraft:iron_sword"],       // vanilla item ids and/or item tags ("#minecraft:swords")
+  "mastery": "sap",                        // cleave | graze | nick | push | sap | slow | topple | vex | null (unarmed/improvised)
+  "items": ["minecraft:iron_sword"],       // vanilla item ids and/or item tags ("#minecraft:swords"); [] for the unarmed strike
   "source": "..."
 }
 ```
@@ -33,12 +33,13 @@ or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `bu
   "dex_cap": 0,                            // null = full Dex modifier (light), 2 (medium), 0 (heavy)
   "strength_requirement": 13,              // null if none; below it: speed -10 ft
   "stealth_disadvantage": true,
-  "ac_bonus": null,                        // shields: 2
+  "ac_bonus": null,                        // shields: 2 (shields have base_ac and dex_cap null)
   "items": ["minecraft:chainmail_chestplate"],
   "source": "..."
 }
 ```
-How vanilla's 4 armor pieces combine into one SRD armor is an open design question (see proposal doc).
+How vanilla's 4 armor pieces combine into one SRD armor is an open design question (see docs/proposals/M2c-equipment.md).
+Damage strings may be constants without dice (e.g. `"1"` for the unarmed strike).
 
 ## stat_block/<entity_path>.json
 ```json
@@ -60,7 +61,7 @@ How vanilla's 4 armor pieces combine into one SRD armor is an open design questi
   "attacks_per_action": 1,                 // multiattack count
   "attacks": [
     {"name": "Slam", "kind": "melee", "to_hit": 3, "reach_ft": 5, "range_ft": null,
-     "damage": "1d6+1", "damage_type": "bludgeoning", "extra": null}
+     "damage": "1d8+1", "damage_type": "bludgeoning", "extra": null}
   ],
   "traits": [{"id": "undead_fortitude", "summary": "paraphrased one-liner"}],
   "legendary": null,                       // {"actions_per_round": 3, "resistances_per_day": 3} for bosses
@@ -68,3 +69,11 @@ How vanilla's 4 armor pieces combine into one SRD armor is an open design questi
   "source": "..."
 }
 ```
+
+Stat block encodings (added after the M2c mob run):
+- `attacks[].kind`: `melee` | `ranged` | `save` (save effects: `to_hit` null, `extra` like
+  `"SAVE DEX DC 11; 15-ft Emanation; half on success; Recharge 5-6"`; structured fields come with the loader).
+- `speed_ft: 0` for fly/swim-only mobs; fly/swim/climb speeds are traits `{"id": "fly", "summary": "Fly 60 ft."}`.
+- `attacks_per_action` is the count; which attacks a mixed multiattack uses is a `multiattack_rule` trait.
+- `damage: "0"` where vanilla deals no damage; second damage types / riders live in `extra` text for now.
+- Legendary action options are traits with id prefix `legendary_action_`.

@@ -1,0 +1,75 @@
+{
+  "entity": "minecraft:warden",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 18,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 26,
+    "dex": 10,
+    "con": 24,
+    "int": 3,
+    "wis": 14,
+    "cha": 6
+  },
+  "proficiency_bonus": 5,
+  "challenge_rating": "14",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 12,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [
+    "blinded",
+    "frightened"
+  ],
+  "attacks_per_action": 2,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 13,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "3d10+8",
+      "damage_type": "bludgeoning",
+      "extra": null
+    },
+    {
+      "name": "Sonic Boom",
+      "kind": "save",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": null,
+      "damage": "4d10",
+      "damage_type": "thunder",
+      "extra": "SAVE CON DC 20; one creature it senses within 75 ft, ignores cover; half on success; Recharge 5-6"
+    }
+  ],
+  "traits": [
+    {
+      "id": "vibration_sense",
+      "summary": "Blind; senses creatures by movement and sound within 80 ft (blindsight-like); a creature that doesn't move is hidden from it."
+    },
+    {
+      "id": "darkness_aura",
+      "summary": "Creatures within 100 ft are under the vanilla Darkness effect."
+    },
+    {
+      "id": "unstoppable",
+      "summary": "Cannot be pushed or knocked back."
+    },
+    {
+      "id": "multiattack_rule",
+      "summary": "Multiattack: two Slams."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 500, speed 0.3, knockback resistance 1.0, attack 30, attack knockback 1.5 (monster/warden/Warden.java:183-187); sonic boom 10 damage ignoring armor (ai/behavior/warden/SonicBoom.java:79), range 15 blocks horizontal (SonicBoom.java:44); blind, senses vibrations; Darkness aura (Warden.java:87-89); fire immune (EntityType.java:727). Why: Apex Deep Dark threat, CR 14 (PB +5, L44998). Sonic boom as a Con save since vanilla ignores armor. Legendary values null - open question.",
+  "source": "ewturnbase original"
+}

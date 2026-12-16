@@ -1,0 +1,51 @@
+{
+  "entity": "minecraft:llama",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 10,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 15,
+    "dex": 10,
+    "con": 14,
+    "int": 2,
+    "wis": 11,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/8",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Spit",
+      "kind": "ranged",
+      "to_hit": 2,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 30,
+        "long": 60
+      },
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "caravan_defense",
+      "summary": "Llamas in a caravan spit at whoever attacks one of them (vanilla)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health random 15-30 (AbstractChestedHorse.java:39-40 via AbstractHorse.java:1032-1033 generateMaxHealth; base attribute 53 is overwritten), speed 0.175; spit deals 1 damage. Retaliates; also spits at wolves.. Why: Neutral pack animal that spits, CR 1/8. Body stats loosely follow SRD Camel (srd-5.2.1.txt L56991-57016, CR 1/8); Spit is ours. Spit damage 1 = vanilla.",
+  "source": "ewturnbase original"
+}

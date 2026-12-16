@@ -1,0 +1,55 @@
+{
+  "entity": "minecraft:cave_spider",
+  "srd_creature": "Giant Wolf Spider",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 13,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 12,
+    "dex": 16,
+    "con": 13,
+    "int": 3,
+    "wis": 12,
+    "cha": 4
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "perception": 3,
+    "stealth": 7
+  },
+  "passive_perception": 13,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4+3",
+      "damage_type": "piercing",
+      "extra": "plus 2d4 poison"
+    }
+  ],
+  "traits": [
+    {
+      "id": "climb",
+      "summary": "Climb 40 ft."
+    },
+    {
+      "id": "spider_climb",
+      "summary": "Climbs walls and ceilings without ability checks."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping. Vanilla: max_health 12 (monster/CaveSpider.java:25), speed 0.3, bite applies Poison in vanilla - SRD poison damage rider kept. Web walker not in this SRD block although vanilla cave spiders also ignore cobwebs (inherit Spider). SRD Blindsight 10 ft, Darkvision 60 ft (no field). SRD HP 11 not used.",
+  "source": "SRD 5.2.1, Giant Wolf Spider, srd-5.2.1.txt L58644 (name), L58676 (Medium Beast), L58680-58683 (AC 13, Init +3, HP 11 (2d8+2), Speed 40 ft Climb 40 ft), L58690-58703 (abilities, skills, senses, CR 1/4 PB +2), L58705-58708 (Spider Climb), L58710-58712 (Bite +5 1d4+3 piercing plus 2d4 poison). Block interleaves with Hawk (L58646-58678); fields confirmed by arithmetic (2d8+2 with Con 13, +5 = Dex 3 + PB 2)."
+}

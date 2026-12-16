@@ -1,0 +1,16 @@
+{
+  "srd_name": "Longsword",
+  "category": "martial_melee",
+  "damage": "1d8",
+  "damage_type": "slashing",
+  "properties": [
+    "versatile"
+  ],
+  "versatile_damage": "1d10",
+  "range_ft": null,
+  "mastery": "sap",
+  "items": [
+    "#minecraft:swords"
+  ],
+  "source": "SRD 5.2.1, Weapons table, srd-5.2.1.txt L20739-20745"
+}

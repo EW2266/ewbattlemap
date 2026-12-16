@@ -1,0 +1,57 @@
+{
+  "entity": "minecraft:shulker",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 13,
+  "speed_ft": 0,
+  "abilities": {
+    "str": 12,
+    "dex": 8,
+    "con": 14,
+    "int": 6,
+    "wis": 12,
+    "cha": 6
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": -1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Shulker Bullet",
+      "kind": "ranged",
+      "to_hit": 3,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 80,
+        "long": null
+      },
+      "damage": "1d6+1",
+      "damage_type": "force",
+      "extra": "homing; target Levitates until end of its next turn (vanilla effect, engine rule TBD)"
+    }
+  ],
+  "traits": [
+    {
+      "id": "shell",
+      "summary": "Can close its shell (no action): AC 20 but it can't attack until it opens."
+    },
+    {
+      "id": "teleport_when_hurt",
+      "summary": "When reduced below half HP it may teleport to another surface nearby."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 30 (monster/Shulker.java:142); +20 armor while closed (Shulker.java:58-60); fire immune (EntityType.java:591); bullets cause Levitation. Why: Stationary End turret, CR 2. Shell trait models the vanilla +20 armor when closed.",
+  "source": "ewturnbase original"
+}

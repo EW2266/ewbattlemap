@@ -1,0 +1,63 @@
+{
+  "entity": "minecraft:bogged",
+  "srd_creature": "Skeleton",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 14,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 10,
+    "dex": 16,
+    "con": 15,
+    "int": 6,
+    "wis": 8,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 9,
+  "resistances": [],
+  "vulnerabilities": [
+    "bludgeoning"
+  ],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "exhaustion",
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Shortsword",
+      "kind": "melee",
+      "to_hit": 5,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+3",
+      "damage_type": "piercing",
+      "extra": null
+    },
+    {
+      "name": "Shortbow",
+      "kind": "ranged",
+      "to_hit": 5,
+      "reach_ft": null,
+      "range_ft": {
+        "normal": 80,
+        "long": 320
+      },
+      "damage": "1d6+3",
+      "damage_type": "piercing",
+      "extra": "vanilla rider: SAVE CON DC 12 or Poisoned until end of target's next turn (ewturnbase original, proposal)"
+    }
+  ],
+  "traits": [],
+  "legendary": null,
+  "notes": "SRD mapping (variant, uncertain). Vanilla: max_health 16 (Bogged.java:41). Variant: vanilla arrows apply Poison for 100 ticks (monster/Bogged.java:117; rider proposed in extra). SRD HP 13 not used.",
+  "source": "SRD 5.2.1, Skeleton, srd-5.2.1.txt L53964-53975 (name, Medium Undead, AC 14, HP 13 (2d8+4), Speed 30 ft), L53985-53992 (abilities), L54025 (Initiative +3), L54027-54033 (Vulnerabilities Bludgeoning, Immunities, PP 9, CR 1/4 PB +2), L54036-54039 (Shortsword +5 1d6+3 piercing; Shortbow +5 range 80/320 1d6+3 piercing)"
+}

@@ -1,0 +1,54 @@
+{
+  "entity": "minecraft:magma_cube",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 12,
+  "speed_ft": 20,
+  "abilities": {
+    "str": 14,
+    "dex": 8,
+    "con": 15,
+    "int": 1,
+    "wis": 6,
+    "cha": 1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": -1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 8,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Slam",
+      "kind": "melee",
+      "to_hit": 4,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+2",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "split",
+      "summary": "On death, a cube larger than size 1 splits into 2-4 cubes one size smaller."
+    },
+    {
+      "id": "size_scaling",
+      "summary": "Proposal: AC +1 per size step and Slam 2d6+2 at size 4."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health = size squared (Slime.java:92), armor = 3*size (monster/MagmaCube.java:40), attack = size, fire immune (EntityType.java:490); size 1 still deals damage (MagmaCube.java:99-101). Why: Like slime but tougher and fire immune, CR 1/2 baseline.",
+  "source": "ewturnbase original"
+}

@@ -1,0 +1,52 @@
+{
+  "entity": "minecraft:goat",
+  "srd_creature": "Goat",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 10,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 11,
+    "dex": 10,
+    "con": 11,
+    "int": 2,
+    "wis": 10,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [
+    "str"
+  ],
+  "skills": {
+    "perception": 2
+  },
+  "passive_perception": 12,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Ram",
+      "kind": "melee",
+      "to_hit": 2,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": "2 (1d4) bludgeoning instead if it moved 20+ ft straight toward the target first"
+    }
+  ],
+  "traits": [
+    {
+      "id": "climb",
+      "summary": "Climb 30 ft."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping. Vanilla: max_health 10, speed 0.2, attack 2 (animal/goat/Goat.java:120); goats ram with heavy knockback (knockback not modelled). The block's name heading (L58716) is printed far from its stats because of the PDF layout; the stats (L58586-58613) sit under the 'Giant Weasel' heading but the Ram text names the goat and the arithmetic fits (HP 1d8 with Con 11; Ram +2 = Str 0 + PB 2). Alternative: Giant Goat (L57953-58013, CR 1/2). SRD Darkvision 60 ft (no field). SRD HP 4 not used.",
+  "source": "SRD 5.2.1, Goat, srd-5.2.1.txt L58716 (name), L58586-58590 (Medium Beast, AC 10, Init +0, HP 4 (1d8), Speed 40 ft Climb 30 ft), L58597-58609 (abilities, Str save +2, Perception +2, PP 12, CR 0 PB +2), L58611-58613 (Ram +2, 1 bludgeoning or 2 (1d4) after a 20-ft charge)"
+}

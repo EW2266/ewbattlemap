@@ -1,0 +1,53 @@
+{
+  "entity": "minecraft:polar_bear",
+  "srd_creature": "Polar Bear",
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 12,
+  "speed_ft": 40,
+  "abilities": {
+    "str": 20,
+    "dex": 14,
+    "con": 16,
+    "int": 2,
+    "wis": 13,
+    "cha": 7
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "perception": 5,
+    "stealth": 4
+  },
+  "passive_perception": 15,
+  "resistances": [
+    "cold"
+  ],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 2,
+  "attacks": [
+    {
+      "name": "Rend",
+      "kind": "melee",
+      "to_hit": 7,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d8+5",
+      "damage_type": "slashing",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim 40 ft."
+    }
+  ],
+  "legendary": null,
+  "notes": "SRD mapping. Vanilla: max_health 30, speed 0.25, attack 6 (animal/PolarBear.java:100-105). Neutral; hostile near cubs. SRD HP 42 not used.",
+  "source": "SRD 5.2.1, Polar Bear, srd-5.2.1.txt L59303 (name), L59309-59313 (Large Beast, AC 12, Init +2, HP 42 (5d10+15), Speed 40 ft Swim 40 ft), L59323-59336 (abilities, skills, Resistances Cold, PP 15, CR 2 PB +2), L59338-59340 (Multiattack two Rend; Rend +7 1d8+5 slashing)"
+}

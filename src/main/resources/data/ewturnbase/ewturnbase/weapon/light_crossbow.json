@@ -1,0 +1,20 @@
+{
+  "srd_name": "Light Crossbow",
+  "category": "simple_ranged",
+  "damage": "1d8",
+  "damage_type": "piercing",
+  "properties": [
+    "ammunition",
+    "loading",
+    "two_handed"
+  ],
+  "range_ft": {
+    "normal": 80,
+    "long": 320
+  },
+  "mastery": "slow",
+  "items": [
+    "minecraft:crossbow"
+  ],
+  "source": "SRD 5.2.1, Weapons table, srd-5.2.1.txt L20617-20624 (ammunition: Bolt)"
+}

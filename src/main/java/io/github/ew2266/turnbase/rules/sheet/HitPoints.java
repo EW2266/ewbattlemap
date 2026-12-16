@@ -43,6 +43,29 @@ public final class HitPoints {
         this.current = value;
     }
 
+    /**
+     * Validates {@code max, current, temporary} as a whole HP pool without changing anything.
+     *
+     * @throws IllegalArgumentException if {@code max < 1}, current is outside {@code [0, max]} or {@code temporary < 0}
+     */
+    static void validate(int max, int current, int temporary) {
+        requirePositiveMax(max);
+        if (current < 0 || current > max) {
+            throw new IllegalArgumentException("current HP must be 0-" + max + ", got " + current);
+        }
+        if (temporary < 0) {
+            throw new IllegalArgumentException("temporary HP must be >= 0, got " + temporary);
+        }
+    }
+
+    /** Replaces the whole pool at once (loading a snapshot). Validates first; on error nothing changes. */
+    void restore(int max, int current, int temporary) {
+        validate(max, current, temporary);
+        this.max = max;
+        this.current = current;
+        this.temporary = temporary;
+    }
+
     /** Grants temporary HP. They don't stack: the pool becomes the higher of old and new. */
     public void grantTemporary(int amount) {
         if (amount < 0) {

@@ -26,7 +26,9 @@ launcher in `build/junit-console/` (download: Maven Central `org.junit.platform:
 
 ## Parallel workers + Gradle
 - Always run Gradle through `tools/gradle.sh <task>`: it takes a machine-wide lock (one Gradle at a time).
-- GameTest templates: `empty` (3x3x3 air), `arena_9x5x9`, `arena_33x6x33` (stone floor at y=0, air above).
+- GameTest templates: `empty` (3x3x3 air), `arena_9x5x9`, `arena_33x6x33` (stone floor). In GameTestHelper
+  coordinates the floor is at relative y=1 and mobs stand at y=2 (template placed one block above the structure
+  block, StructureUtils L94).
   Use `@GameTest(template = "arena_9x5x9")`; positions are relative to the structure.
 - Other workers edit the same source tree: a compile error in a package you don't own → wait and retry, never edit it.
 - Each subsystem registers its own listeners with `@EventBusSubscriber` classes in its own package and registers

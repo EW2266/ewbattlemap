@@ -1,0 +1,16 @@
+{
+  "srd_name": "Warhammer",
+  "category": "martial_melee",
+  "damage": "1d8",
+  "damage_type": "bludgeoning",
+  "properties": [
+    "versatile"
+  ],
+  "versatile_damage": "1d10",
+  "range_ft": null,
+  "mastery": "push",
+  "items": [
+    "minecraft:mace"
+  ],
+  "source": "SRD 5.2.1, Weapons table, srd-5.2.1.txt L20835-20841; mapping mace->Warhammer is a proposal (docs/proposals/M2c-equipment.md)"
+}

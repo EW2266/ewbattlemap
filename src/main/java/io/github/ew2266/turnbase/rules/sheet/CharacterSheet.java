@@ -321,6 +321,106 @@ public final class CharacterSheet {
         resetDeathSaves();
     }
 
+    // ---- snapshot / restore ----
+
+    /** Captures everything that can change on this sheet, for persistence or undo. */
+    public State snapshot() {
+        return new State(level, abilities, armorClass, speedFeet, damageModifiers, saveProficiencies, skills,
+            hp.max(), hp.current(), hp.temporary(), lifeState, deathSaveSuccesses, deathSaveFailures);
+    }
+
+    /**
+     * Replaces this sheet's mutable values with a snapshot. The {@link State} is already validated on
+     * construction, so this either applies all of it or (on a null argument) nothing.
+     */
+    public void restore(State state) {
+        Objects.requireNonNull(state, "state");
+        hp.restore(state.maxHitPoints(), state.currentHitPoints(), state.temporaryHitPoints());
+        this.level = state.level();
+        this.abilities = state.abilities();
+        this.armorClass = state.armorClass();
+        this.speedFeet = state.speedFeet();
+        this.damageModifiers = state.damageModifiers();
+        this.saveProficiencies.clear();
+        this.saveProficiencies.addAll(state.saveProficiencies());
+        this.skills.clear();
+        this.skills.putAll(state.skills());
+        this.lifeState = state.lifeState();
+        this.deathSaveSuccesses = state.deathSaveSuccesses();
+        this.deathSaveFailures = state.deathSaveFailures();
+    }
+
+    /**
+     * Immutable snapshot of a {@link CharacterSheet}'s mutable values. The constructor rejects
+     * inconsistent combinations:
+     * <ul>
+     *   <li>CONSCIOUS needs current HP > 0 and both death save counters at 0;</li>
+     *   <li>DYING, STABLE and DEAD need current HP 0;</li>
+     *   <li>STABLE has both counters at 0;</li>
+     *   <li>DYING has 0-2 successes and 0-2 failures (3 of either would have ended the run);</li>
+     *   <li>DEAD has 0-2 successes and 0-3 failures (0 after massive damage, 3 after failed saves).</li>
+     * </ul>
+     * Temporary HP may be above 0 in any state. {@code skills} holds only PROFICIENT/EXPERTISE entries
+     * (NONE entries are dropped).
+     */
+    public record State(int level, AbilityScores abilities, int armorClass, int speedFeet,
+                        DamageModifiers damageModifiers, Set<Ability> saveProficiencies,
+                        Map<Skill, SkillProficiency> skills, int maxHitPoints, int currentHitPoints,
+                        int temporaryHitPoints, LifeState lifeState, int deathSaveSuccesses,
+                        int deathSaveFailures) {
+        public State {
+            requireLevel(level);
+            Objects.requireNonNull(abilities, "abilities");
+            requireArmorClass(armorClass);
+            requireSpeed(speedFeet);
+            Objects.requireNonNull(damageModifiers, "damageModifiers");
+            saveProficiencies = Set.copyOf(Objects.requireNonNull(saveProficiencies, "saveProficiencies"));
+            Objects.requireNonNull(skills, "skills");
+            EnumMap<Skill, SkillProficiency> copy = new EnumMap<>(Skill.class);
+            skills.forEach((k, v) -> {
+                Objects.requireNonNull(k, "skill");
+                if (Objects.requireNonNull(v, "proficiency") != SkillProficiency.NONE) copy.put(k, v);
+            });
+            skills = Map.copyOf(copy);
+            HitPoints.validate(maxHitPoints, currentHitPoints, temporaryHitPoints);
+            Objects.requireNonNull(lifeState, "lifeState");
+            if (deathSaveSuccesses < 0 || deathSaveFailures < 0) {
+                throw new IllegalArgumentException("death save counters must be >= 0, got "
+                    + deathSaveSuccesses + "/" + deathSaveFailures);
+            }
+            boolean atZero = currentHitPoints == 0;
+            int maxSuccesses = DEATH_SAVES_NEEDED - 1;
+            int maxFailures = DEATH_SAVES_NEEDED - 1;
+            switch (lifeState) {
+                case CONSCIOUS -> {
+                    if (atZero) throw inconsistent(lifeState, "current HP must be > 0");
+                    maxSuccesses = 0;
+                    maxFailures = 0;
+                }
+                case STABLE -> {
+                    if (!atZero) throw inconsistent(lifeState, "current HP must be 0");
+                    maxSuccesses = 0;
+                    maxFailures = 0;
+                }
+                case DYING -> {
+                    if (!atZero) throw inconsistent(lifeState, "current HP must be 0");
+                }
+                case DEAD -> {
+                    if (!atZero) throw inconsistent(lifeState, "current HP must be 0");
+                    maxFailures = DEATH_SAVES_NEEDED;
+                }
+            }
+            if (deathSaveSuccesses > maxSuccesses || deathSaveFailures > maxFailures) {
+                throw inconsistent(lifeState, "death saves must be at most " + maxSuccesses + " successes / "
+                    + maxFailures + " failures, got " + deathSaveSuccesses + "/" + deathSaveFailures);
+            }
+        }
+
+        private static IllegalArgumentException inconsistent(LifeState state, String detail) {
+            return new IllegalArgumentException("inconsistent " + state + " state: " + detail);
+        }
+    }
+
     private void addFailures(int count) {
         deathSaveFailures = Math.min(DEATH_SAVES_NEEDED, deathSaveFailures + count);
         if (deathSaveFailures >= DEATH_SAVES_NEEDED) {

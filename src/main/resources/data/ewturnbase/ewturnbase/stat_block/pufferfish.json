@@ -1,0 +1,41 @@
+{
+  "entity": "minecraft:pufferfish",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 11,
+  "speed_ft": 0,
+  "abilities": {
+    "str": 2,
+    "dex": 12,
+    "con": 8,
+    "int": 1,
+    "wis": 8,
+    "cha": 2
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "0",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 9,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 0,
+  "attacks": [],
+  "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim 20 ft."
+    },
+    {
+      "id": "poison_spines",
+      "summary": "While puffed up (after a creature comes within 5 ft), a creature that touches it or starts its turn adjacent takes 1d4 piercing damage and must succeed on a DC 9 Con save or be Poisoned until the end of its next turn."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 3 (animal/AbstractFish.java:41); when puffed, touching deals 1+puff damage and Poison 60*puff ticks (animal/Pufferfish.java:144-165). Why: Defensive only, CR 0, no attack action; damage comes from its spines trait.",
+  "source": "ewturnbase original"
+}

@@ -1,0 +1,54 @@
+{
+  "entity": "minecraft:creeper",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 12,
+  "speed_ft": 30,
+  "abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 12,
+    "int": 3,
+    "wis": 10,
+    "cha": 5
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "stealth": 4
+  },
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Detonate",
+      "kind": "save",
+      "to_hit": null,
+      "reach_ft": null,
+      "range_ft": null,
+      "damage": "4d6",
+      "damage_type": "thunder",
+      "extra": "SAVE DEX DC 11; every creature in a 15-ft Emanation; half on success; the creeper dies; charged creeper: 8d6"
+    }
+  ],
+  "traits": [
+    {
+      "id": "fuse",
+      "summary": "Starts its fuse as its action when a target is within 15 ft; detonates at the start of its next turn if any creature is still within 15 ft, else the fuse resets (proposal)."
+    },
+    {
+      "id": "charged",
+      "summary": "If struck by lightning it becomes charged: Detonate damage dice are doubled."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 20 (default; monster/Creeper.java:73 adds speed 0.25), explosion radius 3 blocks (Creeper.java:51), charged creepers explode twice as strong. Why: No SRD equivalent. Single-use area blast, CR 1/2 (PB +2, L46676). DC = 8 + PB + Con mod. 15-ft emanation ~ vanilla 3-block radius. Damage type thunder chosen for an explosion (open question). Fuse timing is a design question (see doc).",
+  "source": "ewturnbase original"
+}

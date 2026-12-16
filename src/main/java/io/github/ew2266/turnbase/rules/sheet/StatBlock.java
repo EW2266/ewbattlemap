@@ -1,6 +1,8 @@
 package io.github.ew2266.turnbase.rules.sheet;
 
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -9,14 +11,26 @@ import java.util.Set;
  * ability scores, Proficiency Bonus, initiative, damage modifiers, Multiattack count and the boss
  * counters for Legendary Actions and Legendary Resistance. A stat block at 0 HP is dead; there are
  * no death saving throws. Mutable; not thread-safe. Create with {@link #builder()}.
+ * <p>
+ * <b>Level and HP:</b> mobs have a level (1-{@value #MAX_LEVEL}, default 1). At level 1 the max HP is the
+ * entity's vanilla {@code max_health} (one HP number, 1:1): the server layer passes it in as
+ * {@link Builder#maxHitPoints(int)}, not the SRD stat block's HP. Per-level HP growth is designed later;
+ * for now the level is stored but changes nothing else (PB still comes from the builder or CR).
  */
 public final class StatBlock {
-    private final int armorClass;
-    private final int speedFeet;
+    /** Highest mob level. */
+    public static final int MAX_LEVEL = 30;
+
+    private int level;
+    private int armorClass;
+    private int speedFeet;
     private final AbilityScores abilities;
     private final int proficiencyBonus;
     private final Integer initiativeOverride;
     private final Set<Ability> saveProficiencies;
+    private final Map<Skill, Integer> skillBonuses;
+    private final Set<Skill> skillProficiencies;
+    private final Integer passivePerceptionOverride;
     private final DamageModifiers damageModifiers;
     private final int attacksPerAction;
     private final int legendaryActionsPerRound;
@@ -27,6 +41,7 @@ public final class StatBlock {
     private int legendaryResistancesRemaining;
 
     private StatBlock(Builder b) {
+        this.level = requireLevel(b.level);
         this.armorClass = CharacterSheet.requireArmorClass(b.armorClass);
         this.speedFeet = CharacterSheet.requireSpeed(b.speedFeet);
         this.abilities = Objects.requireNonNull(b.abilities, "abilities");
@@ -36,6 +51,12 @@ public final class StatBlock {
         this.proficiencyBonus = b.proficiencyBonus;
         this.initiativeOverride = b.initiativeOverride;
         this.saveProficiencies = Set.copyOf(b.saveProficiencies);
+        this.skillBonuses = Map.copyOf(b.skillBonuses);
+        this.skillProficiencies = Set.copyOf(b.skillProficiencies);
+        if (b.passivePerceptionOverride != null && b.passivePerceptionOverride < 0) {
+            throw new IllegalArgumentException("passive perception must be >= 0, got " + b.passivePerceptionOverride);
+        }
+        this.passivePerceptionOverride = b.passivePerceptionOverride;
         this.damageModifiers = Objects.requireNonNull(b.damageModifiers, "damageModifiers");
         if (b.attacksPerAction < 1) {
             throw new IllegalArgumentException("attacks per Attack action must be >= 1, got " + b.attacksPerAction);
@@ -61,14 +82,29 @@ public final class StatBlock {
         return new Builder();
     }
 
-    // ---- static values ----
+    // ---- core values ----
+
+    /** Mob level, 1-{@value #MAX_LEVEL}. See the class comment for how it relates to HP. */
+    public int level() {
+        return level;
+    }
 
     public int armorClass() {
         return armorClass;
     }
 
+    /** Changes AC (buffs, boss phases). Must be >= 0. */
+    public void setArmorClass(int armorClass) {
+        this.armorClass = CharacterSheet.requireArmorClass(armorClass);
+    }
+
     public int speedFeet() {
         return speedFeet;
+    }
+
+    /** Changes Speed in feet (buffs, boss phases). Must be >= 0. */
+    public void setSpeedFeet(int speedFeet) {
+        this.speedFeet = CharacterSheet.requireSpeed(speedFeet);
     }
 
     /** Speed in blocks (feet / 5, rounded down). */
@@ -102,6 +138,26 @@ public final class StatBlock {
         return abilityModifier(ability) + (isSaveProficient(ability) ? proficiencyBonus : 0);
     }
 
+    /**
+     * Skill check bonus: the printed bonus from the stat block's Skills line if it has one for this
+     * skill (it already includes PB or doubled PB), else the governing ability modifier plus PB if
+     * marked proficient with {@link Builder#skillProficiency(Skill...)}.
+     */
+    public int skillBonus(Skill skill) {
+        Integer printed = skillBonuses.get(Objects.requireNonNull(skill, "skill"));
+        if (printed != null) return printed;
+        return abilityModifier(skill.ability()) + (skillProficiencies.contains(skill) ? proficiencyBonus : 0);
+    }
+
+    /**
+     * Passive Perception: the explicit value from data if one was set, else 10 + the Wisdom
+     * (Perception) check bonus, i.e. 10 + {@link #skillBonus(Skill) skillBonus(PERCEPTION)}
+     * (SRD 5.2.1 "Rules Definitions", Passive Perception, srd-5.2.1.txt line 33957). Advantage/Disadvantage (+/-5) is applied by the caller.
+     */
+    public int passivePerception() {
+        return passivePerceptionOverride != null ? passivePerceptionOverride : 10 + skillBonus(Skill.PERCEPTION);
+    }
+
     public DamageModifiers damageModifiers() {
         return damageModifiers;
     }
@@ -115,6 +171,14 @@ public final class StatBlock {
 
     public int maxHitPoints() {
         return hp.max();
+    }
+
+    /**
+     * Changes max HP (buffs, boss phases). Lowering it clamps current HP to the new max; raising it
+     * keeps current HP (no free healing). A dead stat block stays at 0 HP. Must be >= 1.
+     */
+    public void setMaxHitPoints(int max) {
+        hp.setMax(max);
     }
 
     public int currentHitPoints() {
@@ -229,8 +293,67 @@ public final class StatBlock {
         legendaryResistancesRemaining = legendaryResistancesPerDay;
     }
 
+    // ---- snapshot / restore ----
+
+    /** Captures everything that can change on this stat block, for persistence or undo. */
+    public State snapshot() {
+        return new State(level, armorClass, speedFeet, hp.max(), hp.current(), hp.temporary(),
+            legendaryActionsRemaining, legendaryResistancesRemaining);
+    }
+
+    /**
+     * Replaces this stat block's mutable values with a snapshot. All checks run before anything changes:
+     * the remaining legendary uses must not exceed this stat block's per-round / per-day counts.
+     *
+     * @throws IllegalArgumentException if the snapshot does not fit this stat block (nothing is changed)
+     */
+    public void restore(State state) {
+        Objects.requireNonNull(state, "state");
+        if (state.legendaryActionsRemaining() > legendaryActionsPerRound) {
+            throw new IllegalArgumentException("legendary actions remaining " + state.legendaryActionsRemaining()
+                + " exceeds per-round count " + legendaryActionsPerRound);
+        }
+        if (state.legendaryResistancesRemaining() > legendaryResistancesPerDay) {
+            throw new IllegalArgumentException("legendary resistances remaining " + state.legendaryResistancesRemaining()
+                + " exceeds per-day count " + legendaryResistancesPerDay);
+        }
+        hp.restore(state.maxHitPoints(), state.currentHitPoints(), state.temporaryHitPoints());
+        this.level = state.level();
+        this.armorClass = state.armorClass();
+        this.speedFeet = state.speedFeet();
+        this.legendaryActionsRemaining = state.legendaryActionsRemaining();
+        this.legendaryResistancesRemaining = state.legendaryResistancesRemaining();
+    }
+
+    /**
+     * Immutable snapshot of a {@link StatBlock}'s mutable values. Dead is not stored: a stat block is
+     * dead exactly when current HP is 0. The constructor checks ranges; {@link StatBlock#restore} also
+     * checks the legendary counters against the target stat block.
+     */
+    public record State(int level, int armorClass, int speedFeet, int maxHitPoints, int currentHitPoints,
+                        int temporaryHitPoints, int legendaryActionsRemaining, int legendaryResistancesRemaining) {
+        public State {
+            requireLevel(level);
+            CharacterSheet.requireArmorClass(armorClass);
+            CharacterSheet.requireSpeed(speedFeet);
+            HitPoints.validate(maxHitPoints, currentHitPoints, temporaryHitPoints);
+            if (legendaryActionsRemaining < 0 || legendaryResistancesRemaining < 0) {
+                throw new IllegalArgumentException("legendary counters must be >= 0, got "
+                    + legendaryActionsRemaining + "/" + legendaryResistancesRemaining);
+            }
+        }
+    }
+
+    private static int requireLevel(int level) {
+        if (level < 1 || level > MAX_LEVEL) {
+            throw new IllegalArgumentException("level must be 1-" + MAX_LEVEL + ", got " + level);
+        }
+        return level;
+    }
+
     /** Builder for {@link StatBlock}. Only {@link #maxHitPoints(int)} is required. */
     public static final class Builder {
+        private int level = 1;
         private int armorClass = 10;
         private int speedFeet = CharacterSheet.DEFAULT_SPEED_FEET;
         private Integer maxHitPoints;
@@ -238,12 +361,21 @@ public final class StatBlock {
         private int proficiencyBonus = 2;
         private Integer initiativeOverride;
         private final Set<Ability> saveProficiencies = EnumSet.noneOf(Ability.class);
+        private final Map<Skill, Integer> skillBonuses = new EnumMap<>(Skill.class);
+        private final Set<Skill> skillProficiencies = EnumSet.noneOf(Skill.class);
+        private Integer passivePerceptionOverride;
         private DamageModifiers damageModifiers = DamageModifiers.NONE;
         private int attacksPerAction = 1;
         private int legendaryActionsPerRound;
         private int legendaryResistancesPerDay;
 
         private Builder() {
+        }
+
+        /** Mob level, 1-{@value StatBlock#MAX_LEVEL} (default 1). */
+        public Builder level(int level) {
+            this.level = level;
+            return this;
         }
 
         public Builder armorClass(int armorClass) {
@@ -286,6 +418,27 @@ public final class StatBlock {
 
         public Builder saveProficiency(Ability... abilitiesToAdd) {
             for (Ability a : abilitiesToAdd) saveProficiencies.add(Objects.requireNonNull(a, "ability"));
+            return this;
+        }
+
+        /**
+         * Printed total bonus from the stat block's Skills line, e.g. {@code skillBonus(PERCEPTION, 5)}
+         * for "Perception +5" (already includes PB). Skills without one use the ability modifier.
+         */
+        public Builder skillBonus(Skill skill, int bonus) {
+            skillBonuses.put(Objects.requireNonNull(skill, "skill"), bonus);
+            return this;
+        }
+
+        /** Proficiency in skills without a printed bonus: ability modifier + PB. A printed bonus wins. */
+        public Builder skillProficiency(Skill... skillsToAdd) {
+            for (Skill s : skillsToAdd) skillProficiencies.add(Objects.requireNonNull(s, "skill"));
+            return this;
+        }
+
+        /** Printed Passive Perception from the Senses line; overrides the computed value. Must be >= 0. */
+        public Builder passivePerception(int passivePerception) {
+            this.passivePerceptionOverride = passivePerception;
             return this;
         }
 

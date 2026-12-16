@@ -1,0 +1,54 @@
+{
+  "entity": "minecraft:dolphin",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "ac": 12,
+  "speed_ft": 0,
+  "abilities": {
+    "str": 12,
+    "dex": 14,
+    "con": 12,
+    "int": 6,
+    "wis": 12,
+    "cha": 7
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/8",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {
+    "perception": 3
+  },
+  "passive_perception": 13,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Ram",
+      "kind": "melee",
+      "to_hit": 3,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6+1",
+      "damage_type": "bludgeoning",
+      "extra": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "swim",
+      "summary": "Swim 60 ft."
+    },
+    {
+      "id": "hold_breath",
+      "summary": "Must surface for air; dries out and takes damage on land (vanilla)."
+    }
+  ],
+  "legendary": null,
+  "notes": "ewturnbase original (uncertain, needs approval). Vanilla: max_health 10, speed 1.2, attack 3 (animal/Dolphin.java:164); retaliates when hit; needs air and water. Why: Aquatic beast, CR 1/8.",
+  "source": "ewturnbase original"
+}

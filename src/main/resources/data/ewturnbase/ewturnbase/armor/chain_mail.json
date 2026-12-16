@@ -1,0 +1,13 @@
+{
+  "srd_name": "Chain Mail",
+  "category": "heavy",
+  "base_ac": 16,
+  "dex_cap": 0,
+  "strength_requirement": 13,
+  "stealth_disadvantage": true,
+  "ac_bonus": null,
+  "items": [
+    "minecraft:iron_chestplate"
+  ],
+  "source": "SRD 5.2.1, Armor table, srd-5.2.1.txt L21123-21129"
+}

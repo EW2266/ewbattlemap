@@ -1,0 +1,209 @@
+package io.github.ew2266.turnbase.gametest.encounter;
+
+import io.github.ew2266.turnbase.TurnbaseEngine;
+import io.github.ew2266.turnbase.server.encounter.CombatEncounter;
+import io.github.ew2266.turnbase.server.encounter.EncounterManager;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Encounter manager checks. Entities are tagged with a per-test {@link EncounterManager#TEST_TAG_PREFIX} group so
+ * encounters stay inside their own arena (and never touch other subsystems' tests). Assertions are on manager
+ * state only: freeze and movement services may be NO_OP or real.
+ */
+@GameTestHolder(TurnbaseEngine.MODID)
+@PrefixGameTestTemplate(false)
+public final class EncounterGameTests {
+    private EncounterGameTests() { }
+
+    @GameTest(template = "arena_9x5x9")
+    public static void zombieTargetingPlayerStartsEncounter(GameTestHelper helper) {
+        String group = group("target");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
+        zombie.setTarget(player);
+        finishAfter(helper, 2, player, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            helper.assertTrue(enc != null, "player should be in an encounter");
+            helper.assertTrue(enc.contains(zombie), "zombie should be in the same encounter");
+            helper.assertTrue(enc.initiativeOf(player).isPresent(), "player should be in the initiative order");
+            helper.assertTrue(enc.initiativeOf(zombie).isPresent(), "zombie should be in the initiative order");
+            helper.assertTrue(enc.initiative().size() == 2, "expected 2 in initiative, got " + enc.initiative().size());
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9")
+    public static void playerAttackStartsEncounterWithoutHit(GameTestHelper helper) {
+        String group = group("attack");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(3, 1, 4));
+        Cow cow = tagged(helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 4)), group);
+        float before = cow.getHealth();
+        player.attack(cow);
+        finishAfter(helper, 2, player, () -> {
+            helper.assertTrue(cow.getHealth() == before, "the triggering hit must not land (health " + cow.getHealth() + ")");
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            helper.assertTrue(enc != null, "attacking should start an encounter");
+            helper.assertTrue(enc.contains(cow), "the attacked cow should be a participant");
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9")
+    public static void encounterEndsWhenZombieDies(GameTestHelper helper) {
+        String group = group("death");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
+        zombie.setTarget(player);
+        helper.runAfterDelay(2, () -> {
+            if (EncounterManager.find(player).isEmpty()) {
+                cleanup(player);
+                helper.fail("encounter did not start");
+            }
+            zombie.kill();
+        });
+        finishAfter(helper, 6, player, () -> {
+            helper.assertTrue(EncounterManager.find(player).isEmpty(), "encounter should end once the zombie is dead");
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9")
+    public static void encounterEndsWhenOnlyThirdPartyRemains(GameTestHelper helper) {
+        String group = group("thirdparty");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
+        IronGolem golem = tagged(helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(6, 1, 1)), group);
+        golem.setTarget(zombie);
+        zombie.setTarget(player);
+        helper.runAfterDelay(2, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            if (enc == null || !enc.contains(golem) || enc.isHostile(golem) || !enc.isHostile(zombie)) {
+                cleanup(player);
+                helper.fail("expected zombie (hostile) and golem (third party) in the encounter");
+            }
+            zombie.kill();
+        });
+        finishAfter(helper, 6, player, () -> {
+            helper.assertTrue(EncounterManager.find(player).isEmpty(), "encounter should end once no hostile is left");
+            helper.assertTrue(EncounterManager.find(golem).isEmpty(), "golem should be released too");
+        });
+    }
+
+    @GameTest(template = "arena_33x6x33")
+    public static void farZombieNotIncluded(GameTestHelper helper) {
+        String group = group("far");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(4, 1, 4));
+        Zombie near = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(8, 1, 4)), group);
+        Zombie idleNear = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 12)), group);
+        Zombie far = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(29, 1, 29)), group);
+        near.setTarget(player);
+        finishAfter(helper, 2, player, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            helper.assertTrue(enc != null, "encounter should start");
+            helper.assertTrue(enc.contains(near), "targeting zombie should be included");
+            helper.assertTrue(enc.contains(idleNear), "hostile zombie within range should be included");
+            helper.assertTrue(!enc.contains(far), "zombie ~35 blocks away must not be included");
+            helper.assertTrue(EncounterManager.find(far).isEmpty(), "far zombie must not be in any encounter");
+            // group initiative: identical creatures share one roll
+            helper.assertTrue(enc.initiativeOf(near).equals(enc.initiativeOf(idleNear)),
+                "zombies should share one initiative roll");
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
+    public static void pendingProjectileBlocksEndTurn(GameTestHelper helper) {
+        String group = group("projectile");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
+        zombie.setTarget(player);
+        int[] stage = {0};
+        Arrow[] arrow = {null};
+        helper.onEachTick(() -> {
+            if (stage[0] < 0) return;
+            try {
+                Optional<CombatEncounter> found = EncounterManager.find(player);
+                if (found.isEmpty()) throw new IllegalStateException("encounter missing at stage " + stage[0]);
+                CombatEncounter enc = found.get();
+                switch (stage[0]) {
+                    case 0 -> { // wait for the player's turn (the zombie may act first for up to 60 ticks)
+                        if (!enc.isActing(player)) return;
+                        Arrow a = EntityType.ARROW.create(helper.getLevel());
+                        a.setOwner(player);
+                        a.setNoGravity(true);
+                        a.setDeltaMovement(Vec3.ZERO);
+                        Vec3 pos = helper.absoluteVec(new Vec3(4.5, 3.5, 4.5));
+                        a.moveTo(pos.x, pos.y, pos.z, 0, 0);
+                        helper.getLevel().addFreshEntity(a);
+                        arrow[0] = a;
+                        helper.assertTrue(enc.pendingCount() == 1, "arrow should register a pending resolution");
+                        helper.assertTrue(enc.requestEndTurn(player) == CombatEncounter.EndTurnResult.PENDING_RESOLUTION,
+                            "endTurn must be refused while the arrow is in flight");
+                        arrow[0].discard();
+                        stage[0] = 1;
+                    }
+                    case 1 -> { // next tick: the removed arrow resolved, endTurn now works
+                        helper.assertTrue(enc.pendingCount() == 0, "pending should resolve once the arrow is gone");
+                        CombatEncounter.EndTurnResult r = enc.requestEndTurn(player);
+                        helper.assertTrue(r == CombatEncounter.EndTurnResult.ENDED, "endTurn should succeed, got " + r);
+                        stage[0] = -1;
+                        cleanup(player);
+                        helper.succeed();
+                    }
+                    default -> { }
+                }
+            } catch (RuntimeException e) {
+                stage[0] = -1;
+                cleanup(player);
+                throw e;
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static String group(String name) {
+        return EncounterManager.TEST_TAG_PREFIX + name;
+    }
+
+    private static <E extends Entity> E tagged(E entity, String group) {
+        entity.addTag(group);
+        return entity;
+    }
+
+    @SuppressWarnings("removal")
+    private static ServerPlayer mockPlayer(GameTestHelper helper, String group, BlockPos relative) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.addTag(group);
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(relative));
+        player.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        return player;
+    }
+
+    /** Runs the checks after a delay, always ending the encounter and removing the mock player. */
+    private static void finishAfter(GameTestHelper helper, int ticks, ServerPlayer player, Runnable checks) {
+        helper.runAfterDelay(ticks, () -> {
+            try {
+                checks.run();
+            } finally {
+                cleanup(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void cleanup(ServerPlayer player) {
+        EncounterManager.find(player).ifPresent(enc -> enc.end("test cleanup"));
+        var players = player.getServer().getPlayerList();
+        if (players.getPlayer(player.getUUID()) == player) players.remove(player);
+    }
+}
