@@ -15,9 +15,18 @@ Status: todo / doing (agent) / review / done
 - [x] S4 SRD licence + rules subset (base on SRD 5.2.1, CC-BY-4.0)
 
 ## M2 — Rules core (pure Java, parallel workers by package)
-- [ ] dice + d20 checks
-- [ ] ability scores / character sheet model
-- [ ] action budget + turn state machine + initiative order
+- [x] dice: expressions, crits, d20 tests, attack vs AC / check vs DC (65 tests)
+- [x] sheet: abilities, proficiency, skills, HP/temp/resist, death saves, mob/boss stat blocks (88 tests)
+- [x] turn: initiative + tie-breaks, surprise rules, turn budget, movement ledger, encounter state machine (51 tests)
+
+## M2b — Rules follow-ups (from M2 worker questions, lead decisions)
+- [ ] Snapshot/restore for sheets & stat blocks (current/temp HP, death saves, legendary counters) — needed for saving
+- [ ] Mob passive Perception = 10 + WIS mod by default, data override; mob skills from data
+- [ ] StatBlock setters for AC / speed / max HP (buffs, boss phases)
+- [ ] Conditions layer (incapacitated blocks legendary actions & reactions, paralyzed/unconscious auto-crit within 1 block,
+      exhaustion, knock-out at 1 HP)
+- [ ] Legendary actions vs pending resolutions: allow a boss's legendary-action projectile to hold the next turn
+- [ ] Jump cost value (placeholder 1.0 block) — decide in playtest
 
 ## M4 prep (when camera/UI work starts)
 - [ ] Hot-reload dev loop: `.vscode/settings.json` (autobuild + hotCodeReplace auto), JBR 21 debug launch with `-XX:+AllowEnhancedClassRedefinition` (launch only, not jdt.ls), user test of `runClient` under WSLg (d3d12 present)

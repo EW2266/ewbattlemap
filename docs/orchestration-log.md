@@ -21,3 +21,17 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
 - Also: workers should be told "no background commands"; S4 used 55 tool calls on web PDFs (most expensive).
 - **Lesson:** research fan-out with disjoint output files is the most reliable pattern so far. Next: code
   workers on disjoint `rules/` packages, lead runs the single Gradle build as the gate.
+
+## 2026-12-15 — Run 2: M2 rules core (3 parallel code workers)
+- **Pattern:** lead wrote shared contracts first (`Rng`, `RollMode`, purity test, Gradle-free `tools/rules-test.sh`),
+  then 3 Agent workers, one package each (`rules/dice`, `rules/sheet`, `rules/turn`), told not to depend on each
+  other's classes. Lead review + single Gradle gate + commit afterwards.
+- **Agents:** 1 lead + 3 workers. Tokens ≈ 69k (dice, 3 min) + 94k (sheet, 7 min) + 104k (turn, 10 min) ≈ 267k.
+- **Result:** 2,481 lines of main code + 1,708 lines of tests; 205/205 tests green in both the javac runner and Gradle.
+  Zero merge conflicts; the only lead fix was a rename (`D20Test` → `D20Roller`).
+- **Worked:**
+  - Contracts-first + "don't depend on the other packages yet" made the workers fully independent.
+  - The Gradle-free test script let 3 workers test concurrently without RAM blowups.
+  - Workers reported the choices they made and the open questions; these became the M2b task list.
+- **Watch:** workers widen scope a little (extra hooks, `Slot` payments) — fine here, but review must check API size.
+  Code is cheaper than research: ~90k tokens per worker vs ~115k for spikes.
