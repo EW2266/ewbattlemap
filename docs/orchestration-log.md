@@ -85,3 +85,13 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
 - **Broke:** lead-written rules (speed, mental stats) were under-specified; both workers hit the same gaps and the
   mob workers were the most expensive runs so far (~200k each). Lesson: dry-run a lead rule on 3–4 mobs before
   sending it to workers; and big data runs need narrower scopes.
+
+## 2026-12-16 — Run 6: round-3 answers (2 workers + lead)
+- **Agents:** 2 workers ≈ 143k + 199k ≈ 342k tokens, ~15 min. Mid-run SendMessage for a new contract field
+  (speed_by_held) reached both in time.
+- **Worked:** the dry-run gate (compute 3 mobs first, stop if absurd) passed and was cheap; workers still flagged
+  rule gaps instead of guessing. Lead resolved delegated leftovers itself (~20 small decisions, all recorded in
+  design-input) instead of another user round — fewer round trips.
+- **Broke:** each mob worker re-reads ~90 files and big source areas (~170k tokens average); for small follow-ups
+  the lead patching with a script is far cheaper than a worker.
+- **Result:** 97 stat blocks, 20 equipment files, single key order; build OK.
