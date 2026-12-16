@@ -31,6 +31,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.FlyingMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.projectile.Projectile;
 
 /**
@@ -43,6 +58,14 @@ import net.minecraft.world.entity.projectile.Projectile;
 public final class CombatEncounter implements EncounterListener {
     /** Result of a player's request to end their turn. */
     public enum EndTurnResult { NOT_IN_ENCOUNTER, NOT_YOUR_TURN, PENDING_RESOLUTION, ENDED }
+    /** Result of a player's Dash request. */
+    public enum DashResult { NOT_IN_ENCOUNTER, NOT_YOUR_TURN, NO_ACTION_LEFT, DASHED }
+
+    /** Speed modifier that holds a mob in place once it has used its movement for the turn. */
+    public static final ResourceLocation MOB_HOLD_MODIFIER_ID =
+        ResourceLocation.fromNamespaceAndPath(TurnbaseEngine.MODID, "mob_turn_hold");
+    /** A single-tick horizontal jump larger than this (blocks) is a teleport, not walking. */
+    private static final double MOB_TELEPORT_STEP = 4.0;
 
     private record PendingShot(Encounter.PendingToken token, Projectile projectile, long startTick) { }
 
@@ -65,6 +88,12 @@ public final class CombatEncounter implements EncounterListener {
     private boolean attackObserved;
     private long attackTick;
     private boolean prevSwinging;
+    /** Mob turn movement: horizontal path walked this turn, its budget, last sampled position, and the stop point. */
+    private double mobSpent;
+    private double mobBudget;
+    private double mobLastX;
+    private double mobLastZ;
+    private Vec3 mobAnchor;
     private boolean ended;
     private String endReason = "";
 
@@ -175,8 +204,9 @@ public final class CombatEncounter implements EncounterListener {
         if (e instanceof ServerPlayer sp) {
             TurnbaseServices.movement().release(sp);
             sp.sendSystemMessage(Component.literal("You left the combat (" + reason + ")").withStyle(ChatFormatting.GRAY));
-        } else if (!e.isRemoved()) {
-            TurnbaseServices.freeze().unfreeze(level, List.of(e));
+        } else {
+            releaseMobHold(e);
+            if (!e.isRemoved()) TurnbaseServices.freeze().unfreeze(level, List.of(e));
         }
         TurnbaseEngine.LOGGER.debug("Encounter #{}: {} removed ({})", id, e, reason);
         announce(Component.empty().append(e.getDisplayName()).append(" is out of the fight (" + reason + ")")
@@ -201,11 +231,24 @@ public final class CombatEncounter implements EncounterListener {
         }
         resolveFinishedShots();
         if (!hasSide(true)) { end("no players left"); return; }
+        refreshHostiles();
         if (hostiles.isEmpty()) { end("no enemies left"); return; }
         switch (rules.phase()) {
             case BETWEEN_TURNS -> rules.beginTurn();
             case ACTING, RESOLVING -> driveTurn();
             default -> { }
+        }
+    }
+
+    /**
+     * Hostility is live (EncounterManager#isHostileNow): a neutral mob that calms down, or a passive mob the players
+     * only hit, stops counting, and the encounter ends when no member wants to fight. A trigger that just picked a
+     * player as target counts from the event, since the target is set right after it.
+     */
+    private void refreshHostiles() {
+        hostiles.clear();
+        for (Entity e : members.values()) {
+            if (!(e instanceof ServerPlayer) && EncounterManager.isHostileNow(e)) hostiles.add(e.getUUID());
         }
     }
 
@@ -223,6 +266,7 @@ public final class CombatEncounter implements EncounterListener {
             return;
         }
         if (!mobDone) {
+            limitMobMovement();
             if (actor instanceof LivingEntity living) {
                 if (living.swinging && !prevSwinging) noteAttack();
                 prevSwinging = living.swinging;
@@ -232,6 +276,9 @@ public final class CombatEncounter implements EncounterListener {
             int limit = passive ? EncounterSettings.passiveMobTurnTickLimit : EncounterSettings.mobTurnTickLimit;
             if (attackDone || elapsed >= limit) {
                 mobDone = true;
+                TurnbaseEngine.LOGGER.debug("Encounter #{}: {} turn done after {} ticks ({}), walked {}/{} blocks", id,
+                    actor.getName().getString(), elapsed, attackDone ? "attacked" : passive ? "passive limit" : "tick limit",
+                    String.format("%.2f", mobSpent), mobBudget);
                 TurnbaseServices.freeze().freeze(level, List.of(actor));
             }
         }
@@ -288,6 +335,82 @@ public final class CombatEncounter implements EncounterListener {
     }
 
     /** Records that the acting mob attempted an attack (swing, damage dealt, projectile fired). */
+    /**
+     * Keeps a mob within its Speed on its own turn (stat block {@code speed_ft}, 5 ft = 1 block). Vanilla AI walks
+     * freely; after each tick the walked horizontal path is added up, and once it reaches the budget the mob is held at
+     * that point: navigation stopped, horizontal motion zeroed, pulled back if it drifts. It can still attack from there.
+     * Vertical motion (falling) is free. Flying and swimming mobs are not limited yet: their stat blocks have no
+     * structured fly/swim speed (only trait text), and land speed would pin them in place.
+     */
+    private void limitMobMovement() {
+        if (!(actor instanceof Mob mob) || mob.isPassenger() || isFlyingOrSwimming(mob)) return;
+        if (mobAnchor != null) {
+            // Held by the speed modifier; this only undoes pushes (knockback, other mobs).
+            if (Math.hypot(mob.getX() - mobAnchor.x, mob.getZ() - mobAnchor.z) > 0.05) {
+                mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
+            }
+            mob.getNavigation().stop();
+            return;
+        }
+        double step = Math.hypot(mob.getX() - mobLastX, mob.getZ() - mobLastZ);
+        if (step <= 0) return;
+        if (step > MOB_TELEPORT_STEP) {
+            // A teleport (enderman, chorus fruit), not walking: not counted, and never clamped into a wall.
+            mobLastX = mob.getX();
+            mobLastZ = mob.getZ();
+            return;
+        }
+        double left = mobBudget - mobSpent;
+        if (step >= left) {
+            // Stop exactly where the budget runs out on this tick's step.
+            double f = Math.max(0, left) / step;
+            mobAnchor = new Vec3(mobLastX + (mob.getX() - mobLastX) * f, mob.getY(), mobLastZ + (mob.getZ() - mobLastZ) * f);
+            mobSpent = mobBudget;
+            mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
+            holdMob(mob);
+            return;
+        }
+        mobSpent += step;
+        mobLastX = mob.getX();
+        mobLastZ = mob.getZ();
+    }
+
+    /** −100% movement speed (transient, never saved) so the AI stops walking smoothly; it can still turn and attack. */
+    private static void holdMob(Mob mob) {
+        AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(MOB_HOLD_MODIFIER_ID, -1.0,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        mob.getNavigation().stop();
+        Vec3 v = mob.getDeltaMovement();
+        mob.setDeltaMovement(0, v.y, 0);
+    }
+
+    private static void releaseMobHold(Entity e) {
+        if (e instanceof LivingEntity living) {
+            AttributeInstance speed = living.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.removeModifier(MOB_HOLD_MODIFIER_ID);
+        }
+    }
+
+    /**
+     * Flyers and swimmers keep free movement on their turn until stat blocks have structured fly/swim speeds. Several
+     * flyers use ground navigation (Ghast/Phantom extend FlyingMob; Vex, Blaze, Bat, EnderDragon: build/mcsrc
+     * monster/*.java, ambient/Bat.java), so the type is checked as well as the navigation.
+     */
+    private static boolean isFlyingOrSwimming(Mob mob) {
+        return mob instanceof FlyingMob || mob instanceof FlyingAnimal || mob instanceof Vex || mob instanceof Blaze
+            || mob instanceof Bat || mob instanceof EnderDragon || mob instanceof WitherBoss
+            || mob.getNavigation() instanceof FlyingPathNavigation || mob.getNavigation() instanceof WaterBoundPathNavigation
+            || mob.isInWater() && !mob.onGround();
+    }
+
+    /** Horizontal blocks the acting mob has walked this turn (0 when a player or nobody acts). */
+    public double mobMovementSpent() {
+        return actor instanceof ServerPlayer ? 0 : mobSpent;
+    }
+
     void noteAttack() {
         if (!attackObserved) {
             attackObserved = true;
@@ -316,6 +439,21 @@ public final class CombatEncounter implements EncounterListener {
         return EndTurnResult.ENDED;
     }
 
+    /**
+     * Dash (SRD 5.2.1): spends the player's action and adds their Speed to this turn's movement again.
+     * Command, key binding and tests go through here.
+     */
+    public DashResult requestDash(ServerPlayer player) {
+        if (!contains(player)) return DashResult.NOT_IN_ENCOUNTER;
+        if (!isActing(player)) return DashResult.NOT_YOUR_TURN;
+        Optional<TurnBudget> budget = rules.currentBudget();
+        if (budget.isEmpty()) return DashResult.NOT_YOUR_TURN;
+        Participant p = rules.currentTurnOwner().orElse(null);
+        if (p == null || !budget.get().dash(TurnBudget.Slot.ACTION)) return DashResult.NO_ACTION_LEFT;
+        TurnbaseServices.movement().addBudget(player, p.speedBlocks());
+        return DashResult.DASHED;
+    }
+
     // ---------------------------------------------------------------- rules listener
 
     @Override
@@ -333,11 +471,16 @@ public final class CombatEncounter implements EncounterListener {
         if (actor == null) return;
         if (actor instanceof ServerPlayer sp) {
             TurnbaseServices.movement().startTurn(sp, participant.speedBlocks());
-            sp.sendSystemMessage(Component.literal("Your turn! Use /ewturnbase endturn when done.")
+            sp.sendSystemMessage(Component.literal("Your turn! Press the End turn key (default R) or use /ewturnbase endturn.")
                 .withStyle(ChatFormatting.GREEN));
             announceExcept(sp, Component.empty().append(sp.getDisplayName()).append("'s turn"));
         } else {
             prevSwinging = actor instanceof LivingEntity l && l.swinging;
+            mobSpent = 0;
+            mobBudget = participant.speedBlocks();
+            mobLastX = actor.getX();
+            mobLastZ = actor.getZ();
+            mobAnchor = null;
             TurnbaseServices.freeze().unfreeze(level, List.of(actor));
             announce(Component.empty().append(actor.getDisplayName()).append("'s turn"));
         }
@@ -350,7 +493,10 @@ public final class CombatEncounter implements EncounterListener {
         actorRemoved = false;
         if (e == null || !members.containsKey(e.getUUID())) return;
         if (e instanceof ServerPlayer sp) TurnbaseServices.movement().lock(sp);
-        else TurnbaseServices.freeze().freeze(level, List.of(e));
+        else {
+            releaseMobHold(e);
+            TurnbaseServices.freeze().freeze(level, List.of(e));
+        }
     }
 
     @Override
@@ -361,7 +507,10 @@ public final class CombatEncounter implements EncounterListener {
         List<Entity> mobs = new ArrayList<>();
         for (Entity e : members.values()) {
             if (e instanceof ServerPlayer sp) TurnbaseServices.movement().release(sp);
-            else if (!e.isRemoved()) mobs.add(e);
+            else {
+                releaseMobHold(e);
+                if (!e.isRemoved()) mobs.add(e);
+            }
         }
         TurnbaseServices.freeze().unfreeze(level, mobs);
         TurnbaseEngine.LOGGER.info("Encounter #{} ended after round {}: {}", id, rules.round(), endReason);

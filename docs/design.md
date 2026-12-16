@@ -61,6 +61,14 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.
   Ready action: v2.
 
+## Who counts as an enemy (user decision 2026-12-16, playtest 1)
+- Combat starts and lasts only while some mob is **hostile right now**: it targets a player, or it is a monster
+  that is not a calm-unless-provoked kind. Neutral mobs (wolf, iron golem, bee, polar bear, enderman, zombified
+  piglin, piglins, spiders in light) and passive mobs count only while they target a player.
+- Hitting a passive or calm neutral mob outside combat is **not** a fight: the hit lands in real time. If the mob
+  fights back, its new target starts combat. When no member is hostile any more (killed, calmed down), combat ends.
+- Passive/neutral mobs in range still join as third parties (they take turns) but never keep combat going.
+
 ## Randomness (decision 2026-12-15)
 - Not the world seed: world seeds are often public or crackable, which would make every roll predictable,
   and a single seed would replay the same rolls. Each encounter gets a fresh seed from a secure random source

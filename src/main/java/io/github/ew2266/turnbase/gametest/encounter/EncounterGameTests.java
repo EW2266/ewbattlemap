@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
@@ -48,15 +49,55 @@ public final class EncounterGameTests {
     public static void playerAttackStartsEncounterWithoutHit(GameTestHelper helper) {
         String group = group("attack");
         ServerPlayer player = mockPlayer(helper, group, new BlockPos(3, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4)), group);
+        float before = zombie.getHealth();
+        player.attack(zombie);
+        finishAfter(helper, 2, player, () -> {
+            helper.assertTrue(zombie.getHealth() == before, "the triggering hit must not land (health " + zombie.getHealth() + ")");
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            helper.assertTrue(enc != null, "attacking a hostile mob should start an encounter");
+            helper.assertTrue(enc.contains(zombie), "the attacked zombie should be a participant");
+        });
+    }
+
+    /** User decision 2026-12-16: hitting a passive mob is not a fight; the hit lands in real time. */
+    @GameTest(template = "arena_9x5x9")
+    public static void hittingPassiveMobStartsNoEncounter(GameTestHelper helper) {
+        String group = group("passivehit");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(3, 1, 4));
         Cow cow = tagged(helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 4)), group);
         float before = cow.getHealth();
         player.attack(cow);
         finishAfter(helper, 2, player, () -> {
-            helper.assertTrue(cow.getHealth() == before, "the triggering hit must not land (health " + cow.getHealth() + ")");
-            CombatEncounter enc = EncounterManager.find(player).orElse(null);
-            helper.assertTrue(enc != null, "attacking should start an encounter");
-            helper.assertTrue(enc.contains(cow), "the attacked cow should be a participant");
+            helper.assertTrue(EncounterManager.find(player).isEmpty(), "hitting a cow must not start combat");
+            helper.assertTrue(cow.getHealth() < before, "the hit on the cow should land (health " + cow.getHealth() + ")");
         });
+    }
+
+    /** A neutral mob counts as an enemy only while it targets a player; when it calms down, combat ends. */
+    @GameTest(template = "arena_9x5x9")
+    public static void neutralWolfFightsOnlyWhileTargeting(GameTestHelper helper) {
+        String group = group("wolf");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Wolf wolf = tagged(helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(6, 1, 4)), group);
+        helper.runAfterDelay(2, () -> {
+            if (EncounterManager.find(player).isPresent()) {
+                cleanup(player);
+                helper.fail("a calm wolf nearby must not start combat");
+            }
+            wolf.setTarget(player);
+        });
+        helper.runAfterDelay(5, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            if (enc == null || !enc.isHostile(wolf)) {
+                cleanup(player);
+                helper.fail("a wolf targeting the player should start combat as an enemy");
+            }
+            wolf.setTarget(null);
+            wolf.stopBeingAngry();
+        });
+        finishAfter(helper, 9, player, () ->
+            helper.assertTrue(EncounterManager.find(player).isEmpty(), "combat should end once the wolf calms down"));
     }
 
     @GameTest(template = "arena_9x5x9")

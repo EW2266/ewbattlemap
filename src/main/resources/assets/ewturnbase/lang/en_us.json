@@ -1,3 +1,26 @@
 {
-  "ewturnbase.configuration.title": "EW's Turnbase Engine"
+  "ewturnbase.configuration.title": "EW's Turnbase Engine",
+
+  "key.categories.ewturnbase": "EW's Turnbase Engine",
+  "key.ewturnbase.end_turn": "End turn",
+  "key.ewturnbase.dash": "Dash",
+
+  "ewturnbase.hud.round": "Round %s",
+  "ewturnbase.hud.you": "(you)",
+  "ewturnbase.hud.hp": "%s/%s",
+  "ewturnbase.hud.more": "+%s more",
+  "ewturnbase.hud.your_turn": "Your turn",
+  "ewturnbase.hud.time_left": "%ss left",
+  "ewturnbase.hud.move": "Move %s blocks (%s ft)",
+  "ewturnbase.hud.action": "Action",
+  "ewturnbase.hud.bonus_action": "Bonus action",
+  "ewturnbase.hud.keys": "[%s] End turn   [%s] Dash",
+  "ewturnbase.hud.waiting": "Waiting: %s's turn",
+  "ewturnbase.hud.waiting_next": "Waiting for the next turn",
+
+  "ewturnbase.turn.not_in_combat": "You are not in combat.",
+  "ewturnbase.turn.not_your_turn": "It is not your turn.",
+  "ewturnbase.turn.no_action": "You have already used your action this turn.",
+  "ewturnbase.turn.pending": "Wait: a projectile from your turn has not landed yet.",
+  "ewturnbase.turn.dashed": "Dash: your movement this turn is doubled."
 }

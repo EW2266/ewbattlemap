@@ -110,3 +110,18 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
   patched after the report. Lead patch with a Python splice dropped a closing brace — caught by the build.
 - **Lesson:** check the test classpath for any library a worker brief tells them to use; derive rules in briefs from
   the same vanilla source the data came from.
+
+## 2026-12-16 — Run 8: playtest readiness (1 worker + lead)
+- **Pattern:** lead added the server entry point the worker needed first (Dash API + command), then 1 worker on a
+  self-contained slice (server/sync payloads + client/hud HUD and keys + lang), while the lead did mob movement
+  limits in CombatEncounter, a GameTest for them, the playtest guide and a client launch check.
+- **Agents:** 1 worker ≈ 138k tokens, ~12 min. Lead: mob movement + test, removing the old HUD text, smoke launch.
+- **Result:** 49/49 GameTests (5 new), build OK, client reaches the title screen under WSLg with no errors.
+- **Worked:** polling sync (diff the payload each tick) needed no changes to the encounter package, so worker and
+  lead never touched the same files. The worker reported a flaky lead test (zombie walked 0.999 < 1.0 lower bound)
+  instead of editing it. A temporary log line proved the movement limit actually engaged (stopped at tick ~40 of 60).
+- **Broke:** the smoke-launch cleanup `pkill -f` matched its own shell (exit 144) — match on the java main class only.
+  A client launch can't verify HUD rendering or a world load; that is the user's playtest.
+- **Review catch (advisor):** the first limiter pinned ghasts/phantoms/blazes/vexes/bats (ground navigation) at 5 ft,
+  and teleport-back holding caused a flaky test; reworked to a transient speed modifier + type checks, and a per-turn
+  debug log (`turn done after N ticks (reason), walked x/y`) now shows exactly 3.00/3.0 for the zombie.

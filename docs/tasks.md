@@ -51,7 +51,8 @@ Status: todo / doing (agent) / review / done
 ## M3 integration (lead)
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
 - [x] ModConfigSpec for encounter settings: `server/config/TurnbaseServerConfig` (`config/ewturnbase-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
-- [ ] Mob movement limited to its speed budget on its turn (vanilla AI moves freely within the tick limit)
+- [x] Mob movement limited to its stat block speed on its turn (walking mobs; held at the stop point, can still attack)
+- [ ] Fly/swim speeds as structured stat block fields, then limit flying/swimming mobs too (now unlimited)
 - [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
       (CreatureData service, variants, held-item speed), `server/data/equipment` (EquipmentRegistry, item → weapon/armor),
       `rules/data/equipment` (ArmorClassRule). Mob initiative bonus, DEX tie-break and speed now come from stat blocks.
@@ -59,7 +60,11 @@ Status: todo / doing (agent) / review / done
 - [ ] Use attacks/weapons/AC in combat (attack rolls vs AC, damage dice) — data is loaded, nothing resolves it yet
 - [ ] Player AC from worn armor (EquipmentRegistry.armorFor) once players get character sheets
 - [ ] Group initiative uses the first member's bonus: slime/magma sizes share one entity type but have different stat blocks
-- [ ] First client playtest (nothing client-side has run yet): freeze visuals, movement HUD/lock/FOV, rubber-banding
+- [x] Turn HUD (initiative list, your-turn panel), End turn (R) / Dash (G) keys, `/ewturnbase dash`; server/sync + client/hud
+- [x] Client launch check: runClient under WSLg reaches the title screen, mod + HUD + keys register, no errors
+      (software rendering only: llvmpipe; GALLIUM_DRIVER=d3d12 fails with GLXBadFBConfig — Windows instance is option B)
+- [x] Playtest fix: live hostility — passive/neutral mobs never start or keep combat (design.md)
+- [ ] **First client playtest (user)** — guide: docs/playtest-1.md (freeze visuals, movement lock/rubber-banding, HUD, keys)
 
 ## Late milestone (after basic view + attacks are done) — user decision 2026-12-16
 - [ ] Legendary action OPTIONS for Ender Dragon, Wither, Warden, Elder Guardian (counts already set: 3/3, 3/3,

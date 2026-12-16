@@ -24,6 +24,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
@@ -66,6 +69,11 @@ public final class EncounterManager {
     /** Ends the player's turn (command entry point). */
     public static CombatEncounter.EndTurnResult requestEndTurn(ServerPlayer player) {
         return find(player).map(enc -> enc.requestEndTurn(player)).orElse(CombatEncounter.EndTurnResult.NOT_IN_ENCOUNTER);
+    }
+
+    /** Dash for the player (command / key binding entry point). */
+    public static CombatEncounter.DashResult requestDash(ServerPlayer player) {
+        return find(player).map(enc -> enc.requestDash(player)).orElse(CombatEncounter.DashResult.NOT_IN_ENCOUNTER);
     }
 
     // ---------------------------------------------------------------- starting and joining
@@ -130,10 +138,7 @@ public final class EncounterManager {
         }
         for (LivingEntity c : candidates) {
             if (!(c instanceof Mob mob) || result.containsKey(c)) continue;
-            LivingEntity target = mob.getTarget();
-            boolean targetsPlayer = target instanceof ServerPlayer && result.containsKey(target);
-            boolean hostile = targetsPlayer
-                || (mob instanceof Enemy && !(mob instanceof NeutralMob neutral && !neutral.isAngry()));
+            boolean hostile = isHostileNow(mob);
             // Passive and neutral mobs in range join too, as non-hostile third parties (user decision 2026-12-16).
             result.put(c, hostile);
         }
@@ -160,6 +165,21 @@ public final class EncounterManager {
         double max = EncounterSettings.radius + EncounterSettings.leaveMargin;
         return Objects.equals(enc.testGroup(), testGroup(e)) && e.level() == enc.level()
             && e.distanceToSqr(near) <= max * max;
+    }
+
+    /**
+     * Hostile to players right now (user decision 2026-12-16: combat only starts and lasts while something actually
+     * wants to fight). True when the mob targets a player, or it is an {@link Enemy} that is not a calm-unless-provoked
+     * kind. Neutral mobs ({@link NeutralMob}: wolf, iron golem, bee, polar bear, enderman, zombified piglin) and piglins
+     * ({@link AbstractPiglin}, brain target: AbstractPiglin.java L114-115) and spiders / cave spiders (neutral in light,
+     * Spider.java L227-229) count only while they target a player.
+     * Passive mobs (cow, villager…) never do unless they target a player (llama spit, goat…).
+     */
+    public static boolean isHostileNow(Entity e) {
+        if (!(e instanceof Mob mob) || !mob.isAlive()) return false;
+        if (mob.getTarget() instanceof Player p && p.isAlive() && !p.isSpectator()) return true;
+        if (mob instanceof NeutralMob || mob instanceof AbstractPiglin || mob instanceof Spider) return false;
+        return mob instanceof Enemy;
     }
 
     // ---------------------------------------------------------------- event entry points
@@ -206,7 +226,7 @@ public final class EncounterManager {
             }
             if (targetEnc != null && targetEnc != enc) return true;
             if (targetEnc == null && !canJoin(enc, target, player)) return true;
-            enc.join(target, true); // joins, or marks an attacked third party as hostile
+            enc.join(target, isHostileNow(target)); // joins; it turns hostile only if it fights back
             if (EncounterSettings.playerAttackSpendsAction) {
                 var budget = enc.currentBudget();
                 if (budget.isPresent() && !budget.get().spendAction()) {
@@ -219,11 +239,14 @@ public final class EncounterManager {
         if (targetEnc != null) {
             if (canJoin(targetEnc, player, target)) {
                 targetEnc.join(player, false);
-                targetEnc.join(target, true);
+                targetEnc.join(target, isHostileNow(target));
                 return true; // no free hit: the attack can be made on the player's turn
             }
             return false;
         }
+        // Hitting a passive or calm neutral mob is not a fight: the hit lands in real time. If the mob fights back
+        // (wolf, iron golem, piglin…), its new target starts the encounter (onTargetChanged).
+        if (!isHostileNow(target)) return false;
         return startOrJoin(player.serverLevel(), List.of(player, target)).isPresent();
     }
 
@@ -294,10 +317,7 @@ public final class EncounterManager {
             for (Mob mob : enc.level().getEntitiesOfClass(Mob.class, anchor.getBoundingBox().inflate(r), e ->
                     e.isAlive() && find(e).isEmpty() && Objects.equals(enc.testGroup(), testGroup(e))
                         && e.distanceToSqr(anchor) <= r * r)) {
-                LivingEntity target = mob.getTarget();
-                boolean hostile = (target instanceof ServerPlayer && enc.contains(target))
-                    || (mob instanceof Enemy && !(mob instanceof NeutralMob neutral && !neutral.isAngry()));
-                enc.join(mob, hostile);
+                enc.join(mob, isHostileNow(mob));
             }
         }
     }

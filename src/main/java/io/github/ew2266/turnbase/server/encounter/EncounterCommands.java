@@ -25,6 +25,7 @@ public final class EncounterCommands {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("ewturnbase")
             .then(Commands.literal("endturn").executes(EncounterCommands::endTurn))
+            .then(Commands.literal("dash").executes(EncounterCommands::dash))
             .then(Commands.literal("encounter")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("status").executes(EncounterCommands::status))
@@ -44,6 +45,18 @@ public final class EncounterCommands {
                 Component.literal("Wait: a projectile from your turn has not landed yet."));
         }
         return result == CombatEncounter.EndTurnResult.ENDED ? 1 : 0;
+    }
+
+    private static int dash(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CombatEncounter.DashResult result = EncounterManager.requestDash(player);
+        switch (result) {
+            case DASHED -> ctx.getSource().sendSuccess(() -> Component.literal("Dash: your movement this turn is doubled."), false);
+            case NOT_IN_ENCOUNTER -> ctx.getSource().sendFailure(Component.literal("You are not in combat."));
+            case NOT_YOUR_TURN -> ctx.getSource().sendFailure(Component.literal("It is not your turn."));
+            case NO_ACTION_LEFT -> ctx.getSource().sendFailure(Component.literal("You have already used your action this turn."));
+        }
+        return result == CombatEncounter.DashResult.DASHED ? 1 : 0;
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx) {

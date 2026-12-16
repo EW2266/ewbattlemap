@@ -148,6 +148,59 @@ public final class IntegrationGameTests {
         });
     }
 
+    /**
+     * Mob movement limit: a zombie (speed_ft 15 = 3 blocks) chasing a player 12 blocks away walks at most 3 blocks
+     * (plus a small tolerance) on its turn, and does move.
+     */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    @SuppressWarnings("removal")
+    public static void zombieWalksOnlyItsSpeedOnItsTurn(GameTestHelper helper) {
+        String group = EncounterManager.TEST_TAG_PREFIX + "mobspeed";
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.addTag(group);
+        Vec3 p = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 2, 16)));
+        player.moveTo(p.x, p.y, p.z, 0, 0);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(15, 2, 16));
+        zombie.addTag(group);
+        zombie.setTarget(player);
+
+        Vec3[] start = {null};
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (done[0]) return;
+            try {
+                Optional<CombatEncounter> found = EncounterManager.find(player);
+                if (found.isEmpty()) {
+                    if (helper.getTick() < 3) return;
+                    throw new IllegalStateException("survival player should be in an encounter");
+                }
+                CombatEncounter enc = found.get();
+                if (enc.isActing(player)) {
+                    if (start[0] != null) {
+                        double walked = Math.hypot(zombie.getX() - start[0].x, zombie.getZ() - start[0].z);
+                        helper.assertTrue(walked <= 3.0 + 0.3, "zombie walked " + walked + " blocks, budget is 3");
+                        helper.assertTrue(walked >= 0.5, "zombie should have moved toward the player, walked " + walked);
+                        var speed = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                        helper.assertTrue(speed == null || !speed.hasModifier(CombatEncounter.MOB_HOLD_MODIFIER_ID),
+                            "the hold modifier must be removed when the zombie's turn ends");
+                        done[0] = true;
+                        cleanup(player);
+                        helper.succeed();
+                        return;
+                    }
+                    enc.requestEndTurn(player);
+                } else if (enc.isActing(zombie) && start[0] == null) {
+                    start[0] = zombie.position();
+                }
+            } catch (RuntimeException e) {
+                done[0] = true;
+                cleanup(player);
+                throw e;
+            }
+        });
+    }
+
     private static void cleanup(ServerPlayer player) {
         EncounterManager.find(player).ifPresent(enc -> enc.end("test cleanup"));
         var players = player.getServer().getPlayerList();
