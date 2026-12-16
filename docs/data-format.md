@@ -97,7 +97,7 @@ Stat block encodings (added after the M2c mob run):
 - HP: `max_hp_level1: "vanilla"`; the table's HP goes to `notes` only.
 - New fields: `"creature_type": "undead"`, `"tags": ["piglin"]` (the table's tag in parentheses, lowercase),
   `"ability_mods": {"str": 1, "dex": -2, "con": 3}` (the table gives modifiers, not scores; `abilities` is dropped).
-- Attacks use `"ability": "str"|"dex"|null` plus `damage` without the modifier (`"1d4 + STR"` → `"damage": "1d4",
+- Attacks use `"ability": "str"|"dex"|"con"|null` (any ability key is allowed) plus `damage` without the modifier (`"1d4 + STR"` → `"damage": "1d4",
   "ability": "str"`); `to_hit` is null (engine computes PB + ability mod). `"1 + STR"` → `"damage": "1"`.
 - The listed natural attack is used when the mob is unarmed; a mob holding a weapon uses the weapon instead
   (plus any chassis damage riders from its traits).
@@ -114,3 +114,5 @@ Stat block encodings (added after the M2c mob run):
 - Creatures with no attack (villager, wandering trader): `attacks: []`, trait `flee` (Dash is their action).
 - Weapons: `pickaxe` items → `war_pick.json`. Durability: not lost per hit in combat; counted and applied at the
   end of the encounter. Everyone counts as trained in armor and shields (no classes yet).
+- `speed_by_held` (optional, else null): speed depending on the held item, e.g. skeleton family
+  `{"ranged": 20, "melee": 25}`; `speed_ft` = the default (spawn equipment). User decision 2026-12-16.

@@ -10,6 +10,7 @@
   ],
   "ac": 11,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -1,
     "dex": 2,
@@ -46,7 +47,7 @@
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+      "summary": "Swim 10 ft."
     },
     {
       "id": "ink_cloud",
@@ -54,6 +55,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:55). Shared row with glow_squid; trait split per entity as the table states. Speed 5 ft: swim-only mob: minimum 5 ft; Squid moves by SquidRandomMovementGoal setting a direction directly (animal/Squid.java:50), no MOVEMENT_SPEED use. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Squid / Glow Squid'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:55). Shared row with glow_squid; trait split per entity as the table states. Speed 5 ft: swim-only mob: minimum 5 ft; Squid moves by SquidRandomMovementGoal setting a direction directly (animal/Squid.java:50), no MOVEMENT_SPEED use. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Swim 10 ft (lead fly/swim rule, round 3): SquidRandomMovementGoal sets a horizontal vector of 0.2 blocks/tick (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:303-306), scaled by a pulsed speed: 1.0 at each tentacle stroke, then x0.9 per tick (build/mcsrc/net/minecraft/world/entity/animal/Squid.java:118-135; travel() just moves, :198-199). Averaged over a stroke cycle (31-63 ticks, :45, :111) the speed factor is ~0.38 -> 0.075 b/t = 1.5 b/s; 30 x 1.5 / 4.317 = 10.5 -> 10 ft (peak 4 b/s -> 30 ft; question). SquidFleeGoal not used (its vector scales with distance, :258-272).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Squid / Glow Squid'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

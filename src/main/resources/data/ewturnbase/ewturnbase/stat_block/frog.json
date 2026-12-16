@@ -9,7 +9,8 @@
     "amphibious"
   ],
   "ac": 12,
-  "speed_ft": 5,
+  "speed_ft": 10,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -2,
     "dex": 3,
@@ -46,7 +47,7 @@
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+      "summary": "Swim 55 ft."
     },
     {
       "id": "amphibious_high_leap",
@@ -58,6 +59,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:290). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:289) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/FrogAi.java:108 RandomStroll.stroll) x move-control factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:112 SmoothSwimmingMoveControl outside-water factor 0.1) = 0.1; 300 x 0.1^2 = 3.00 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tongue Lash: melee, 10 ft reach (answer 30).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Frog'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:290). Speed 10 ft (round-3 answer 1: attack approach): MOVEMENT_SPEED 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:289) x ShootTongue walk target 2.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/ShootTongue.java:76, :114) x move-control outside-water factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:112) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft (vanilla frogs only tongue slimes and magma cubes, Frog.canEat). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tongue Lash: melee, 10 ft reach (answer 30). Swim 55 ft (lead fly/swim rule, round 3; attack approach, round-3 answer 1): ShootTongue walk target 2.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/ShootTongue.java:76) x MOVEMENT_SPEED 1.0 -> setSpeed 2.0 x in-water factor 0.02 = 0.04, zza 2.0 normalized to 1 (build/mcsrc/net/minecraft/world/entity/ai/control/SmoothSwimmingMoveControl.java:43-55; build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:112; build/mcsrc/net/minecraft/world/entity/Entity.java:1402-1407); travel() accelerates 0.04 per tick with drag 0.9 (build/mcsrc/net/minecraft/world/entity/animal/frog/Frog.java:335-339) -> 0.4 b/t = 8 b/s; 30 x 8 / 4.317 = 55.6 -> 55 ft (cruising RandomStroll.swim 0.75, build/mcsrc/net/minecraft/world/entity/animal/frog/FrogAi.java:138 -> 2.2 b/s -> 15 ft; question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Frog'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

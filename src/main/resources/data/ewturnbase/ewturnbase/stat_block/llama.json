@@ -7,7 +7,8 @@
   "creature_type": "beast",
   "tags": [],
   "ac": 10,
-  "speed_ft": 5,
+  "speed_ft": 15,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 1,
     "dex": 0,
@@ -35,12 +36,12 @@
       "to_hit": null,
       "reach_ft": null,
       "range_ft": {
-        "normal": 30,
-        "long": null
+        "normal": 100,
+        "long": 100
       },
       "damage": "1",
-      "damage_type": null,
-      "extra": "damage type as written 'Acid/Bludgeoning'",
+      "damage_type": "bludgeoning",
+      "extra": null,
       "rider_save": null
     }
   ],
@@ -51,6 +52,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:40; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446 via AbstractChestedHorse.java:50, Llama.java:135). Shared row with trader_llama. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.175 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:50) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/Llama.java:127 WaterAvoidingRandomStrollGoal) = 0.1225; 300 x 0.1225^2 = 4.50 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Spit damage type 'Acid/Bludgeoning' still open: damage_type null. No long range given.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Llama / Trader Llama'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:40; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446 via AbstractChestedHorse.java:50, Llama.java:135). Shared row with trader_llama. Speed 15 ft (round-3 answer 1: chase/attack goal): MOVEMENT_SPEED 0.175 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:50) x RangedAttackGoal 1.25 (build/mcsrc/net/minecraft/world/entity/animal/horse/Llama.java:122) = 0.21875; 300 x 0.21875^2 = 14.36 ft -> 15 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. No long range given. Spit: bludgeoning (round-3 answer 5). Range 100/100 ft (lead range rule; replaces the table's printed 30 ft, per round-3 answer 5 \"range from vanilla\"): RangedAttackGoal attack radius 20 blocks (build/mcsrc/net/minecraft/world/entity/animal/horse/Llama.java:122) -> 100 ft; the goal only fires inside that radius (hard limit, build/mcsrc/net/minecraft/world/entity/ai/goal/RangedAttackGoal.java:80), so long = normal; LlamaSpit itself has no lifetime limit (build/mcsrc/net/minecraft/world/entity/projectile/LlamaSpit.java:42-58) (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Llama / Trader Llama'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

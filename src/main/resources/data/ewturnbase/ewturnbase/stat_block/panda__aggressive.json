@@ -7,7 +7,8 @@
   "creature_type": "beast",
   "tags": [],
   "ac": 11,
-  "speed_ft": 5,
+  "speed_ft": 10,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 2,
     "dex": -1,
@@ -36,15 +37,15 @@
       "reach_ft": 5,
       "range_ft": null,
       "damage": "1d6",
-      "damage_type": null,
-      "extra": "damage type as written 'Bludgeoning/Piercing'",
+      "damage_type": "bludgeoning",
+      "extra": null,
       "rider_save": null
     }
   ],
   "traits": [
     {
       "id": "aggressive",
-      "summary": "Aggressive: retaliates with +1d4 damage (as written; damage type open)."
+      "summary": "Aggressive: keeps attacking whoever hurt it (no stop after one hit) and joins in when another panda nearby is hurt. Table: retaliates with +1d4 damage (kept as written; no vanilla equivalent; damage type open)."
     },
     {
       "id": "bamboo_affinity",
@@ -52,6 +53,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Panda.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/animal/Panda.java:291-292); weak panda 10 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:625). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.15 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:292) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:287 WaterAvoidingRandomStrollGoal) = 0.15; 300 x 0.15^2 = 6.75 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Bite / Slam damage type 'Bludgeoning/Piercing' still open: damage_type null. Panda gene 'aggressive' (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:730-737). Other numbers as the panda row (question). Speed kept by the stroll rule (not hostile); its PandaAttackGoal 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:275) would give 0.18 -> 9.72 -> 10 ft (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Panda'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 20 (attribute default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:103; Panda.createAttributes adds none, build/mcsrc/net/minecraft/world/entity/animal/Panda.java:291-292); weak panda 10 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:625). Speed 10 ft (round-3 answer 1: chase/attack goal; every panda gene retaliates): MOVEMENT_SPEED 0.15 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:292) x PandaAttackGoal 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:275) = 0.18; 300 x 0.18^2 = 9.72 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Panda gene 'aggressive' (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:731-737). Bite / Slam: bludgeoning (round-3 answer 5). Aggressive (round-3 answer 19, from vanilla): doHurtTarget sets didBite only for non-aggressive pandas (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:330-333), so it keeps attacking; alertOther makes only aggressive pandas join (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:896-900). Vanilla attack damage is the same for every gene (build/mcsrc/net/minecraft/world/entity/animal/Panda.java:292): the table's +1d4 has no vanilla basis (kept, question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Panda'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

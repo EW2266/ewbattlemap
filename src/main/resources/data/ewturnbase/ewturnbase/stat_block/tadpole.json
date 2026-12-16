@@ -10,6 +10,7 @@
   ],
   "ac": 10,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -4,
     "dex": 1,
@@ -46,7 +47,7 @@
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+      "summary": "Swim 5 ft."
     },
     {
       "id": "aquatic_only",
@@ -54,6 +55,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 6 (build/mcsrc/net/minecraft/world/entity/animal/frog/Tadpole.java:106). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Tadpole'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 6 (build/mcsrc/net/minecraft/world/entity/animal/frog/Tadpole.java:106). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Swim 5 ft (lead fly/swim rule, round 3): SmoothSwimmingMoveControl zza = 0.5 x MOVEMENT_SPEED 1.0 (build/mcsrc/net/minecraft/world/entity/animal/frog/Tadpole.java:65, :106; RandomStroll.swim 0.5, build/mcsrc/net/minecraft/world/entity/animal/frog/TadpoleAi.java:67; build/mcsrc/net/minecraft/world/entity/ai/control/SmoothSwimmingMoveControl.java:43-55); Tadpole extends AbstractFish, whose travel() accelerates 0.01 x 0.49 per tick with drag 0.9 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:104-108) -> 0.049 b/t = 0.98 b/s; 30 x 0.98 / 4.317 = 6.8 -> 5 ft.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Tadpole'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

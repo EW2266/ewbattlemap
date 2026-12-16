@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 25,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 2,
@@ -62,6 +63,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 24: build/mcsrc/net/minecraft/world/entity/monster/Evoker.java:70-71. speed_ft 25: attr 0.5 x goal modifier 0.6 -> (0.5x0.6)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Evoker.java L71 (MOVEMENT_SPEED 0.5); no chase goal: AvoidEntityGoal walk 0.6 (L57) = RandomStrollGoal 0.6 (L61)). Alternative: AvoidEntityGoal sprint modifier 1.0 (L57, player within 7 blocks) would give 75 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 4, humanoid); CHA not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 24: build/mcsrc/net/minecraft/world/entity/monster/Evoker.java:70-71. speed_ft 25: attr 0.5 x goal modifier 0.6 -> (0.5x0.6)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Evoker.java L71 (MOVEMENT_SPEED 0.5); no chase goal: AvoidEntityGoal walk 0.6 (L57) = RandomStrollGoal 0.6 (L61)). Alternative: AvoidEntityGoal sprint modifier 1.0 (L57, player within 7 blocks) would give 75 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 4, humanoid).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L44 (ewturnbase original; values as given by the user 2026-12-16)"
 }

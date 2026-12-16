@@ -10,6 +10,7 @@
   ],
   "ac": 18,
   "speed_ft": 40,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 6,
     "dex": 0,
@@ -26,7 +27,9 @@
   "passive_perception": 13,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [],
+  "immunities": [
+    "fire"
+  ],
   "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
@@ -69,6 +72,6 @@
     "actions_per_round": 2,
     "resistances_per_day": 2
   },
-  "notes": "Vanilla max_health 500: build/mcsrc/net/minecraft/world/entity/monster/warden/Warden.java:181-183. Legendary 2/2 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. speed_ft 40: attr 0.3 x goal modifier 1.2 -> (0.3x1.2)^2/0.1 x 30 = 38.88 ft (build/mcsrc/net/minecraft/world/entity/monster/warden/Warden.java L184 (MOVEMENT_SPEED 0.3), monster/warden/WardenAi.java L185 (SetWalkTargetFromAttackTargetIfTargetOutOfReach 1.2)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 12, aberration); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 500: build/mcsrc/net/minecraft/world/entity/monster/warden/Warden.java:181-183. Legendary 2/2 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. speed_ft 40: attr 0.3 x goal modifier 1.2 -> (0.3x1.2)^2/0.1 x 30 = 38.88 ft (build/mcsrc/net/minecraft/world/entity/monster/warden/Warden.java L184 (MOVEMENT_SPEED 0.3), monster/warden/WardenAi.java L185 (SetWalkTargetFromAttackTargetIfTargetOutOfReach 1.2)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 12, aberration). Fire immunity: vanilla fireImmune (EntityType.java L727; round 3 answer 15).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L58 (ewturnbase original; values as given by the user 2026-12-16)"
 }

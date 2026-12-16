@@ -8,6 +8,10 @@
   "tags": [],
   "ac": 14,
   "speed_ft": 20,
+  "speed_by_held": {
+    "ranged": 20,
+    "melee": 25
+  },
   "ability_mods": {
     "str": 0,
     "dex": 3,
@@ -59,6 +63,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java:83-84 adds none; build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:147. Vulnerability as written: 'Bludgeoning (2x)'. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java L84 (MOVEMENT_SPEED 0.25), L49 (RangedBowAttackGoal 1.0; default bow)). Alternative: with a melee weapon the MeleeAttackGoal 1.2 (L50) applies: 25 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java:83-84 adds none; build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:147. Vulnerability as written: 'Bludgeoning (2x)'. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java L84 (MOVEMENT_SPEED 0.25), L49 (RangedBowAttackGoal 1.0; default bow)). Alternative: with a melee weapon the MeleeAttackGoal 1.2 (L50) applies: 25 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, undead). speed_by_held (user decision 2026-12-16): ranged 20 = RangedBowAttackGoal 1.0 (build/mcsrc/net/minecraft/world/entity/monster/AbstractSkeleton.java L49), melee 25 = MeleeAttackGoal 1.2 (L50); the goal is picked by the held item (reassessWeaponGoal L156-171, bow check L208). speed_ft 20 = spawn equipment (bow, monster/AbstractSkeleton.java L131).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L32 (ewturnbase original; values as given by the user 2026-12-16)"
 }

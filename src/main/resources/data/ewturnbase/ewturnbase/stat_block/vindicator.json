@@ -10,6 +10,7 @@
   ],
   "ac": 13,
   "speed_ft": 35,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 3,
     "dex": 1,

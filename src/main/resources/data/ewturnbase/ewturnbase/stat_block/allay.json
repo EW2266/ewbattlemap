@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 13,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -3,
     "dex": 3,
@@ -52,6 +53,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 20 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:149). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.1 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:151) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/allay/AllayAi.java:87 RandomStroll.fly (FlyingMoveControl uses MOVEMENT_SPEED on ground, ai/control/FlyingMoveControl.java)) = 0.1; 300 x 0.1^2 = 3.00 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, fey); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Fly 30 ft as printed in the table; the lead rule gives FLYING_SPEED 0.1 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:150) x 1.0 -> 3 -> 5 ft (question).",
+  "notes": "Vanilla max_health: 20 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:149). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.1 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:151) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/allay/AllayAi.java:87 RandomStroll.fly (FlyingMoveControl uses MOVEMENT_SPEED on ground, ai/control/FlyingMoveControl.java)) = 0.1; 300 x 0.1^2 = 3.00 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, fey); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Fly 30 ft as printed in the table; the lead rule gives FLYING_SPEED 0.1 (build/mcsrc/net/minecraft/world/entity/animal/allay/Allay.java:150) x 1.0 -> 3 -> 5 ft; printed value kept (lead rule for round 3).",
   "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Allay'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

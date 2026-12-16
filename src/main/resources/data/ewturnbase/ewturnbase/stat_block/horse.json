@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 11,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 2,
     "dex": 1,
@@ -48,6 +49,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/Horse.java:50; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446). Shared row with donkey and mule; Sure-Footed applies to Mule/Donkey only per the table. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.225 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:447 registered base (each horse rolls 0.1125-0.3375, Horse.java:51, AbstractHorse.java:1040-1041)) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:167 WaterAvoidingRandomStrollGoal) = 0.1575; 300 x 0.1575^2 = 7.44 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Each horse rolls its own speed; at the extremes the rule gives 5 ft (0.1125) to 15 ft (0.3375).",
+  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/Horse.java:50; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446). Shared row with donkey and mule; Sure-Footed applies to Mule/Donkey only per the table. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.225 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:447 registered base (each horse rolls 0.1125-0.3375, Horse.java:51, AbstractHorse.java:1040-1041)) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:167 WaterAvoidingRandomStrollGoal) = 0.1575; 300 x 0.1575^2 = 7.44 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Each horse rolls its own speed; at the extremes the rule gives 5 ft (0.1125) to 15 ft (0.3375).",
   "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Horse / Donkey / Mule'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

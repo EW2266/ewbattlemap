@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 13,
   "speed_ft": 15,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -2,
     "dex": 3,
@@ -48,6 +49,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:242). Shared row with ocelot. Speed 15 ft (lead speed rule): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:242) x goal modifier 0.8 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:119 WaterAvoidingRandomStrollGoal) = 0.24; 300 x 0.24^2 = 17.28 ft -> 15 ft. INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cat / Ocelot'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:242). Shared row with ocelot. Speed 15 ft (lead speed rule): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:242) x goal modifier 0.8 (build/mcsrc/net/minecraft/world/entity/animal/Cat.java:119 WaterAvoidingRandomStrollGoal) = 0.24; 300 x 0.24^2 = 17.28 ft -> 15 ft. INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Speed kept at 15 ft (question): OcelotAttackGoal has no single speed: 0.8 far, 0.6 within 15 blocks, 1.33 within 4 blocks (build/mcsrc/net/minecraft/world/entity/ai/goal/OcelotAttackGoal.java:53-58) -> 15 / 10 / 50 ft.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cat / Ocelot'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

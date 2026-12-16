@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 20,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 2,
@@ -50,10 +51,10 @@
     },
     {
       "id": "blinding_shot",
-      "summary": "Its ranged (weapon) attacks: on a hit, DC 13 CON save or the target is Blinded for 1 turn (table; vanilla blindness spell lasts 400 ticks = 4 rounds, monster/Illusioner.java L240)."
+      "summary": "Its ranged (weapon) attacks: on a hit, DC 13 CON save or the target is Blinded for 4 rounds (vanilla blindness spell 400 ticks, monster/Illusioner.java L240; round 3 answer 12)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 32: build/mcsrc/net/minecraft/world/entity/monster/Illusioner.java:75-76. speed_ft 20: attr 0.5 x goal modifier 0.5 -> (0.5x0.5)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Illusioner.java L76 (MOVEMENT_SPEED 0.5), L65 (RangedBowAttackGoal 0.5)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 3, humanoid); CHA not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 32: build/mcsrc/net/minecraft/world/entity/monster/Illusioner.java:75-76. speed_ft 20: attr 0.5 x goal modifier 0.5 -> (0.5x0.5)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Illusioner.java L76 (MOVEMENT_SPEED 0.5), L65 (RangedBowAttackGoal 0.5)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 3, humanoid).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L45 (ewturnbase original; values as given by the user 2026-12-16)"
 }

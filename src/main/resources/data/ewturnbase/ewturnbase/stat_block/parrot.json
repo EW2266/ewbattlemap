@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 12,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -3,
     "dex": 3,
@@ -52,6 +53,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 6 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:164). Speed 5 ft: fly-only group, land speed minimum 5 ft (round-2 answer 1, lead brief); the formula would give 10 ft: MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:166) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:157 ParrotWanderGoal) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft (not used, question). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Fly 25 ft as printed in the table; the lead rule gives FLYING_SPEED 0.4 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:165) x 1.0 -> 48 -> 50 ft (question).",
+  "notes": "Vanilla max_health: 6 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:164). Speed 5 ft: fly-only group, land speed minimum 5 ft (round-2 answer 1, lead brief); the formula would give 10 ft: MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:166) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:157 ParrotWanderGoal) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft (not used, question). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Fly 25 ft as printed in the table; the lead rule gives FLYING_SPEED 0.4 (build/mcsrc/net/minecraft/world/entity/animal/Parrot.java:165) x 1.0 -> 48 -> 50 ft; printed value kept (lead rule for round 3).",
   "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Parrot' (parrot only per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions)); vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

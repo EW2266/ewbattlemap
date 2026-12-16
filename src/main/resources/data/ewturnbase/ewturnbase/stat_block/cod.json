@@ -10,6 +10,7 @@
   ],
   "ac": 11,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -4,
     "dex": 2,
@@ -46,7 +47,7 @@
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim (speed open: the table gives none and the lead rule's water conversion is unclear)."
+      "summary": "Swim 10 ft."
     },
     {
       "id": "aquatic_only",
@@ -58,6 +59,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:102). Shared row with salmon and tropical_fish. Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cod / Salmon / Tropical Fish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 3 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:102). Shared row with salmon and tropical_fish. Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1). INT/WIS/CHA by the lead CR rule (CR 0, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Swim 10 ft (lead fly/swim rule, round 3): FishMoveControl sets speed 1.0 x MOVEMENT_SPEED 0.7 (default, build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:116; build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:41, :182-183; FishSwimGoal 1.0, :207), travel() accelerates 0.01 x 0.686 per tick with drag 0.9 (build/mcsrc/net/minecraft/world/entity/animal/AbstractFish.java:104-108; build/mcsrc/net/minecraft/world/entity/LivingEntity.java:2806-2807 x0.98) -> 0.0686 blocks/tick = 1.37 b/s; 30 x 1.37 / 4.317 = 9.5 -> 10 ft.",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cod / Salmon / Tropical Fish'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

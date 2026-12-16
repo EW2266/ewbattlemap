@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 2,
     "dex": 3,
@@ -54,7 +55,7 @@
     },
     {
       "id": "hold_breath",
-      "summary": "Can stay out of water for 1 hour."
+      "summary": "Can stay out of water (and out of rain) for 20 rounds; after that it takes dry-out damage (vanilla 1 per tick; per-turn amount open). After 20 rounds out of water it takes 12 damage at the start of each turn (vanilla 1 per hurt tick, Dolphin.java L234-236; lead decision)."
     },
     {
       "id": "dolphins_grace",
@@ -62,6 +63,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164). Speed 5 ft (lead speed rule): MOVEMENT_SPEED 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:152 RandomSwimmingGoal) x move-control factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:73 SmoothSwimmingMoveControl outside-water factor 0.1) = 0.12; 300 x 0.12^2 = 4.32 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Swim 60 ft as printed in the table; the lead rule with the in-water move-control step (setSpeed = 1.2 x 1.0 x 0.02, zza = 1.2; build/mcsrc/net/minecraft/world/entity/ai/control/SmoothSwimmingMoveControl.java tick) gives 300 x 0.024 x 1.2 = 8.6 -> 10 ft; on the attribute alone 432 ft (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Dolphin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164). Speed 5 ft (round-3 answer 1: chase): MOVEMENT_SPEED 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:164) x MeleeAttackGoal 1.2 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:156) x move-control outside-water factor 0.1 (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:73) = 0.144; 300 x 0.144^2 = 6.22 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. Swim 60 ft as printed in the table; the lead rule with the in-water move-control step (setSpeed = 1.2 x 1.0 x 0.02, zza = 1.2; build/mcsrc/net/minecraft/world/entity/ai/control/SmoothSwimmingMoveControl.java tick) gives 300 x 0.024 x 1.2 = 8.6 -> 10 ft; on the attribute alone 432 ft; printed value kept (lead rule for round 3). Hold Breath: table '1 hour' replaced by the vanilla duration (round-3 answer 12, lead brief 'vanilla durations everywhere'): moistness 2400 ticks -> 20 rounds, refilled in water or rain, then dryOut damage 1 per tick (build/mcsrc/net/minecraft/world/entity/animal/Dolphin.java:68, :231-236) (question: per-turn amount).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Dolphin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

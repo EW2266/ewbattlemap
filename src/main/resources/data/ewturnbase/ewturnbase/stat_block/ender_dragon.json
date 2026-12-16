@@ -10,6 +10,7 @@
   ],
   "ac": 19,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 6,
     "dex": 2,
@@ -26,7 +27,9 @@
   "passive_perception": 13,
   "resistances": [],
   "vulnerabilities": [],
-  "immunities": [],
+  "immunities": [
+    "fire"
+  ],
   "condition_immunities": [],
   "attacks_per_action": 1,
   "attacks": [
@@ -38,8 +41,8 @@
       "reach_ft": 5,
       "range_ft": null,
       "damage": "2d10",
-      "damage_type": null,
-      "extra": "One attack (answer 7/8); damage type OPEN (table: 'Piercing/Slashing')",
+      "damage_type": "slashing",
+      "extra": "One attack (answer 7/8); slashing (round 3 answer 5)",
       "rider_save": null
     },
     {
@@ -51,7 +54,7 @@
       "range_ft": null,
       "damage": "10d6",
       "damage_type": "force",
-      "extra": "SAVE DEX DC 19; 60-ft cone; Recharge 5-6; no damage on success (answer 9); + lingering cloud 2 rounds (vanilla breath cloud 200 ticks, boss/enderdragon/phases/DragonSittingFlamingPhase.java L83), cloud damage OPEN (the dragon's fireball cloud lasts 600 ticks = 5 rounds, projectile/DragonFireball.java L46)",
+      "extra": "SAVE DEX DC 19; 60-ft cone; Recharge 5-6; no damage on success (answer 9); + lingering cloud 2 rounds (vanilla breath cloud 200 ticks, boss/enderdragon/phases/DragonSittingFlamingPhase.java L83), cloud: vanilla Instant Damage I at cloud potency 0.5 = 3 HP per hit, once every 20 ticks (AreaEffectCloud.java L45, L232-238; effect/HealOrHarmMobEffect.java L32) = 18 force per round in the cloud; 25-ft radius (setRadius 5, DragonSittingFlamingPhase.java L82); how the 18 is applied per turn OPEN (the fireball's cloud lasts 600 ticks = 5 rounds, projectile/DragonFireball.java L46)",
       "rider_save": null
     },
     {
@@ -78,13 +81,13 @@
     },
     {
       "id": "fly",
-      "summary": "Fly speed OPEN (not given by the table; the speed rule has no input: phase-driven flight, boss/enderdragon/phases/)."
+      "summary": "Fly 165 ft (lead fly rule: EnderDragon.aiStep adds 0.06 blocks/tick forward (boss/enderdragon/EnderDragon.java L299) against horizontal drag 0.8-0.95 (L307-308); aligned cruise 1.2 blocks/tick = 24 blocks/s -> 166.8 ft; getFlySpeed only clamps the climb slope, L274-277)."
     }
   ],
   "legendary": {
     "actions_per_round": 3,
     "resistances_per_day": 3
   },
-  "notes": "Vanilla max_health 200: build/mcsrc/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java:128-129. Table CR 18 (+6); user decision CR 20 (docs/design-input/mob-tables-2026-12-16.md L17), PB +6 kept. Legendary 3/3 per user decision; no legendary action options given. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java L128-129 (only the default MOVEMENT_SPEED 0.7, ai/attributes/Attributes.java L116, never read; phase-driven flight; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 20, dragon); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 200: build/mcsrc/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java:128-129. Table CR 18 (+6); user decision CR 20 (docs/design-input/mob-tables-2026-12-16.md L17), PB +6 kept. Legendary 3/3 per user decision; no legendary action options given. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java L128-129 (only the default MOVEMENT_SPEED 0.7, ai/attributes/Attributes.java L116, never read; phase-driven flight; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 20, dragon). Fire immunity: vanilla fireImmune (EntityType.java L321; round 3 answer 15).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L60 (ewturnbase original; values as given by the user 2026-12-16)"
 }

@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 25,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 2,
     "dex": 1,
@@ -59,6 +60,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/ZombifiedPiglin.java:79-84 (Zombie attributes, no MAX_HEALTH). speed_ft 25: attr 0.28 x goal modifier 1.0 -> (0.28x1.0)^2/0.1 x 30 = 23.52 ft (build/mcsrc/net/minecraft/world/entity/monster/ZombifiedPiglin.java L82 (MOVEMENT_SPEED 0.23) + L47-48/L101 (+0.05 while angry = 0.28), L72 (ZombieAttackGoal 1.0)). Alternative: not angry (attr 0.23): 15 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/ZombifiedPiglin.java:79-84 (Zombie attributes, no MAX_HEALTH). speed_ft 25: attr 0.28 x goal modifier 1.0 -> (0.28x1.0)^2/0.1 x 30 = 23.52 ft (build/mcsrc/net/minecraft/world/entity/monster/ZombifiedPiglin.java L82 (MOVEMENT_SPEED 0.23) + L47-48/L101 (+0.05 while angry = 0.28), L72 (ZombieAttackGoal 1.0)). Alternative: not angry (attr 0.23): 15 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, undead).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L53 (ewturnbase original; values as given by the user 2026-12-16)"
 }

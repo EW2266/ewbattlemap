@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 20,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 2,
@@ -54,7 +55,7 @@
       },
       "damage": "2d8",
       "damage_type": "necrotic",
-      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; half on success (as written in the table)",
+      "extra": "Alchemical Arsenal (Action); SAVE CON DC 13; 20-ft range, 10-ft radius; no damage on success (round 3 answer 6)",
       "rider_save": null
     },
     {
@@ -106,11 +107,11 @@
   "traits": [
     {
       "id": "alchemical_arsenal",
-      "summary": "Action: throws one potion per turn, picked freely (user answer 21): Harming, Poison, Slowness or Weakness, at a point within 20 ft, 10-ft radius, DC 13; see attacks. Vanilla splash durations shrink with distance from the impact (projectile/ThrownPotion.java L143-151); the full duration is used here."
+      "summary": "Action: throws a potion, picked freely; one potion per turn in total, thrown OR drunk (round 3 answer 13): Harming, Poison, Slowness or Weakness, at a point within 20 ft, 10-ft radius, DC 13; see attacks. Vanilla splash durations shrink with distance from the impact (projectile/ThrownPotion.java L143-151); the full duration is used here."
     },
     {
       "id": "brewed_draughts",
-      "summary": "Bonus Action: drinks Instant Health (2d4 + 2 HP), Fire Resistance, Water Breathing or Swiftness (+10 ft speed); the last three last 30 rounds (vanilla 3600 ticks, item/alchemy/Potions.java L30, L60, L34)."
+      "summary": "Bonus Action, only on a turn it throws no potion (one potion per turn, round 3 answer 13): drinks Instant Health (2d4 + 2 HP), Fire Resistance, Water Breathing or Swiftness (+10 ft speed); the last three last 30 rounds (vanilla 3600 ticks, item/alchemy/Potions.java L30, L60, L34)."
     }
   ],
   "legendary": null,

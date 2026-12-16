@@ -10,6 +10,7 @@
   ],
   "ac": 13,
   "speed_ft": 25,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 4,
     "dex": 0,
@@ -54,6 +55,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 40 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/Hoglin.java:100). Speed 25 ft (lead speed rule): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/Hoglin.java:101) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/HoglinAi.java:96 SetWalkTargetFromAttackTargetIfTargetOutOfReach (hostile: chase)) = 0.3; 300 x 0.3^2 = 27.00 ft -> 25 ft. INT/WIS/CHA by the lead CR rule (CR 3, beast); INT and CHA are not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 12; initiative = DEX mod.",
+  "notes": "Vanilla max_health: 40 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/Hoglin.java:100). Speed 25 ft (lead speed rule): MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/Hoglin.java:101) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/monster/hoglin/HoglinAi.java:96 SetWalkTargetFromAttackTargetIfTargetOutOfReach (hostile: chase)) = 0.3; 300 x 0.3^2 = 27.00 ft -> 25 ft. INT/WIS/CHA by the lead CR rule (CR 3, beast); INT and CHA by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 12; initiative = DEX mod.",
   "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Hoglin'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

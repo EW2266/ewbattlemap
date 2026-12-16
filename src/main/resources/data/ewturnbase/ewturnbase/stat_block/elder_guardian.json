@@ -10,6 +10,7 @@
   ],
   "ac": 18,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 5,
     "dex": 2,
@@ -58,11 +59,11 @@
   "traits": [
     {
       "id": "swim",
-      "summary": "Swim 25 ft."
+      "summary": "Swim 40 ft."
     },
     {
       "id": "mining_fatigue_aura",
-      "summary": "Creatures within 250 ft. (50 blocks) get Mining Fatigue: Disadvantage on attack rolls; no speed penalty. Applied every 10 rounds (1200 ticks), lasts 50 rounds (6000 ticks)."
+      "summary": "Players within 250 ft. (50 blocks) get Mining Fatigue: Disadvantage on attack rolls; no speed penalty. Applied every 10 rounds (1200 ticks), lasts 50 rounds (6000 ticks). Players only (round-3 answer 20; vanilla targets players only)."
     },
     {
       "id": "thorns_aura",
@@ -73,6 +74,6 @@
     "actions_per_round": 1,
     "resistances_per_day": 1
   },
-  "notes": "Vanilla max_health: 80 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1); vanilla elder guardians only flop on land. INT/WIS/CHA by the lead CR rule (CR 10, aberration); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 13; initiative = DEX mod. Laser damage type Force (round-2 answer 7); no damage on a successful save (answer 9). Mining Fatigue aura per lead rule 23: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:66-68 (every 1200 ticks, 6000-tick effect, 50-block radius; vanilla applies it to players only). Laser charge time: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:39-40 (60) vs build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:114-115 (80). Swim 25 ft by the lead speed rule: MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35) x RandomStrollGoal 1.0 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:74) = 0.3; 300 x 0.09 = 27 -> 25 ft. Legendary action options: none yet (decided later, answer 22).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Elder Guardian'; legendary 1/1 per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions); vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 80 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35). Speed 5 ft: swim-only mob: land speed minimum 5 ft (round-2 answer 1); vanilla elder guardians only flop on land. INT/WIS/CHA by the lead CR rule (CR 10, aberration); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 13; initiative = DEX mod. Laser damage type Force (round-2 answer 7); no damage on a successful save (answer 9). Mining Fatigue aura per lead rule 23: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:66-68 (every 1200 ticks, 6000-tick effect, 50-block radius; vanilla applies it to players only). Laser charge time: build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:39-40 (60) vs build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:114-115 (80). Legendary action options: none yet (decided later, answer 22). Swim 40 ft (lead fly/swim rule, round 3; answer 20): GuardianMoveControl lerps speed to 1.0 x MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/monster/ElderGuardian.java:35; build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:74, :476-478), travel() accelerates 0.1 x 0.294 per tick with drag 0.9 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:349-353) -> 0.294 b/t = 5.88 b/s; 30 x 5.88 / 4.317 = 40.9 -> 40 ft. Aura targets: players only (round-3 answer 20). Note: the same method gives the guardian ~70 ft (MOVEMENT_SPEED 0.5), but its printed 40 ft stays, so both swim 40 ft although vanilla makes the elder slower (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Elder Guardian'; legendary 1/1 per user decisions (docs/design-input/mob-tables-2026-12-16.md, Decisions); vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

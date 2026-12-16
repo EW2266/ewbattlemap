@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 11,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 2,
     "dex": 1,
@@ -52,6 +53,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:40; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446). Shared row with horse and mule. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.175 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:50) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:167 WaterAvoidingRandomStrollGoal) = 0.1225; 300 x 0.1225^2 = 4.50 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod.",
+  "notes": "Vanilla max_health: random 15-30 per mob (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:1032-1033 generateMaxHealth, applied in build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:40; registered base 53 at build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:446). Shared row with horse and mule. Speed 5 ft (lead speed rule): MOVEMENT_SPEED 0.175 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractChestedHorse.java:50) x goal modifier 0.7 (build/mcsrc/net/minecraft/world/entity/animal/horse/AbstractHorse.java:167 WaterAvoidingRandomStrollGoal) = 0.1225; 300 x 0.1225^2 = 4.50 ft -> 5 ft. INT/WIS/CHA by the lead CR rule (CR 1/2, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod.",
   "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Horse / Donkey / Mule'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
 }

@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 9,
   "speed_ft": 15,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 1,
     "dex": -2,
@@ -64,6 +65,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Drowned.java:69-70 = Zombie.createAttributes + step height. Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/monster/Drowned.java L70 (Zombie.createAttributes, 0.23), L77 (DrownedAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Drowned.java:69-70 = Zombie.createAttributes + step height. Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/monster/Drowned.java L70 (Zombie.createAttributes, 0.23), L77 (DrownedAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, undead).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L31 (ewturnbase original; values as given by the user 2026-12-16)"
 }

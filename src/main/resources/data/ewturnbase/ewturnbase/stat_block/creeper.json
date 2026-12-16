@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 20,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 2,
@@ -51,7 +52,7 @@
       "range_ft": null,
       "damage": "6d6",
       "damage_type": "fire",
-      "extra": "SAVE DEX DC 13; 15-ft radius; half on success (as written in the table); self-destructs",
+      "extra": "SAVE DEX DC 13; 15-ft radius; no damage on success (round 3 answer 6); self-destructs",
       "rider_save": null
     }
   ],
@@ -62,6 +63,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Creeper.java:72-73 adds none. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Creeper.java L73 (MOVEMENT_SPEED 0.25), L64 (MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, monstrosity); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Creeper.java:72-73 adds none. speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Creeper.java L73 (MOVEMENT_SPEED 0.25), L64 (MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, monstrosity).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L36 (ewturnbase original; values as given by the user 2026-12-16)"
 }

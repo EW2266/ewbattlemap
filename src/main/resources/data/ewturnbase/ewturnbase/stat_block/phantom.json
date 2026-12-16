@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 13,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 3,
@@ -56,10 +57,10 @@
     },
     {
       "id": "fly",
-      "summary": "Fly speed OPEN (not given by the table; the speed rule has no input: PhantomMoveControl approaches 1.8 blocks/tick, monster/Phantom.java L432)."
+      "summary": "Fly 90 ft."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:133 (Monster.createMonsterAttributes, no MAX_HEALTH). Table gives no fly speed for the Phantom. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/monster/Phantom.java L401-447 (PhantomMoveControl sets velocity directly, default MOVEMENT_SPEED 0.7 (ai/attributes/Attributes.java L116) is never read; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:133 (Monster.createMonsterAttributes, no MAX_HEALTH). Table gives no fly speed for the Phantom. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/monster/Phantom.java L401-447 (PhantomMoveControl sets velocity directly, default MOVEMENT_SPEED 0.7 (ai/attributes/Attributes.java L116) is never read; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, undead). Fly speed: lead: ~half its 185-ft top speed, which it can't reach within one 6-s round (9 s to accelerate).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L35 (ewturnbase original; values as given by the user 2026-12-16)"
 }

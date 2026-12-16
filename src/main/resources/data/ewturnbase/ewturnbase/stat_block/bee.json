@@ -10,6 +10,7 @@
   ],
   "ac": 12,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -4,
     "dex": 2,
@@ -39,8 +40,13 @@
       "range_ft": null,
       "damage": "1",
       "damage_type": "piercing",
-      "extra": "+1d4 poison",
-      "rider_save": null
+      "extra": null,
+      "rider_save": {
+        "ability": "con",
+        "dc": 12,
+        "effect": "poisoned",
+        "rounds": 2
+      }
     }
   ],
   "traits": [
@@ -54,10 +60,10 @@
     },
     {
       "id": "barbed_stinger",
-      "summary": "After stinging, loses its Sting attack until resting/pollinating (applies in combat, round-2 answer 27)."
+      "summary": "After its first Sting it never stings again (loses the Sting attack for good) and dies at a random time within 5 rounds."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:543). Speed 5 ft: fly-only group, land speed minimum 5 ft (round-2 answer 1, lead brief); the formula would give 25 ft: MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:545) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:1284 BeeWanderGoal moveTo) = 0.3; 300 x 0.3^2 = 27.00 ft -> 25 ft (not used, question). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tag 'insect' (answer 31). Vanilla: a bee that has stung never stings again and dies at a random time later (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:240, :369-370); death timing is open. Sting poison rider '+1d4 poison' kept in extra (vanilla Poison effect 10 s normal / 18 s hard, build/mcsrc/net/minecraft/world/entity/animal/Bee.java:229-236). Fly 30 ft as printed in the table; the lead rule gives FLYING_SPEED 0.6 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:544) x 1.0 -> 108 -> 110 ft (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Bee'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:543). Speed 5 ft: fly-only group, land speed minimum 5 ft (round-2 answer 1, lead brief); the formula would give 25 ft: MOVEMENT_SPEED 0.3 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:545) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:1284 BeeWanderGoal moveTo) = 0.3; 300 x 0.3^2 = 27.00 ft -> 25 ft (not used, question). INT/WIS/CHA by the lead CR rule (CR 1/8, beast); no save/skill proficiencies; passive Perception 10 + WIS = 10; initiative = DEX mod. Tag 'insect' (answer 31). Fly 30 ft as printed in the table; the lead rule gives FLYING_SPEED 0.6 (build/mcsrc/net/minecraft/world/entity/animal/Bee.java:544) x 1.0 -> 108 -> 110 ft; printed value kept (lead rule for round 3). Sting: no extra poison damage; on a hit CON save or Poisoned (round-3 answer 10). DC 12 = 8 + PB 2 + DEX 2, the Sting's own ability (round-3 answer 8; with CON it would be 10, question). Poisoned 2 rounds = vanilla Poison 10 s on Normal (200 ticks -> 2 rounds; Hard 18 s -> 3 rounds; Easy none; build/mcsrc/net/minecraft/world/entity/animal/Bee.java:229-236) (question: difficulty). Barbed stinger: never regains the sting, dies within 5 rounds (round-3 answer 17; vanilla Bee.java:240, :369-370). Land speed kept at 5 ft (question).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Bee'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

@@ -185,7 +185,8 @@ Attack rolls use `1d20 + Ability Mod + PB + Tier`. Damage rolls use `Base Die + 
 
 ## Round 3 answers (user, 2026-12-16) — numbers refer to docs/proposals/v1.1-open-questions.md
 1. Every mob that can attack uses its chase/attack speed. 2. Fly/swim: lead decides from vanilla (rule below).
-3. Chasing state counts; base slime/magma files = size 4. (Skeleton bow vs melee: asked again.)
+3. Chasing state counts; base slime/magma files = size 4. Skeleton family: speed depends on the held item
+   (bow 20 ft, melee 25 ft) → `speed_by_held`.
 4. Wither is fly-only (land 5 ft); guardian land 5 ft.
 5. Dragon Bite/Claw slashing; Llama Spit bludgeoning, range from vanilla; Panda bludgeoning; cow row bludgeoning.
 6. No damage on a successful save — overrides "half on success" in the tables (creeper, witch Harming, spider poison).
@@ -214,3 +215,14 @@ Attack rolls use `1d20 + Ability Mod + PB + Tier`. Damage rolls use `Base Die + 
 - **Variants (19):** stats from vanilla differences only (e.g. panda gene behaviour, killer rabbit armor/attack);
   anything with no vanilla difference = same as the parent.
 - **Improvised (22):** shovel bludgeoning, hoe slashing, any other held item bludgeoning (`improvised_other.json`).
+- **Lead decisions after round 3 (delegated items, 2026-12-16):** Shulker dart uses CON (contract now allows any
+  ability). Fly: phantom 90 ft (can't reach its 185-ft top speed within one round), blaze 5 ft hover, wither 65 ft,
+  ghast 40, ender dragon 165. Saves: wither skull drain CON DC 18; breeze knockback STR DC 13; spider web 60 ft,
+  STR DC 12 (no vanilla web attack — SRD Giant Spider range). Slime/magma damage scaled from vanilla damage per size
+  (slime 2: 1d4; magma 2: 1d6 + 1d4 fire; magma 1: 1d4 + 1 fire). Husk Exhaustion lasts 3 rounds. Dragon cloud hits at
+  the start of a turn inside it or on first entering it. Wither skull range 100 ft.
+- **Lead decisions, other mobs (delegated, 2026-12-16):** goat 20 ft (ram approach), normal goat ram recharge
+  1d8+1 rounds; cat/ocelot 15 ft; bee land 5 ft; killer rabbit AC stays 12 (no armor-point → AC conversion in our
+  design); llama spit 100/100 ft; aggressive panda keeps the table's +1d4 (bludgeoning); bee save DC 12 (DEX);
+  durations use Normal difficulty; squid 10 ft; turtle swim 15 ft; frog/axolotl chase swim 55/50 ft; guardian swim 40
+  (printed); dolphin dry-out 12 damage per turn after 20 rounds; pufferfish keeps table dice, Poisoned 1 round.

@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 10,
   "speed_ft": 10,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 1,
     "dex": -1,
@@ -36,8 +37,8 @@
       "reach_ft": 5,
       "range_ft": null,
       "damage": "1d4",
-      "damage_type": null,
-      "extra": "damage type as written 'Bludgeoning/Piercing'",
+      "damage_type": "bludgeoning",
+      "extra": null,
       "rider_save": null
     }
   ],
@@ -48,6 +49,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:62, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:128; MushroomCow extends Cow). Speed 10 ft (lead speed rule): MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:62 (MushroomCow extends Cow)) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:48 WaterAvoidingRandomStrollGoal (inherited)) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT is not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. CR 1/4 by the lead CR-by-health rule (vanilla HP 10). Hoof / Slam / Bite damage type 'Bludgeoning/Piercing' still open: damage_type null.",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cow / Mooshroom / Pig / Sheep'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 10 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:62, via build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:128; MushroomCow extends Cow). Speed 10 ft (lead speed rule): MOVEMENT_SPEED 0.2 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:62 (MushroomCow extends Cow)) x goal modifier 1.0 (build/mcsrc/net/minecraft/world/entity/animal/Cow.java:48 WaterAvoidingRandomStrollGoal (inherited)) = 0.2; 300 x 0.2^2 = 12.00 ft -> 10 ft. INT/WIS/CHA by the lead CR rule (CR 1/4, beast); INT by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 11; initiative = DEX mod. CR 1/4 by the lead CR-by-health rule (vanilla HP 10). Hoof / Slam / Bite: bludgeoning (round-3 answer 5).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Cow / Mooshroom / Pig / Sheep'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

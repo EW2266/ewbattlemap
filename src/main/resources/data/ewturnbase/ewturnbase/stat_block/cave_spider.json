@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 13,
   "speed_ft": 25,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 0,
     "dex": 3,
@@ -42,7 +43,7 @@
         "ability": "con",
         "dc": 11,
         "effect": "poisoned",
-        "rounds": 10
+        "rounds": 2
       }
     }
   ],
@@ -57,10 +58,10 @@
     },
     {
       "id": "venomous_bite",
-      "summary": "Its Bite forces a DC 11 CON save or the target is Poisoned for 1 minute (10 rounds, as written; no extra poison damage, user answer 14). Vanilla poison lasts 140 ticks (2 rounds) on Normal, 300 ticks (3 rounds) on Hard, none on Easy (monster/CaveSpider.java L33-40)."
+      "summary": "Its Bite forces a DC 11 CON save or the target is Poisoned for 2 rounds (vanilla Normal: 7 s = 140 ticks; Hard 300 ticks, Easy none, monster/CaveSpider.java L33-40; round 3 answer 12). No extra poison damage (user answer 14)."
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 12: build/mcsrc/net/minecraft/world/entity/monster/CaveSpider.java:24-25 (Spider attributes + MAX_HEALTH 12). speed_ft 25: attr 0.3 x goal modifier 1.0 -> (0.3x1.0)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/CaveSpider.java L25 (Spider.createAttributes, monster/Spider.java L87, 0.3); monster/Spider.java L58 + L183 (SpiderAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, beast); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 12: build/mcsrc/net/minecraft/world/entity/monster/CaveSpider.java:24-25 (Spider attributes + MAX_HEALTH 12). speed_ft 25: attr 0.3 x goal modifier 1.0 -> (0.3x1.0)^2/0.1 x 30 = 27.00 ft (build/mcsrc/net/minecraft/world/entity/monster/CaveSpider.java L25 (Spider.createAttributes, monster/Spider.java L87, 0.3); monster/Spider.java L58 + L183 (SpiderAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, beast).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L38 (ewturnbase original; values as given by the user 2026-12-16)"
 }

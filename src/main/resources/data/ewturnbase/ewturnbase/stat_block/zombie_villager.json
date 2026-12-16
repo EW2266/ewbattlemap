@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 8,
   "speed_ft": 15,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 1,
     "dex": -2,
@@ -56,6 +57,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); Zombie.createAttributes adds none (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127); registered build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:172. Copy of the Zombie row (user decision 2026-12-16: zombie villager = zombie, docs/design-input/mob-tables-2026-12-16.md L18). Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java L172 (Zombie.createAttributes: monster/Zombie.java L123, 0.23); goals inherited, monster/Zombie.java L110 (ZombieAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); Zombie.createAttributes adds none (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127); registered build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:172. Copy of the Zombie row (user decision 2026-12-16: zombie villager = zombie, docs/design-input/mob-tables-2026-12-16.md L18). Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java L172 (Zombie.createAttributes: monster/Zombie.java L123, 0.23); goals inherited, monster/Zombie.java L110 (ZombieAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, undead).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L29 (ewturnbase original; values as given by the user 2026-12-16)"
 }

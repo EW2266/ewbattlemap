@@ -8,6 +8,7 @@
   "tags": [],
   "ac": 13,
   "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": -4,
     "dex": 3,

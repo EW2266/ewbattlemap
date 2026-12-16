@@ -9,7 +9,8 @@
     "titan"
   ],
   "ac": 17,
-  "speed_ft": 110,
+  "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 5,
     "dex": 2,
@@ -53,15 +54,18 @@
       "ability": "str",
       "to_hit": null,
       "reach_ft": null,
-      "range_ft": null,
+      "range_ft": {
+        "normal": 100,
+        "long": 100
+      },
       "damage": "2d8",
       "damage_type": "necrotic",
-      "extra": "One action = 3 Wither Skull attacks (answer 12); ranged attack roll; table '2d8 + 5': +5 = ability modifier (answer 11), STR is the only contract-legal match (CON +5 also matches) - confirm; on a hit max HP drain (amount, save and duration OPEN; vanilla Wither II 200 ticks Normal / 800 ticks Hard = 2 / 7 rounds, projectile/WitherSkull.java L80-90); range not given",
+      "extra": "One action = 3 Wither Skull attacks (answer 12); ranged attack roll; table '2d8 + 5': +5 = ability modifier (answer 11), STR is the only contract-legal match (CON +5 also matches) - confirm; on a hit max HP drain of 10 HP for 2 rounds (vanilla Wither II for 200 ticks on Normal = 1 HP every 20 ticks, projectile/WitherSkull.java L82-90, effect/WitherMobEffect.java L12, L18; round 3 answers 11, 12); DC 18 = 8 + PB 5 + STR 5 (round 3 answer 8), save ability OPEN; range 100 ft: RangedAttackGoal radius 20 blocks (boss/wither/WitherBoss.java L101), hard limit (the side heads reach 30 blocks, L301)",
       "rider_save": {
-        "ability": null,
-        "dc": null,
+        "ability": "con",
+        "dc": 18,
         "effect": "max_hp_drain",
-        "rounds": null
+        "rounds": 2
       }
     }
   ],
@@ -84,17 +88,17 @@
     },
     {
       "id": "multiattack_rule",
-      "summary": "Action: Three Wither Skulls = 3 Wither Skull attacks (user answer 12). Whether Body Slam is also made 3 times per action, or once: OPEN."
+      "summary": "Action: Three Wither Skulls = 3 Wither Skull attacks (user answer 12). Body Slam is made once per action (round 3 answer 9)."
     },
     {
       "id": "fly",
-      "summary": "Fly 110 ft (speed rule: FLYING_SPEED 0.6, build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java L538, x RangedAttackGoal 1.0, L101; raw 108.0 ft)."
+      "summary": "Fly 65 ft."
     }
   ],
   "legendary": {
     "actions_per_round": 3,
     "resistances_per_day": 3
   },
-  "notes": "Vanilla max_health 300: build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java:534-536. Legendary 3/3 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. speed_ft 110: attr 0.6 x goal modifier 1.0 -> (0.6x1.0)^2/0.1 x 30 = 108.00 ft (build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java L537 (MOVEMENT_SPEED 0.6), L101 (RangedAttackGoal 1.0); ai/control/FlyingMoveControl.java L35-38 (MOVEMENT_SPEED on ground, FLYING_SPEED in the air)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 15, undead); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 300: build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java:534-536. Legendary 3/3 per user decision (docs/design-input/mob-tables-2026-12-16.md L17); no legendary action options given. speed_ft 5: fly-only, slow land speed (round 3 answer 4). Fly trait from the round-2 rule: 0.6 x 1.0 -> 108.00 ft (build/mcsrc/net/minecraft/world/entity/boss/wither/WitherBoss.java L537 (MOVEMENT_SPEED 0.6), L101 (RangedAttackGoal 1.0); ai/control/FlyingMoveControl.java L35-38 (MOVEMENT_SPEED on ground, FLYING_SPEED in the air)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 15, undead). Fly speed: lead: round-3 fly rule (~9.5 blocks/s chase).",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L59 (ewturnbase original; values as given by the user 2026-12-16)"
 }

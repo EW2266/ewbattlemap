@@ -9,7 +9,8 @@
     "aquatic"
   ],
   "ac": 17,
-  "speed_ft": 10,
+  "speed_ft": 5,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 3,
     "dex": 2,
@@ -62,7 +63,7 @@
     },
     {
       "id": "water_independence",
-      "summary": "Can move on land (10 ft.) with Disadvantage."
+      "summary": "Can move on land (5 ft.) with Disadvantage."
     },
     {
       "id": "thorns_aura",
@@ -70,6 +71,6 @@
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:91). Speed 10 ft: table 4 'Water Independence: can move on land (10 ft.)' (user value); vanilla guardians cannot path on land (flop only), so the lead rule would give the 5 ft minimum (question). INT/WIS/CHA by the lead CR rule (CR 4, aberration); INT and CHA are not given by the rule: null (question); no save/skill proficiencies; passive Perception 10 + WIS = 12; initiative = DEX mod. Laser damage type Force (round-2 answer 7); no damage on a successful save (answer 9). Swim 40 ft as printed in the table; the lead rule gives MOVEMENT_SPEED 0.5 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:89) x RandomStrollGoal 1.0 (Guardian.java:74) -> 75 ft (question).",
-  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Guardian'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers')"
+  "notes": "Vanilla max_health: 30 (build/mcsrc/net/minecraft/world/entity/monster/Guardian.java:91). Speed 5 ft: round-3 answer 4 (guardian land 5 ft); vanilla guardians cannot path on land. INT/WIS/CHA by the lead CR rule (CR 4, aberration); INT and CHA by the revised lead rule (complete rule, 2026-12-16); no save/skill proficiencies; passive Perception 10 + WIS = 12; initiative = DEX mod. Laser damage type Force (round-2 answer 7); no damage on a successful save (answer 9). Swim 40 ft as printed in the table (kept, lead rule for round 3).",
+  "source": "user table 4 (docs/design-input/mob-tables-2026-12-16.md), row 'Guardian'; vanilla HP from build/mcsrc/net/minecraft/world/entity/; round-2 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 2 answers', 'Lead rules for delegated answers'); round-3 answers and lead rules of 2026-12-16 (docs/design-input/mob-tables-2026-12-16.md, 'Round 3 answers', 'Lead rules for round 3 delegated answers')"
 }

@@ -10,6 +10,7 @@
   ],
   "ac": 13,
   "speed_ft": 15,
+  "speed_by_held": null,
   "ability_mods": {
     "str": 1,
     "dex": 2,
@@ -52,20 +53,27 @@
       "ability": "dex",
       "to_hit": null,
       "reach_ft": null,
-      "range_ft": null,
+      "range_ft": {
+        "normal": 240,
+        "long": 240
+      },
       "damage": "1d6",
       "damage_type": "fire",
-      "extra": "One action = 3 Fire Volley attacks (answer 12); ranged attack roll; table '1d6 + 2': +2 = ability modifier (answer 11), DEX is the only contract-legal match (CON +2 also matches) - confirm; range not given",
+      "extra": "One action = 3 Fire Volley attacks (answer 12); ranged attack roll; table '1d6 + 2': +2 = ability modifier (answer 11), DEX is the only contract-legal match (CON +2 also matches) - confirm; range 240 ft, hard limit: BlazeAttackGoal fires only within FOLLOW_RANGE 48 blocks (build/mcsrc/net/minecraft/world/entity/monster/Blaze.java L54, L212)",
       "rider_save": null
     }
   ],
   "traits": [
     {
       "id": "multiattack_rule",
-      "summary": "Action: Fire Volley = 3 Fire Volley attacks (user answer 12). Whether Fiery Touch is also made 3 times per action, or once: OPEN."
+      "summary": "Action: Fire Volley = 3 Fire Volley attacks (user answer 12). Fiery Touch is made once per action (round 3 answer 9)."
+    },
+    {
+      "id": "fly",
+      "summary": "Fly 5 ft. (hover)"
     }
   ],
   "legendary": null,
-  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Blaze.java:53-54 adds none. speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/monster/Blaze.java L54 (MOVEMENT_SPEED 0.23), L211/L246 (BlazeAttackGoal setWantedPosition 1.0)). Alternative: it also rises toward targets above it (L128); no fly speed in the table. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, elemental); INT not stated by the rule for this CR/type (null, open).",
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/monster/Blaze.java:53-54 adds none. speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/monster/Blaze.java L54 (MOVEMENT_SPEED 0.23), L211/L246 (BlazeAttackGoal setWantedPosition 1.0)). Alternative: it also rises toward targets above it (L128); no fly speed in the table. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, elemental). Fly speed: lead: hover only; vanilla blazes drift ~1 block/s sideways.",
   "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L50 (ewturnbase original; values as given by the user 2026-12-16)"
 }

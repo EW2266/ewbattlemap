@@ -1,13 +1,54 @@
-# M2c proposal v1.1: hostile and boss mob stat blocks (Table 1), round 2 applied
+# M2c proposal v1.2: hostile and boss mob stat blocks (Table 1), round 3 applied
 
-Status: **round-2 answers applied (2026-12-16); remaining questions below need the user.**
-Sources: `docs/design-input/mob-tables-2026-12-16.md` (Table 1, Decisions, Round 2 answers, Lead rules) and
-`docs/data-format.md` (v1 + v1.1). Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/`, 40 files:
+Status: **round-3 answers applied (2026-12-16); remaining questions at the end need the user.**
+Sources: `docs/design-input/mob-tables-2026-12-16.md` (Table 1, Decisions, Round 2 and Round 3 answers, Lead rules) and
+`docs/data-format.md` (v1 + v1.1 + `speed_by_held`). Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/`, 40 files:
 the 34 Table 1 entities (silverfish and endermite split, `zombie_villager` = zombie) plus 6 size variants
 (`slime__size_1/2/4`, `magma_cube__size_1/2/4`). Vanilla code is cited as `build/mcsrc/net/minecraft/world/entity/...`
-with line numbers, in each file's `notes` and trait text.
+with line numbers, in each file's `notes` and trait text. The round-2 section below is history; where it differs,
+"Round 3 applied" wins.
 
-## Decided (applied to the files)
+## Round 3 applied (2026-12-16)
+
+- **`speed_by_held`** (user decision) right after `speed_ft` in all 40 files: skeleton, stray, bogged and wither skeleton
+  `{"ranged": 20, "melee": 25}` (RangedBowAttackGoal 1.0 / MeleeAttackGoal 1.2, `AbstractSkeleton.java` L49-50; goal picked
+  by the held item, `reassessWeaponGoal` L156-171, bow check L208; the wither skeleton inherits it). `speed_ft` = spawn
+  equipment: bow 20 (L131), wither skeleton stone sword 25 (`WitherSkeleton.java` L71). Everyone else `null`.
+- **Chase speeds** (answer 1/3): already in the files (enderman 60, zombified piglin 25, ravager 35). Base slime /
+  magma cube = size 4 (110 ft).
+- **Wither** (answer 4): `speed_ft` 5, fly-only; the `fly` trait keeps 110 ft (see Q1).
+- **Fly speeds** (answer 2, lead fly rule, ft = 30 × blocks/s ÷ 4.317; tick-simulated: control, move, drag):
+
+  | mob | vanilla movement | blocks/s | ft | applied |
+  |---|---|---|---|---|
+  | ghast | +0.1 b/tick impulse every 2-6 ticks (`Ghast.java` L210-216), drag 0.91 (`FlyingMob.java` travel) | 5.6 | 38.6 | **fly 40** |
+  | ender_dragon | +0.06 b/tick forward (`EnderDragon.java` L299), drag 0.8-0.95 (L307-308); `getFlySpeed` only clamps the climb (L274-277) | 24 | 166.8 | **fly 165** |
+  | phantom | velocity lerps 0.2/tick to `speed` (`Phantom.java` L444), drag 0.91; `speed` 1.8 cap after ~9 s straight (L432), 0.2 while turning (L434) | 26.5 / 2.9 | 184 / 20 | OPEN (Q1) |
+  | blaze | no fly control; rises only toward a higher target (`Blaze.java` L126-128), slow fall (L85-86), generic air accel 0.02 (`LivingEntity.java` L2429-2433) | ~1 horizontal, ~0.6 up | ~5-7 | no trait (Q1) |
+  | wither | `aiStep` chase toward target (`WitherBoss.java` L159-178) | ~9.4-9.8 | 65-70 | keeps 110 (Q1) |
+
+- **Dragon Bite / Claw** slashing (answer 5).
+- **No damage on a successful save** (answer 6): Creeper Detonate, Witch Harming, Spider Bite +2d6 poison.
+- **Ranges** (answer 7; all vanilla hard limits, so long = normal): Breeze Wind Charge 80/80 (`breeze/Shoot.java`
+  L109-111, < 16 blocks), Blaze Fire Volley 240/240 (FOLLOW_RANGE 48, `Blaze.java` L54, L212), Shulker Dart 100/100
+  (`Shulker.java` L624, < 20 blocks), Wither Skull 100/100 (RangedAttackGoal radius 20, `WitherBoss.java` L101).
+- **DCs** (answer 8): Wither Skull drain DC 18 = 8 + PB 5 + STR 5 (save ability still open, Q3).
+- **Blaze / Wither melee once per action** (answer 9): `multiattack_rule` traits updated; `attacks_per_action` stays 3
+  (the volley / skulls).
+- **Amounts** (answer 11): wither skeleton max HP −5 for 2 rounds (Wither I, 200 ticks, 1 HP / 40 ticks,
+  `WitherSkeleton.java` L93, `effect/WitherMobEffect.java` L12, L18); Wither Skull drain 10 HP for 2 rounds (Wither II,
+  200 ticks on Normal, 1 HP / 20 ticks, `projectile/WitherSkull.java` L82-90); dragon breath cloud 3 HP per hit every
+  20 ticks = 18 per round, 25-ft radius, 2 rounds (`AreaEffectCloud.java` L45, L232-238, `HealOrHarmMobEffect.java` L32,
+  `DragonSittingFlamingPhase.java` L82-83).
+- **Durations, vanilla Normal** (answer 12): cave spider Poisoned 2 rounds (140 ticks, `CaveSpider.java` L33-40), stray
+  −10 ft 5 rounds (600, `Stray.java` L62), illusioner Blinded 4 rounds (400, `Illusioner.java` L240), shulker Levitation
+  2 rounds (200, `ShulkerBullet.java` L300); bogged stays 1 round (100 ticks, `Bogged.java` L117).
+- **Witch** (answer 13): one potion per turn in total, thrown (Action) or drunk (Bonus Action, only if it threw none).
+- **Slime / magma cube** (answer 14): CR per size confirmed; split into 2-4 (`Slime.java` L209-210). Damage scaling: Q5.
+- **Fire immunity** (answer 15): ghast, vex, shulker, warden, ender dragon (`EntityType.java` L384, L703, L591, L727, L321).
+- Stale "INT ... (null, open)" clauses removed from notes (INT/WIS/CHA are filled by the revised lead rule).
+
+## Round 2 decisions (history; applied to the files)
 
 - **Contract v1.1 keys:** every file has `variant` (null in base files, `size_N` in variants), and every attack has
   `rider_save` (`{"ability","dc","effect","rounds"}` or null). Key order matches the other 53 stat blocks.
@@ -62,9 +103,9 @@ with line numbers, in each file's `notes` and trait text.
 |---|---|---|---|---|
 | zombie, zombie_villager, husk | 0.23 (Zombie.java L123) | ZombieAttackGoal 1.0 (Zombie.java L110) | 15.9 | 15 |
 | drowned | 0.23 (Drowned.java L70) | DrownedAttackGoal 1.0 (L77); swim same (L426) | 15.9 | 15, swim 15 |
-| skeleton, stray, bogged | 0.25 (AbstractSkeleton.java L84) | RangedBowAttackGoal 1.0 (L49) | 18.75 | 20 (melee goal 1.2: 25) |
-| wither_skeleton | 0.25 | MeleeAttackGoal 1.2 (L50; stone sword, WitherSkeleton.java L71) | 27.0 | 25 (bow: 20) |
-| phantom | n/a (PhantomMoveControl, Phantom.java L401-447) | — | — | 5, fly OPEN |
+| skeleton, stray, bogged | 0.25 (AbstractSkeleton.java L84) | RangedBowAttackGoal 1.0 (L49) | 18.75 | 20; speed_by_held ranged 20 / melee 25 |
+| wither_skeleton | 0.25 | MeleeAttackGoal 1.2 (L50; stone sword, WitherSkeleton.java L71) | 27.0 | 25; speed_by_held ranged 20 / melee 25 |
+| phantom | n/a (PhantomMoveControl, Phantom.java L401-447) | — | — | 5, fly OPEN (Q1) |
 | creeper | 0.25 (Creeper.java L73) | MeleeAttackGoal 1.0 (L64) | 18.75 | 20 |
 | spider, cave_spider | 0.3 (Spider.java L87; CaveSpider L25) | SpiderAttackGoal 1.0 (L58, L183) | 27.0 | 25 |
 | silverfish | 0.25 (Silverfish.java L54) | MeleeAttackGoal 1.0 (L47) | 18.75 | 20 |
@@ -84,119 +125,88 @@ with line numbers, in each file's `notes` and trait text.
 | piglin | 0.35 (Piglin.java L193) | SetWalkTargetFromAttackTarget 1.0 (PiglinAi L175) | 36.75 | 35 |
 | piglin_brute | 0.35 (PiglinBrute.java L66) | same 1.0 (PiglinBruteAi L87) | 36.75 | 35 |
 | zombified_piglin | 0.23 + 0.05 angry (ZombifiedPiglin.java L82, L47-48, L101) | ZombieAttackGoal 1.0 (L72) | 23.5 | 25 (calm: 15) |
-| ghast | n/a (GhastMoveControl, Ghast.java L198-233) | — | — | 5, fly OPEN |
+| ghast | n/a (GhastMoveControl, Ghast.java L198-233) | — | — | 5, fly 40 (round 3) |
 | shulker | n/a (never walks; Shulker.java L141-142) | — | — | 5 |
 | warden | 0.3 (Warden.java L184) | SetWalkTargetFromAttackTarget 1.2 (WardenAi L185) | 38.9 | 40 |
-| wither | 0.6 / FLYING 0.6 (WitherBoss.java L537-538) | RangedAttackGoal 1.0 (L101) | 108 | 110, fly 110 |
-| ender_dragon | n/a (no speed attribute, EnderDragon.java L128-129) | — | — | 5, fly OPEN |
+| wither | 0.6 / FLYING 0.6 (WitherBoss.java L537-538) | RangedAttackGoal 1.0 (L101) | 108 | 5 (fly-only, round 3), fly 110 (Q1) |
+| ender_dragon | n/a (no speed attribute, EnderDragon.java L128-129) | — | — | 5, fly 165 (round 3) |
 
-## Summary of the files
+## Summary of the files (generated from the files)
 
 | file | type | CR | speed | INT/WIS/CHA | PP | init | att/action | immunities (+conditions) |
 |---|---|---|---|---|---|---|---|---|
-| zombie, zombie_villager | undead | 1/4 | 15 | —/+1/−1 | 11 | −2 | 1 | poison, poisoned |
-| husk | undead | 1/2 | 15 | —/+1/−1 | 11 | −2 | 1 | poison, poisoned |
-| drowned | undead | 1/2 | 15, swim 15 | —/+1/−1 | 11 | −2 | 1 | poison, poisoned |
-| skeleton | undead | 1/4 | 20 | —/+1/−1 | 11 | +3 | 1 | poison, exhaustion, poisoned |
-| stray | undead | 1/2 | 20 | —/+1/−1 | 11 | +3 | 1 | cold, poison, poisoned |
-| bogged | undead | 1/2 | 20 | —/+1/−1 | 11 | +3 | 1 | poison, poisoned |
-| phantom | undead | 1 | 5, fly OPEN | —/+1/−1 | 11 | +3 | 1 | poison, poisoned |
-| creeper | monstrosity | 1 | 20 | —/+1/−1 | 11 | +2 | 1 | — |
-| spider | beast | 1 | 25 | —/+1/−1 | 11 | +3 | 1 | — |
-| cave_spider | beast | 1/2 | 25 | —/+1/−1 | 11 | +3 | 1 | — |
-| silverfish | monstrosity | 1/8 | 20 | −4/+0/−1 | 10 | +2 | 1 | — |
-| endermite | aberration | 1/8 | 20 | −4/+0/−1 | 10 | +2 | 1 | — |
-| slime (base) | ooze | 1/2 | 110 | —/+1/−1 | 11 | −2 | 1 | — |
-| slime__size_1 / _2 / _4 | ooze | 0 / 1/8 / 1/2 | 25 / 50 / 110 | −4/+0/−1, −4/+0/−1, —/+1/−1 | 10/10/11 | −2 | 1 | — |
-| vex | fey | 1/4 | 5, fly 30 | +0/+1/−1 | 11 | +3 | 1 | — |
+| zombie | undead | 1/4 | 15 | −4/+1/−1 | 11 | −2 | 1 | poison, poisoned |
+| zombie_villager | undead | 1/4 | 15 | −4/+1/−1 | 11 | −2 | 1 | poison, poisoned |
+| husk | undead | 1/2 | 15 | −4/+1/−1 | 11 | −2 | 1 | poison, poisoned |
+| drowned | undead | 1/2 | 15, swim 15 | −4/+1/−1 | 11 | −2 | 1 | poison, poisoned |
+| skeleton | undead | 1/4 | 20 (bow 20 / melee 25) | −4/+1/−1 | 11 | +3 | 1 | poison, exhaustion, poisoned |
+| stray | undead | 1/2 | 20 (bow 20 / melee 25) | −4/+1/−1 | 11 | +3 | 1 | cold, poison, poisoned |
+| bogged | undead | 1/2 | 20 (bow 20 / melee 25) | −4/+1/−1 | 11 | +3 | 1 | poison, poisoned |
+| phantom | undead | 1 | 5, fly OPEN | −4/+1/−1 | 11 | +3 | 1 | poison, poisoned |
+| creeper | monstrosity | 1 | 20 | −2/+1/−1 | 11 | +2 | 1 | — |
+| spider | beast | 1 | 25 | −4/+1/−3 | 11 | +3 | 1 | — |
+| cave_spider | beast | 1/2 | 25 | −4/+1/−3 | 11 | +3 | 1 | — |
+| silverfish | monstrosity | 1/8 | 20 | −2/+0/−1 | 10 | +2 | 1 | — |
+| endermite | aberration | 1/8 | 20 | +0/+0/−1 | 10 | +2 | 1 | — |
+| slime | ooze | 1/2 | 110 | −4/+1/−1 | 11 | −2 | 1 | — |
+| slime__size_1 | ooze | 0 | 25 | −4/+0/−1 | 10 | −2 | 1 | — |
+| slime__size_2 | ooze | 1/8 | 50 | −4/+0/−1 | 10 | −2 | 1 | — |
+| slime__size_4 | ooze | 1/2 | 110 | −4/+1/−1 | 11 | −2 | 1 | — |
+| vex | fey | 1/4 | 5, fly 30 | +0/+1/−1 | 11 | +3 | 1 | fire |
 | pillager | humanoid | 1/2 | 35 | +0/+1/−1 | 11 | +2 | 1 | — |
 | vindicator | humanoid | 2 | 35 | +0/+1/−1 | 11 | +1 | 1 | — |
-| evoker | humanoid | 4 | 25 | +0/+2/— | 12 | +2 | 1 | — |
-| illusioner | humanoid | 3 | 20 | +0/+2/— | 12 | +2 | 1 | — |
+| evoker | humanoid | 4 | 25 | +1/+2/+0 | 12 | +2 | 1 | — |
+| illusioner | humanoid | 3 | 20 | +1/+2/+0 | 12 | +2 | 1 | — |
 | witch | humanoid | 2 | 20 | +0/+1/−1 | 11 | +2 | 1 | — |
-| ravager | monstrosity | 4 | 35 | —/+2/— | 12 | +0 | 1 | — |
-| breeze | elemental | 2 | 45 | —/+1/−1 | 11 | +3 | 1 | — |
-| enderman | aberration | 3 | 60 | —/+2/— | 12 | +3 | 2 | — |
-| blaze | elemental | 2 | 15 | —/+1/−1 | 11 | +2 | 3 | fire |
+| ravager | monstrosity | 4 | 35 | −2/+2/+0 | 12 | +0 | 1 | — |
+| breeze | elemental | 2 | 45 | −2/+1/−1 | 11 | +3 | 1 | — |
+| enderman | aberration | 3 | 60 | +1/+2/+0 | 12 | +3 | 2 | — |
+| blaze | elemental | 2 | 15 | −2/+1/−1 | 11 | +2 | 3 | fire |
 | piglin | humanoid | 1/2 | 35 | +0/+1/−1 | 11 | +1 | 1 | — |
-| piglin_brute | humanoid | 3 | 35 | +0/+2/— | 12 | +1 | 1 | — |
-| zombified_piglin | undead | 1 | 25 | —/+1/−1 | 11 | +1 | 1 | fire, poison, poisoned |
-| wither_skeleton | undead | 2 | 25 | —/+1/−1 | 11 | +1 | 1 | fire, necrotic, poison, poisoned |
-| ghast | fiend | 3 | 5, fly OPEN | +0/+2/— | 12 | +1 | 1 | — |
-| magma_cube (base) | elemental | 1 | 110 | —/+1/−1 | 11 | +0 | 1 | fire |
-| magma_cube__size_1 / _2 / _4 | elemental | 1/8 / 1/4 / 1 | 25 / 50 / 110 | −4/+0/−1, —/+1/−1, —/+1/−1 | 10/11/11 | +0 | 1 | fire |
-| shulker | aberration | 2 | 5 | —/+1/−1 | 11 | +0 | 1 | — |
-| warden | aberration | 12 | 40 | —/+3/+2 | 13 | +0 | 1 | — |
-| wither | undead | 15 | 110, fly 110 | —/+3/+2 | 13 | +2 | 3 | fire, poison, poisoned |
-| ender_dragon | dragon | 20 | 5, fly OPEN | —/+3/+2 | 13 | +2 | 1 | — |
+| piglin_brute | humanoid | 3 | 35 | +1/+2/+0 | 12 | +1 | 1 | — |
+| zombified_piglin | undead | 1 | 25 | −4/+1/−1 | 11 | +1 | 1 | fire, poison, poisoned |
+| wither_skeleton | undead | 2 | 25 (bow 20 / melee 25) | −4/+1/−1 | 11 | +1 | 1 | fire, necrotic, poison, poisoned |
+| ghast | fiend | 3 | 5, fly 40 | +1/+2/+0 | 12 | +1 | 1 | fire |
+| magma_cube | elemental | 1 | 110 | −2/+1/−1 | 11 | +0 | 1 | fire |
+| magma_cube__size_1 | elemental | 1/8 | 25 | −2/+0/−1 | 10 | +0 | 1 | fire |
+| magma_cube__size_2 | elemental | 1/4 | 50 | −2/+1/−1 | 11 | +0 | 1 | fire |
+| magma_cube__size_4 | elemental | 1 | 110 | −2/+1/−1 | 11 | +0 | 1 | fire |
+| shulker | aberration | 2 | 5 | +0/+1/−1 | 11 | +0 | 1 | fire |
+| warden | aberration | 12 | 40 | +1/+3/+2 | 13 | +0 | 1 | fire |
+| wither | undead | 15 | 5, fly 110 | −4/+3/+2 | 13 | +2 | 3 | fire, poison, poisoned |
+| ender_dragon | dragon | 20 | 5, fly 165 | +1/+3/+2 | 13 | +2 | 1 | fire |
 
-## Remaining questions for the user (each is stored as written or null until answered)
+## Remaining questions for the user (stored as written or null until answered)
 
-**Speed**
-1. **Fly speeds the rule can't compute.** Phantom, ghast and ender dragon set their velocity directly and have no
-   FLYING_SPEED, and the table gives no fly speed. Their `fly` traits say "OPEN". Pick a speed for each (for scale:
-   a phantom's dive approaches 1.8 blocks/tick, `Phantom.java` L432). These mobs, plus the vex and shulker, only have the
-   default MOVEMENT_SPEED 0.7 (`Attributes.java` L116), and their move controls never read it, so their land speed is 5.
-   The Blaze rises toward targets above it (`Blaze.java` L128) but has no `fly` trait (the table gives none). Should it get one?
-1a. **Wither land speed:** the literal rule gives 110 ft (MOVEMENT_SPEED 0.6, used when it touches the ground,
-   `FlyingMoveControl.java` L35-36), not the 5 ft "slow land speed" for fly-only mobs (answer 1). Which one?
-1b. **Which vanilla state counts for speed?** The files use the chasing state: enderman 60 (25 calm), zombified piglin 25
-   (15 calm), ravager 35 (25 calm). Skeletons use the bow goal (20; melee 25), the evoker its walk-away speed (25; sprint 75),
-   and the breeze its slide (45; it also long-jumps). Slimes and magma cubes hop with a delay, magma cubes 4× slower
-   (`MagmaCube.java` L59-60), but the rule gives 25/50/110. The shulker (never walks) gets the 5 ft minimum. Do you want
-   any of these changed?
-1c. **Base `slime.json` / `magma_cube.json`:** which size does the base file stand for, e.g. a summoned size-3 or size-8
-   slime? For now it holds the table row with the size-4 speed (110 ft).
+1. **Fly speeds the rule can't settle.**
+   - Phantom: about 185 ft at full cruise (needs ~9 s of straight flight) vs about 20 ft while turning. Which, or a
+     value in between? (`fly` trait still says OPEN.)
+   - Blaze: it has no flight control, it only drifts up toward a higher target and falls slowly. Rule result about 5 ft.
+     Give it `fly 5 ft (hover)`, or no fly trait?
+   - Wither: the `fly` trait is 110 ft (round-2 attribute rule). The round-3 rule on its real chase movement gives about
+     65 ft (70 when out of range). Switch to 65?
+2. **Skeleton family melee vs bow** was answered with `speed_by_held`. No further question.
+3. **Rider saves still incomplete:**
+   - Wither Skull drain: save ability? (DC 18 is set.) Proposal: CON, like the wither skeleton.
+   - Breeze Wind Charge knockback: save ability, and DC "8 + PB + ability mod" when the attack has no ability
+     (DC 10 with mod 0, or 13 with DEX +3?).
+   - Spider Web: no vanilla web attack exists, so there is no vanilla range. Range? Is the restraint an on-hit STR save,
+     and at DC 12 (the table's escape DC, which also equals 8 + PB 2 + STR 2)?
+4. **Shulker "+2" = CON** (answer 9), but the contract's attack `ability` allows only `str` / `dex` / null. Should the
+   contract allow `con` for attacks? Until then the dart stays `1d6+2` with ability null.
+5. **Slime / magma cube damage scaling:** vanilla is flat (slime damage = size: 0 / 2 / 4; magma = size + 2: 3 / 4 / 6,
+   `Slime.java` L94, `MagmaCube.java` L104-105). How do the table dice (size 4: `1d6 + STR` + `1d4` acid / `1d6` fire)
+   scale? Proposal: size 2 slime `1d3 + STR` + `1d2` acid (half); magma size 2 `1d4 + STR` + `1d4` fire and size 1
+   `1d3 + STR` + `1d3` fire (2/3 and 1/2). Currently every size uses the table dice (tiny slime 0).
+6. **Husk Hunger duration:** vanilla is 140 ticks × regional ("effective") difficulty, which varies by place and time
+   even on Normal (`Husk.java` L58-60), so there is no single Normal value. Pick one (e.g. ×2 = 280 ticks = 3 rounds),
+   and how is the Exhaustion level removed?
+7. **Dragon breath cloud:** 18 force per round in the cloud. Applied at the start of a creature's turn, or when it
+   enters / ends its turn there?
+8. **Wither Skull range:** 100 ft (main goal radius); the side heads fire at other targets up to 30 blocks (150 ft,
+   `WitherBoss.java` L301). Keep 100/100?
+9. **Save-attack effects as structured fields** (old Q11): Witch Poison/Slowness/Weakness, Dragon Wing prone, breath
+   cloud are still text in `extra`.
+10. **Blaze +2 = DEX, Wither +5 = STR** (old Q6, CON also matches): confirm.
 
-**Mental stats (lead CR rule)**
-2. The rule doesn't state INT for types other than humanoid/fiend/fey, CHA for CR 3–9, or INT for CR 10+. These are null:
-   - INT for every undead, beast, monstrosity, ooze, elemental, aberration and dragon from CR 1/4 up.
-   - CHA for the evoker, illusioner, ravager, enderman, piglin brute and ghast.
-
-   Proposal: INT −2 for beast, ooze, undead and monstrosity, INT 0 for the rest; CHA −1 for CR 3–9 (carried over from the band below).
-
-**Durations: the table says one thing, vanilla another** (kept as the table says)
-3. - Cave spider: poisoned for 1 minute = 10 rounds. Vanilla: 2 rounds on Normal, 3 on Hard, none on Easy (`CaveSpider.java` L33-40).
-   - Stray: −10 ft for 1 turn. Vanilla Slowness: 5 rounds (`Stray.java` L62).
-   - Illusioner: Blinded 1 turn. Vanilla blindness spell: 4 rounds (`Illusioner.java` L240).
-   - Shulker: Levitate 1 turn. Vanilla: 2 rounds (`ShulkerBullet.java` L300).
-
-   Which wins? Also open: the husk's Exhaustion has no duration or removal rule, and vanilla Hunger depends on difficulty
-   (`Husk.java` L58-60). The Wither skull drain depends on difficulty too: 2 rounds on Normal, 7 on Hard (`WitherSkull.java` L80-90).
-
-**Saves and attacks**
-4. **"Half on success" written in the table** vs answer 9 (no damage on success). Creeper Detonate, Witch Harming and the
-   Spider Bite's +2d6 poison (CON 11 half) are kept as "half". Should they stay that way?
-5. **Blaze / Wither with 3 attacks per action:** does that apply to the melee (Fiery Touch, Body Slam) as well, or is it
-   one melee attack per action? This is a `multiattack_rule` trait for now.
-6. **"+N" = ability modifier, but which one?** Blaze +2 is encoded as DEX and Wither +5 as STR (CON matches both too).
-   Confirm. The Shulker's 1d6+**2** matches only CON, which is not an attack ability in the contract, so it stays `"1d6+2"`
-   with ability null (to-hit = PB only). Which ability should the Shulker use?
-7. **Ranges missing:** Spider Web, Breeze Wind Charge, Blaze Fire Volley, Shulker Dart, Wither Skull (`range_ft` null).
-8. **Dragon Bite / Claw damage type:** piercing or slashing (`damage_type` null)?
-9. **Amounts missing:** wither skeleton max-HP reduction, Wither skull max-HP drain, and the dragon's lingering cloud
-   damage. Duration of the cloud: the file uses the perched breath cloud, 200 ticks = 2 rounds
-   (`DragonSittingFlamingPhase.java` L83). The dragon fireball's cloud lasts 600 ticks = 5 rounds (`DragonFireball.java` L46).
-10. **Rider DCs not given** (`rider_save.dc` null): Spider Web (on a hit the target is Restrained; is the escape DC 12 STR
-    also an on-hit save?), Breeze Wind Charge knockback, Wither Skull max-HP drain (save ability null too). Do these get a
-    save, and at what DC? The Stray Frost Aura (+1d4 cold, −10 ft) has no save in the table and stays text.
-11. **Save-attack effects** (Witch Poison/Slowness/Weakness, Dragon Wing Attack prone, breath cloud) are text in `extra`,
-    not `rider_save`, because the contract defines `rider_save` for hits only. Should save attacks get a structured effect field too?
-
-**Slime / magma cube**
-12. Confirm the CR per size (worker proposal above). Should the table attack scale with size? The table attack is used
-    as written for every size (vanilla damage = size for slimes, size + 2 for magma cubes). The tiny slime is "0" damage
-    with ability null. INT/WIS/CHA and passive Perception follow the proposed CR. For example, `slime__size_2` (CR 1/8)
-    gets INT −4 / WIS 0, while size 4 (CR 1/2) gets INT null / WIS +1.
-
-**Witch**
-16. "One potion per turn" (answer 21) is applied to the thrown potions only. Does it mean one throw OR one drink per turn,
-    or one throw (Action) plus one Brewed Draught (Bonus Action)?
-13. Split count: the table says two, vanilla spawns 2–4 (`Slime.java` L210).
-
-**Immunities**
-14. Vanilla also makes the ghast, vex, shulker, warden and ender dragon fire-immune (`EntityType.java` L384, L703, L591,
-    L727, L321). Answer 26 only covered undead, so these were not added. Should they be?
-
-**Reminder**
-15. Legendary action options for the Warden, Wither and Ender Dragon are still empty (answer 22: decided later).
+**Reminder:** Legendary action options for the Warden, Wither and Ender Dragon: late milestone task (round 3).
