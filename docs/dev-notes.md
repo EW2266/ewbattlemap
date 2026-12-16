@@ -23,3 +23,11 @@
 ## Fast rules tests (no Gradle, safe in parallel)
 `tools/rules-test.sh [dice|sheet|turn]` compiles `rules/` with javac and runs JUnit via the standalone console
 launcher in `build/junit-console/` (download: Maven Central `org.junit.platform:junit-platform-console-standalone:1.11.3`).
+
+## Parallel workers + Gradle
+- Always run Gradle through `tools/gradle.sh <task>`: it takes a machine-wide lock (one Gradle at a time).
+- GameTest templates: `empty` (3x3x3 air), `arena_9x5x9`, `arena_33x6x33` (stone floor at y=0, air above).
+  Use `@GameTest(template = "arena_9x5x9")`; positions are relative to the structure.
+- Other workers edit the same source tree: a compile error in a package you don't own → wait and retry, never edit it.
+- Each subsystem registers its own listeners with `@EventBusSubscriber` classes in its own package and registers
+  its service in `TurnbaseServices` — nobody edits `TurnbaseEngine.java` (lead-owned).

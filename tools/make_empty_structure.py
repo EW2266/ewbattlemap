@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Write an empty 3x3x3 structure template (gzipped NBT) used by GameTests.
+"""Write a GameTest structure template (gzipped NBT): air box, optionally with a stone floor (y=0).
 DataVersion 3955 = Minecraft 1.21.1 (world_version in the MC version.json).
-Usage: python3 -I tools/make_empty_structure.py src/main/resources/data/ewturnbase/structure/empty.nbt"""
+Usage: python3 -I tools/make_empty_structure.py OUT.nbt [SX SY SZ] [--floor]
+  default 3 3 3, all air (the `empty` template)."""
 import gzip, struct, sys
 
 def s(x): b = x.encode(); return struct.pack('>H', len(b)) + b
@@ -10,13 +11,18 @@ def int_list(vals): return bytes([3]) + struct.pack('>i', len(vals)) + b''.join(
 def compound(*entries): return b''.join(entries) + b'\x00'
 def empty_list(type_id): return bytes([type_id]) + struct.pack('>i', 0)
 
+args = [a for a in sys.argv[2:] if a != '--floor']
+floor = '--floor' in sys.argv
+SX, SY, SZ = (int(a) for a in args) if args else (3, 3, 3)
 air = compound(named(8, 'Name', s('minecraft:air')))
-blocks = [compound(named(9, 'pos', int_list([x, y, z])), named(3, 'state', struct.pack('>i', 0)))
-          for x in range(3) for y in range(3) for z in range(3)]
+stone = compound(named(8, 'Name', s('minecraft:stone')))
+blocks = [compound(named(9, 'pos', int_list([x, y, z])),
+                   named(3, 'state', struct.pack('>i', 1 if (floor and y == 0) else 0)))
+          for x in range(SX) for y in range(SY) for z in range(SZ)]
 root = compound(
     named(3, 'DataVersion', struct.pack('>i', 3955)),
-    named(9, 'size', int_list([3, 3, 3])),
-    named(9, 'palette', bytes([10]) + struct.pack('>i', 1) + air),
+    named(9, 'size', int_list([SX, SY, SZ])),
+    named(9, 'palette', bytes([10]) + struct.pack('>i', 2) + air + stone),
     named(9, 'blocks', bytes([10]) + struct.pack('>i', len(blocks)) + b''.join(blocks)),
     named(9, 'entities', empty_list(10)),
 )

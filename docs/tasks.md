@@ -40,5 +40,10 @@ Status: todo / doing (agent) / review / done
 ## M4 prep (when camera/UI work starts)
 - [ ] Hot-reload dev loop: `.vscode/settings.json` (autobuild + hotCodeReplace auto), JBR 21 debug launch with `-XX:+AllowEnhancedClassRedefinition` (launch only, not jdt.ls), user test of `runClient` under WSLg (d3d12 present)
 
-## M3 — Server encounters, M4 — client camera/UI, M5 — KubeJS integration
+## M3 — Server encounters (doing, parallel with M2c)
+- [ ] doing (W5): freeze service (server + client sync)
+- [ ] doing (W6): encounter manager (start trigger, range, initiative, turns, mob turns, end)
+- [ ] doing (W7): movement gate (ledger enforcement, off-turn lock, client input gating)
+
+## M4 — client camera/UI, M5 — KubeJS integration
 (planned after spikes)
