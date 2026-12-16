@@ -48,7 +48,7 @@ public final class EncounterGameTests {
     @GameTest(template = "arena_9x5x9")
     public static void playerAttackStartsEncounterWithoutHit(GameTestHelper helper) {
         String group = group("attack");
-        ServerPlayer player = mockPlayer(helper, group, new BlockPos(3, 1, 4));
+        ServerPlayer player = survivalPlayer(helper, group, new BlockPos(3, 1, 4));
         Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4)), group);
         float before = zombie.getHealth();
         player.attack(zombie);
@@ -57,6 +57,28 @@ public final class EncounterGameTests {
             CombatEncounter enc = EncounterManager.find(player).orElse(null);
             helper.assertTrue(enc != null, "attacking a hostile mob should start an encounter");
             helper.assertTrue(enc.contains(zombie), "the attacked zombie should be a participant");
+            helper.assertTrue(zombie.getTarget() == player, "the attacked zombie should now target the attacker");
+        });
+    }
+
+    /** User decision 2026-12-16 (playtest 2): combat ends when no mob has aggro on a player, even a hostile kind. */
+    @GameTest(template = "arena_9x5x9")
+    public static void combatEndsWhenNoMobTargetsPlayer(GameTestHelper helper) {
+        String group = group("aggro");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
+        zombie.setTarget(player);
+        helper.runAfterDelay(3, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            if (enc == null || !enc.isHostile(zombie)) {
+                cleanup(player);
+                helper.fail("a zombie targeting the player should start combat as an enemy");
+            }
+            zombie.setTarget(null);
+        });
+        finishAfter(helper, 7, player, () -> {
+            helper.assertTrue(zombie.isAlive(), "the zombie is still there");
+            helper.assertTrue(EncounterManager.find(player).isEmpty(), "combat should end once no mob targets the player");
         });
     }
 
@@ -222,6 +244,14 @@ public final class EncounterGameTests {
     }
 
     @SuppressWarnings("removal")
+    private static ServerPlayer survivalPlayer(GameTestHelper helper, String group, BlockPos relative) {
+        ServerPlayer player = io.github.ew2266.turnbase.gametest.TestPlayers.survival(helper);
+        player.addTag(group);
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(relative));
+        player.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        return player;
+    }
+
     private static ServerPlayer mockPlayer(GameTestHelper helper, String group, BlockPos relative) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.addTag(group);

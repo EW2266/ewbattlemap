@@ -45,16 +45,26 @@ launcher in `build/junit-console/` (download: Maven Central `org.junit.platform:
 ## Hot-swap into the Windows game (Prism)
 The playable game runs on Windows (Prism Launcher, instance "1.21.1 NeoForge"); WSLg can't run it well. Code changes
 reach the running game in ~2 s without a restart:
-- **One-time (Prism):** instance → Edit → Settings → Java → tick "JVM arguments" and add
-  `-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005`.
+- **One-time (Prism, done 2026-12-16):** the instance runs on **JetBrains Runtime 21** (JBRSDK 21.0.13.1, in
+  `C:\Users\EW2266\AppData\Local\JetBrainsRuntime\`, from github.com/JetBrains/JetBrainsRuntime releases, sha512
+  checked) with JVM arguments
+  `-XX:+AllowEnhancedClassRedefinition -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005`
+  (instance → Edit → Settings → Java; set in `instance.cfg` with Prism closed — Prism rewrites that file from memory).
+  The SDK build is needed: `HotSwap.java` runs on it and uses `jdk.jdi` and `jdk.compiler`.
   `127.0.0.1` keeps the debug port private to the PC (never use `*:5005`: anyone on the network could run code).
-- `tools/deploy-prism.sh` — game closed: builds the jar, copies it into the instance, records the deployed classes
-  (`build/hotswap-baseline.txt`).
+- `tools/deploy-prism.sh [--launch] [--world NAME]` — game closed: builds the jar, copies it into the instance,
+  records the deployed classes (`build/hotswap-baseline.txt`); with `--launch` it starts the game through Prism
+  straight into the most recently played world (Prism `--launch/--world`, via PowerShell `Start-Process`: `cmd /c
+  start` hung the script because Prism inherited its handles). Launch to in-world: about a minute.
 - `tools/hotswap.sh` — game running: compiles, sends only the classes that differ from what the game has. It runs
-  `tools/HotSwap.java` with the instance's own Windows Java (has `jdk.jdi`), because WSL (NAT networking) can't reach
-  Windows' 127.0.0.1. Exit 0 = swapped; 3 = needs a restart (close game, deploy, start); 2 = no game / no debug port.
-- Swappable: changes inside existing method bodies (most fixes). Not swappable on a standard JVM: new/removed
-  methods or fields, a new lambda, new classes, changed annotations/registrations (event subscribers, payloads, key
-  bindings) — those need deploy + restart. Data JSON and lang changes also need deploy + restart (they come from the jar).
-- Effects apply to the next call of the method: e.g. a changed turn rule applies from the next turn.
-- Tested 2026-12-16 with a stand-in program on the instance's Java (swap in 1.5 s); first real-game test pending.
+  `tools/HotSwap.java` with the instance's own Windows Java, because WSL (NAT networking) can't reach Windows'
+  127.0.0.1. Exit 0 = swapped; 3 = needs a restart (close game, deploy --launch); 2 = no game / no debug port.
+- Swappable with JBR's enhanced redefinition: method bodies **and** added/removed methods, fields, lambdas (tested
+  2026-12-16 in the real game: an added method + field swapped in and back out). Still needs deploy + restart: new
+  classes (the game loads classes from the jar, which is locked while it runs), anything registered at startup
+  (event subscribers, payloads, key bindings, config entries), data JSON and lang files (they come from the jar).
+  Careful with a partial swap: if one class needs a restart, don't leave the others swapped if they call into it.
+- Effects apply to the next call of the method: e.g. a changed turn rule applies from the next turn. New fields start
+  at their default (0/null), not their initializer.
+- Fixed 2026-12-16: the script ignored CRLF from Windows Java, so the baseline was never updated after a swap (a change
+  reverted later went undetected).

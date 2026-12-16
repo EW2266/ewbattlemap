@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
@@ -182,6 +183,19 @@ public final class EncounterManager {
         return mob instanceof Enemy;
     }
 
+    /**
+     * Has aggro on a player right now: what keeps a running encounter going (user decision 2026-12-16, playtest 2:
+     * combat ends when no mob targets a player). {@link Mob#getTarget()} covers brain-driven mobs too (hoglin, zoglin,
+     * piglins, warden, breeze override it to read the brain: e.g. Hoglin.java L393-395). Frozen mobs don't tick, so they
+     * keep their target between turns; a mob loses it only through its own AI on its turn (out of follow range, out
+     * of sight too long, calmed down). The ender dragon never sets a target, so it always counts while alive.
+     */
+    public static boolean hasAggro(Entity e) {
+        if (!(e instanceof Mob mob) || !mob.isAlive()) return false;
+        if (mob instanceof EnderDragon) return true;
+        return mob.getTarget() instanceof Player p && p.isAlive() && !p.isSpectator();
+    }
+
     // ---------------------------------------------------------------- event entry points
 
     /** A mob is about to get a new target (LivingChangeTargetEvent). Starts or extends an encounter. */
@@ -240,6 +254,7 @@ public final class EncounterManager {
             if (canJoin(targetEnc, player, target)) {
                 targetEnc.join(player, false);
                 targetEnc.join(target, isHostileNow(target));
+                provoke(target, player);
                 return true; // no free hit: the attack can be made on the player's turn
             }
             return false;
@@ -247,7 +262,17 @@ public final class EncounterManager {
         // Hitting a passive or calm neutral mob is not a fight: the hit lands in real time. If the mob fights back
         // (wolf, iron golem, piglin…), its new target starts the encounter (onTargetChanged).
         if (!isHostileNow(target)) return false;
-        return startOrJoin(player.serverLevel(), List.of(player, target)).isPresent();
+        if (startOrJoin(player.serverLevel(), List.of(player, target)).isEmpty()) return false;
+        provoke(target, player);
+        return true;
+    }
+
+    /**
+     * The triggering hit is cancelled, so vanilla's hurt-by retaliation never happens: make the attacked mob target
+     * the attacker, or the encounter would end at once for lack of aggro (see {@link #hasAggro}).
+     */
+    private static void provoke(LivingEntity target, ServerPlayer player) {
+        if (target instanceof Mob mob && mob.getTarget() == null && !player.isCreative()) mob.setTarget(player);
     }
 
     /**

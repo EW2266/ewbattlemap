@@ -38,7 +38,7 @@ Status: todo / doing (agent) / review / done
 - [ ] Vanilla item → SRD weapon/armor mapping (swords, axes, bow, crossbow, trident, mace; leather…netherite armor, shield)
 
 ## M4 prep (when camera/UI work starts)
-- [ ] Hot-reload dev loop: `.vscode/settings.json` (autobuild + hotCodeReplace auto), JBR 21 debug launch with `-XX:+AllowEnhancedClassRedefinition` (launch only, not jdt.ls), user test of `runClient` under WSLg (d3d12 present)
+- [x] Hot-reload dev loop, done differently: the game runs on Windows (Prism) on JBR 21 with `-XX:+AllowEnhancedClassRedefinition` + JDWP; `tools/hotswap.sh` swaps changed classes, `tools/deploy-prism.sh --launch` restarts into the world (WSLg runClient too slow to play)
 
 ## M3 — Server encounters (doing, parallel with M2c)
 - [x] freeze service (server + client sync) — 8 GameTests; client visuals need playtest
@@ -46,7 +46,12 @@ Status: todo / doing (agent) / review / done
 - [x] movement gate (ledger enforcement, off-turn lock, client input gating) — 10 GameTests
 
 ## M4 — client camera/UI, M5 — KubeJS integration
-(planned after spikes)
+- [x] Tactical camera (Tier 1, events only): V toggle, auto in combat, zoom/rotate, free mouse, camera-relative WASD (`client/camera`)
+- [x] Hover highlight (floor / mob / usable block), dashed path preview with movement budget colours, click to walk/attack/use (`client/tactical`, `tactical/LevelGridWorld`)
+- [x] Grid path finder matching the movement ledger (`rules/path`, 23 JUnit)
+- [x] Playtest 2 fixes: path-line freeze, line of sight for click attack/use, combat ends when no mob has aggro
+- [ ] Playtest 2 rest of the checklist (docs/playtest-2.md); camera pulled in under roofs (roof hiding later)
+- [ ] Character sheet screen
 
 ## M3 integration (lead)
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)

@@ -1,0 +1,264 @@
+package io.github.ew2266.turnbase.client.tactical;
+
+import io.github.ew2266.turnbase.TurnbaseEngine;
+import io.github.ew2266.turnbase.rules.path.Cell;
+import io.github.ew2266.turnbase.rules.path.PathResult;
+import io.github.ew2266.turnbase.server.movement.SyncedMovementState;
+import io.github.ew2266.turnbase.server.sync.SyncedTurnState;
+import io.github.ew2266.turnbase.tactical.LevelGridWorld;
+import io.github.ew2266.turnbase.tactical.TacticalBlocks;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.Input;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+
+/**
+ * Tactical clicks and click-to-move. Left click: walk to the hovered cell, or attack / use the hovered entity / block
+ * (walking into reach first). Right click or any WASD key cancels a walk. Steering happens in
+ * {@link MovementInputUpdateEvent} at HIGH priority, so the movement gate (client.movement, NORMAL) clamps after it.
+ * The server stays authoritative: attacks and block use go through vanilla's MultiPlayerGameMode packets.
+ */
+@EventBusSubscriber(modid = TurnbaseEngine.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+public final class TacticalInteraction implements TacticalState.ClickListener {
+    static final TacticalInteraction INSTANCE = new TacticalInteraction();
+
+    /** Waypoint reached when the feet are this close (horizontally) to its centre; tighter on the last one. */
+    private static final double WAYPOINT_RADIUS = 0.4;
+    private static final double GOAL_RADIUS = 0.3;
+    /** Jump towards a higher cell once this close to it (horizontally). */
+    private static final double JUMP_DISTANCE = 1.3;
+    /** Give up when the player moved less than this within {@link #STUCK_TICKS}. */
+    private static final double STUCK_MOVE = 0.15;
+    private static final int STUCK_TICKS = 20;
+
+    private static List<Cell> path;
+    private static int index;
+    private static LivingEntity pendingAttack;
+    private static BlockHitResult pendingUse;
+    private static Vec3 progressPos;
+    private static int ticksWithoutProgress;
+
+    private TacticalInteraction() { }
+
+    // ---- clicks -----------------------------------------------------------------------------------------------
+
+    @Override
+    public void leftClick() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null || mc.gameMode == null) return;
+        stop();
+        if (SyncedTurnState.inCombat() && !SyncedTurnState.current().myTurn()) {
+            message(player, "message.ewturnbase.tactical.not_your_turn", "Not your turn");
+            return;
+        }
+        HoverTarget target = TacticalHover.resolveNow(mc);
+        if (target == null) return;
+        switch (target.kind()) {
+            case ENTITY -> {
+                if (target.inReach()) attack(mc, player, target.entity());
+                else if (target.path() != null && fitsThisTurn(target.path())) start(target.path(), target.entity(), null);
+                else if (target.path() != null) message(player, "message.ewturnbase.tactical.not_this_turn", "Can't reach this turn");
+                else message(player, "message.ewturnbase.tactical.no_path", "Can't get there");
+            }
+            case BLOCK -> {
+                if (target.inReach()) use(mc, player, target.blockHit());
+                else if (target.path() != null && fitsThisTurn(target.path())) start(target.path(), null, target.blockHit());
+                else if (target.path() != null) message(player, "message.ewturnbase.tactical.not_this_turn", "Can't reach this turn");
+                else message(player, "message.ewturnbase.tactical.no_path", "Can't get there");
+            }
+            case CELL -> {
+                if (target.path() == null) message(player, "message.ewturnbase.tactical.no_path", "Can't get there");
+                else if (target.path().cells().size() > 1) start(target.path(), null, null);
+            }
+        }
+    }
+
+    /** In combat, walking to attack/use must fit the movement left this turn (user decision 2026-12-16). */
+    private static boolean fitsThisTurn(PathResult path) {
+        return path.cost() <= TacticalHover.budget() + 1.0E-6;
+    }
+
+    @Override
+    public void rightClick() {
+        stop();
+    }
+
+    // ---- path following ---------------------------------------------------------------------------------------
+
+    private static void start(PathResult result, LivingEntity attack, BlockHitResult use) {
+        if (SyncedMovementState.isLocked()) return;
+        path = result.cells();
+        index = 1;
+        pendingAttack = attack;
+        pendingUse = use;
+        progressPos = null;
+        ticksWithoutProgress = 0;
+        TacticalState.followingPath = true;
+        if (path.size() <= 1) arrive();
+    }
+
+    /** Stop walking and forget any pending attack/use. */
+    static void stop() {
+        path = null;
+        pendingAttack = null;
+        pendingUse = null;
+        progressPos = null;
+        TacticalState.followingPath = false;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        if (path == null || !(event.getEntity() instanceof LocalPlayer player)) return;
+        Input input = event.getInput();
+        // KeyboardInput.tick (run just before this event) sets up/down/left/right from the movement keys.
+        if (input.up || input.down || input.left || input.right) {
+            stop();
+            return;
+        }
+        if (SyncedMovementState.isLocked()
+            || (SyncedMovementState.isInTurn() && SyncedMovementState.predictedRemaining() <= 0)) {
+            stop();
+            return;
+        }
+        int feetY = LevelGridWorld.feetCellY(player.getY());
+        Cell next = path.get(index);
+        double dx = next.x() + 0.5 - player.getX();
+        double dz = next.z() + 0.5 - player.getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        boolean last = index == path.size() - 1;
+        while (dist < (last ? GOAL_RADIUS : WAYPOINT_RADIUS) && feetY >= next.y()) {
+            index++;
+            if (index >= path.size()) {
+                zero(input);
+                arrive();
+                return;
+            }
+            next = path.get(index);
+            dx = next.x() + 0.5 - player.getX();
+            dz = next.z() + 0.5 - player.getZ();
+            dist = Math.sqrt(dx * dx + dz * dz);
+            last = index == path.size() - 1;
+        }
+        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        input.leftImpulse = 0;
+        input.forwardImpulse = last ? (float) Mth.clamp(dist * 2.0, 0.3, 1.0) : 1.0F;
+        input.shiftKeyDown = false;
+        input.jumping = next.y() > feetY && player.onGround() && dist < JUMP_DISTANCE;
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (TacticalState.clickListener != INSTANCE) TacticalState.clickListener = INSTANCE;
+        if (path == null) {
+            if (TacticalState.followingPath) TacticalState.followingPath = false;
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!TacticalState.cameraActive || player == null || mc.level == null || mc.screen != null
+            || !player.isAlive() || player.level() != mc.level) {
+            stop();
+            return;
+        }
+        Vec3 pos = player.position();
+        if (progressPos == null || pos.distanceTo(progressPos) >= STUCK_MOVE) {
+            progressPos = pos;
+            ticksWithoutProgress = 0;
+        } else if (++ticksWithoutProgress >= STUCK_TICKS) {
+            stop();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        stop();
+        TacticalHover.clear();
+    }
+
+    private static void arrive() {
+        LivingEntity attack = pendingAttack;
+        BlockHitResult use = pendingUse;
+        stop();
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.gameMode == null) return;
+        if (attack != null) attack(mc, player, attack);
+        else if (use != null) use(mc, player, use);
+    }
+
+    private static void zero(Input input) {
+        input.forwardImpulse = 0;
+        input.leftImpulse = 0;
+        input.jumping = false;
+    }
+
+    // ---- actions ----------------------------------------------------------------------------------------------
+
+    private static void attack(Minecraft mc, LocalPlayer player, LivingEntity target) {
+        if (target.isRemoved() || !target.isAlive()) return;
+        if (SyncedTurnState.inCombat() && !SyncedTurnState.current().myTurn()) {
+            message(player, "message.ewturnbase.tactical.not_your_turn", "Not your turn");
+            return;
+        }
+        if (!player.canInteractWithEntity(target, 0)
+            || !TacticalHover.hasLineOfSight(player, player.getEyePosition(), target.getBoundingBox(), null)) {
+            message(player, "message.ewturnbase.tactical.out_of_reach", "Out of reach");
+            return;
+        }
+        face(player, target.getBoundingBox().getCenter());
+        mc.gameMode.attack(player, target);
+        player.swing(InteractionHand.MAIN_HAND);
+        TacticalHover.invalidate();
+    }
+
+    private static void use(Minecraft mc, LocalPlayer player, BlockHitResult hit) {
+        BlockPos pos = hit.getBlockPos();
+        if (!TacticalBlocks.isInteractable(mc.level, pos, mc.level.getBlockState(pos))) return;
+        if (SyncedTurnState.inCombat() && !SyncedTurnState.current().myTurn()) {
+            message(player, "message.ewturnbase.tactical.not_your_turn", "Not your turn");
+            return;
+        }
+        if (!player.canInteractWithBlock(pos, 0)
+            || !TacticalHover.hasLineOfSight(player, player.getEyePosition(), new AABB(pos), pos)) {
+            message(player, "message.ewturnbase.tactical.out_of_reach", "Out of reach");
+            return;
+        }
+        face(player, hit.getLocation());
+        InteractionResult result = mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        if (result.shouldSwing()) player.swing(InteractionHand.MAIN_HAND);
+        TacticalHover.invalidate();
+    }
+
+    private static void face(LocalPlayer player, Vec3 target) {
+        Vec3 eye = player.getEyePosition();
+        double dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
+        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+        float pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setXRot(Mth.clamp(pitch, -90.0F, 90.0F));
+    }
+
+    private static void message(LocalPlayer player, String key, String english) {
+        player.displayClientMessage(Component.translatableWithFallback(key, english), true);
+    }
+}

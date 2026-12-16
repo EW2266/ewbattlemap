@@ -68,6 +68,11 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - Hitting a passive or calm neutral mob outside combat is **not** a fight: the hit lands in real time. If the mob
   fights back, its new target starts combat. When no member is hostile any more (killed, calmed down), combat ends.
 - Passive/neutral mobs in range still join as third parties (they take turns) but never keep combat going.
+- **Combat lasts only while some mob has aggro (user decision 2026-12-16, playtest 2):** once combat is running, it
+  ends when no mob targets a player, even if monsters are still near (e.g. they lost you behind walls or beyond their
+  follow range). The rule above still decides who *starts* a fight. Frozen mobs keep their target between turns; they
+  lose it only through their own AI on their turn. Attacking a monster outside combat cancels the hit (it is made on
+  your turn), so the attacked mob is set to target you. The ender dragon (no target) always counts.
 
 ## Randomness (decision 2026-12-15)
 - Not the world seed: world seeds are often public or crackable, which would make every roll predictable,

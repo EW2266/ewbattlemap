@@ -28,6 +28,7 @@ if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "nothing changed since the game was dep
 set +e
 OUT="$("$JAVA" "$(wslpath -w "$ROOT/tools/HotSwap.java")" "127.0.0.1:$PORT" "$(wslpath -w "$CLASSES")" "${CHANGED[@]}" 2>&1)"
 CODE=$?
+OUT="${OUT//$'\r'/}" # Windows Java ends lines with CRLF; a stray \r kept swapped classes out of the baseline update
 set -e
 echo "$OUT"
 # Remember what is now in the game: swapped classes take their new hash, everything else keeps the old one.

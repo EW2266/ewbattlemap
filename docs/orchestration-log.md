@@ -125,3 +125,24 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
 - **Review catch (advisor):** the first limiter pinned ghasts/phantoms/blazes/vexes/bats (ground navigation) at 5 ft,
   and teleport-back holding caused a flaky test; reworked to a transient speed modifier + type checks, and a per-turn
   debug log (`turn done after N ticks (reason), walked x/y`) now shows exactly 3.00/3.0 for the zombie.
+
+## 2026-12-16 — Run 9: tactical camera (3 workers + lead) + playtest 2
+- **Pattern:** lead wrote contracts first (`rules/path` records + stub, `client/tactical/TacticalState` with a click
+  hand-off interface, client config), then 3 parallel workers with disjoint packages: path finder (pure Java), camera
+  (`client/camera`), hover/preview/clicks (`client/tactical` + common `tactical/LevelGridWorld`). The camera owns the
+  mouse, the interaction worker owns what a click does; they only meet through TacticalState.
+- **Agents:** ≈ 67k + 114k + 161k ≈ 342k tokens; path worker ~5 min, the two client workers ~42 min each (shared
+  Gradle lock). Lead: integration, a WASD-while-locked fix, flaky test bound, playtest guide.
+- **Result:** 285 JUnit (23 new), 68/68 GameTests (17 new), deployed and playtested on Windows.
+- **Broke (playtest):** the game froze at combat start: the worker's dashed-line loop advanced by a floating-point
+  remainder that could round to ~1e-17 and never finish. No test covered rendering code; reproduced in a 30-line
+  stand-in with the real constants, replaced with an integer period counter, stress-tested on 200k paths.
+- **User decisions:** no attacking/using through walls (walk around if it fits this turn); combat ends when no mob has
+  aggro on a player. The aggro rule broke 3 GameTests because vanilla's mock player always reports isCreative() and
+  mobs drop creative targets — added a survival mock (`gametest/TestPlayers`).
+- **Tooling:** game moved to JetBrains Runtime with enhanced class redefinition (new methods/fields hot-swap live,
+  verified in the real game); `deploy-prism.sh --launch` restarts straight into the world. Found a CRLF bug in
+  `hotswap.sh` (baseline never updated after swaps) while verifying a swap-back.
+- **Lesson:** loops in per-frame client code need a termination argument in review (or an iteration cap), since
+  GameTests never run the renderer; check the stuck process before killing it (the only `cmd.exe` running was the
+  desktop app's, not the script's).

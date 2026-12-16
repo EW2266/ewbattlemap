@@ -248,7 +248,7 @@ public final class CombatEncounter implements EncounterListener {
     private void refreshHostiles() {
         hostiles.clear();
         for (Entity e : members.values()) {
-            if (!(e instanceof ServerPlayer) && EncounterManager.isHostileNow(e)) hostiles.add(e.getUUID());
+            if (!(e instanceof ServerPlayer) && EncounterManager.hasAggro(e)) hostiles.add(e.getUUID());
         }
     }
 
