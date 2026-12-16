@@ -75,3 +75,13 @@ what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orc
   surfaced ~45 raw questions instead of silent guesses; workers matched each other's conventions by reading files.
 - **Broke / friction:** the question volume is high — dedup/grouping by the lead is required before the user sees it.
   Mid-run brief changes (HP) worked via SendMessage but relied on workers reading messages before finishing.
+
+## 2026-12-16 — Run 5: round-2 answers applied (3 workers + lead code)
+- **Agents:** 3 workers ≈ 69k (equipment) + 195k (hostile) + 210k (other) ≈ 474k tokens; ~15 min. Lead: passive-mob
+  turn limit + late joiners (+1 GameTest, 28/28), contract v1.1, mental-stat rule patch over 93 files.
+- **Result:** 93 stat blocks (11 variants), 19 equipment files, one key order everywhere; 22 round-3 questions.
+- **Worked:** workers refused to apply the lead's speed rule where it gave nonsense (fly/swim) and reported it
+  instead — the "ask, don't decide" rule protected the data from a lead mistake.
+- **Broke:** lead-written rules (speed, mental stats) were under-specified; both workers hit the same gaps and the
+  mob workers were the most expensive runs so far (~200k each). Lesson: dry-run a lead rule on 3–4 mobs before
+  sending it to workers; and big data runs need narrower scopes.
