@@ -55,6 +55,9 @@ reach the running game in ~2 s without a restart:
   (instance → Edit → Settings → Java; set in `instance.cfg` with Prism closed — Prism rewrites that file from memory).
   The SDK build is needed: `HotSwap.java` runs on it and uses `jdk.jdi` and `jdk.compiler`.
   `127.0.0.1` keeps the debug port private to the PC (never use `*:5005`: anyone on the network could run code).
+- Prism test instances (user decision 2026-12-17), copies of "1.21.1 NeoForge" (kept, unused, old ewturnbase jar):
+  "EW Battle Map" (engine only), "EW D20" (EW's D20 only), "EW Battle Map + D20" (both). A bug in the combined one →
+  retry in the single-mod instance to see which mod it belongs to. Each repo's `tools/deploy-prism.sh` fills its two.
 - `tools/deploy-prism.sh [--launch] [--world NAME]` — game closed: builds the jar, copies it into the instance,
   records the deployed classes (`build/hotswap-baseline.txt`); with `--launch` it starts the game through Prism
   straight into the most recently played world (Prism `--launch/--world`, via PowerShell `Start-Process`: `cmd /c

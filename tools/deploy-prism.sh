@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Build the mod jar and copy it into every Prism Launcher instance on Windows that runs NeoForge for Minecraft 1.21.1
-# (WSL only), replacing older ewbattlemap jars. Also records which classes are now deployed, for tools/hotswap.sh.
+# Build the mod jar and copy it into the Prism Launcher test instances on Windows (WSL only) that should have EW's
+# Battle Map: "EW Battle Map" and "EW Battle Map + D20" (user decision 2026-12-17: one instance per mod plus one with
+# both, so a bug can be pinned to one mod). EW's D20 has its own tools/deploy-prism.sh for "EW D20" and the combined
+# instance. Replaces older ewbattlemap jars. Also records which classes are now deployed, for tools/hotswap.sh.
 # Usage: tools/deploy-prism.sh [--launch] [--world NAME] [instance-name]
 #        tools/deploy-prism.sh --instance-dir   (print the first match)
 # --launch: afterwards start the game through Prism straight into a singleplayer world (Prism's --launch/--world
@@ -14,10 +16,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PRISM="${PRISM_DIR:-$(ls -d /mnt/c/Users/*/AppData/Roaming/PrismLauncher 2>/dev/null | head -1)}"
 [[ -d "$PRISM/instances" ]] || { echo "Prism instances folder not found (set PRISM_DIR)" >&2; exit 2; }
 
+TARGETS=("EW Battle Map" "EW Battle Map + D20")
+
 instances() {
-    for inst in "$PRISM"/instances/*/; do
-        local pack="$inst/mmc-pack.json"
-        [[ -f "$pack" ]] && grep -q '"net.neoforged"' "$pack" && grep -q '"1.21.1"' "$pack" && echo "${inst%/}"
+    for name in "${TARGETS[@]}"; do
+        local inst="$PRISM/instances/$name" pack="$PRISM/instances/$name/mmc-pack.json"
+        [[ -f "$pack" ]] && grep -q '"net.neoforged"' "$pack" && grep -q '"1.21.1"' "$pack" && echo "$inst"
     done
 }
 
@@ -55,7 +59,7 @@ while read -r inst; do
     [[ $n -eq 0 ]] && FIRST="$inst"
     n=$((n + 1))
 done < <(instances)
-[[ $n -gt 0 ]] || { echo "no NeoForge 1.21.1 instance found in $PRISM/instances" >&2; exit 1; }
+[[ $n -gt 0 ]] || { echo "none of the instances (${TARGETS[*]}) found in $PRISM/instances" >&2; exit 1; }
 
 # Baseline for hot-swap: the classes inside the jar just deployed.
 (cd "$ROOT/build/classes/java/main" && find . -name '*.class' -printf '%P\n' | sort | xargs -d '\n' sha1sum) \
