@@ -1,9 +1,11 @@
 package io.github.ew2266.battlemap.server.encounter;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.api.EncounterView;
+import io.github.ew2266.battlemap.api.event.CombatantStatsEvent;
+import io.github.ew2266.battlemap.api.event.EncounterEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import io.github.ew2266.battlemap.rules.dice.SeededRng;
-import io.github.ew2266.battlemap.rules.sheet.Ability;
-import io.github.ew2266.battlemap.rules.sheet.StatBlock;
 import io.github.ew2266.battlemap.rules.turn.Encounter;
 import io.github.ew2266.battlemap.rules.turn.EncounterListener;
 import io.github.ew2266.battlemap.rules.turn.InitiativeOrder;
@@ -19,7 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.UUID;
@@ -55,7 +56,7 @@ import net.minecraft.world.entity.projectile.Projectile;
  * Only {@link #tick} moves the turn state machine (at most one turn transition per tick); event handlers only change
  * membership, register projectiles or record flags. Server thread only.
  */
-public final class CombatEncounter implements EncounterListener {
+public final class CombatEncounter implements EncounterListener, EncounterView {
     /** Result of a player's request to end their turn. */
     public enum EndTurnResult { NOT_IN_ENCOUNTER, NOT_YOUR_TURN, PENDING_RESOLUTION, ENDED }
     /** Result of a player's Dash request. */
@@ -146,26 +147,38 @@ public final class CombatEncounter implements EncounterListener {
         for (InitiativeOrder.Entry entry : enc.rules.initiative()) {
             enc.announce(Component.literal("  " + entry.total() + "  ").append(enc.nameOf(entry.id())));
         }
+        NeoForge.EVENT_BUS.post(new EncounterEvent.Started(enc));
         return enc;
     }
 
-    /** The rules participant for an entity (stat block values for mobs that have a file). Public for GameTests. */
+    /**
+     * The rules participant for an entity. Vanilla defaults ({@link #vanillaSpeedFeet}, initiative bonus 0, tie-breaker
+     * 0), then {@link CombatantStatsEvent} listeners (public API) overwrite them. Public for GameTests.
+     */
     public static Participant participantOf(Entity e) {
         boolean player = e instanceof ServerPlayer;
-        if (!player && e instanceof LivingEntity living) {
-            // Stat block file (docs/data-format.md): initiative bonus, DEX tie-breaker, speed (5 ft = 1 block).
-            Optional<StatBlock> block = BattleMapServices.creatures().createStatBlock(living);
-            if (block.isPresent()) {
-                StatBlock sb = block.get();
-                OptionalInt feet = BattleMapServices.creatures().speedFeet(living);
-                double speed = (feet.isPresent() ? feet.getAsInt() : sb.speedFeet()) / 5.0;
-                return new Participant(e.getUUID().toString(), sb.initiativeBonus(), sb.abilityModifier(Ability.DEX),
-                    false, speed, false);
-            }
+        if (!(e instanceof LivingEntity living)) {
+            return new Participant(e.getUUID().toString(), 0, 0, player, EncounterSettings.playerSpeedBlocks, false);
         }
-        double speed = player ? EncounterSettings.playerSpeedBlocks : EncounterSettings.mobSpeedBlocks;
-        // Players (until character sheets exist) and mobs without a stat block file: bonus and Dex modifier 0.
-        return new Participant(e.getUUID().toString(), 0, 0, player, speed, false);
+        CombatantStatsEvent stats = NeoForge.EVENT_BUS.post(new CombatantStatsEvent(living, 0, 0, vanillaSpeedFeet(living)));
+        return new Participant(e.getUUID().toString(), stats.getInitiativeBonus(), stats.getTieBreaker(), player,
+            stats.getSpeedFeet() / 5.0, false);
+    }
+
+    /**
+     * Speed in feet without any listener. Players: config {@code playerSpeedBlocks} (6 blocks = 30 ft). Mobs: from the
+     * BASE {@code movement_speed} attribute (not the current value, so the turn hold, potions and baby bonus don't
+     * count). Vanilla mobs walk with acceleration proportional to speed squared (Mob.setSpeed sets zza = speed,
+     * LivingEntity.travel scales the input by speed again), so feet = {@code mobBaseSpeedFeet} × (base / 0.25)²,
+     * rounded to 5 ft and clamped to 5..60. Zombie 0.23 → 25 ft, skeleton/creeper 0.25 → 30 ft, spider 0.3 → 45 ft.
+     */
+    public static int vanillaSpeedFeet(LivingEntity e) {
+        if (e instanceof ServerPlayer) return (int) Math.round(EncounterSettings.playerSpeedBlocks * 5);
+        AttributeInstance speed = e.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return EncounterSettings.mobBaseSpeedFeet;
+        double ratio = speed.getBaseValue() / 0.25;
+        int feet = (int) (Math.round(EncounterSettings.mobBaseSpeedFeet * ratio * ratio / 5.0) * 5);
+        return Math.max(5, Math.min(60, feet));
     }
 
     // ---------------------------------------------------------------- membership
@@ -193,6 +206,7 @@ public final class CombatEncounter implements EncounterListener {
         else BattleMapServices.freeze().freeze(level, List.of(e));
         BattleMapMod.LOGGER.debug("Encounter #{}: {} joined with initiative {}", id, e, total);
         announce(Component.empty().append(e.getDisplayName()).append(" joins the fight (initiative " + total + ")"));
+        NeoForge.EVENT_BUS.post(new EncounterEvent.ParticipantJoined(this, e, total));
     }
 
     /** Removes a participant (died, fled, logged out) and lifts its freeze/lock. */
@@ -211,6 +225,7 @@ public final class CombatEncounter implements EncounterListener {
         BattleMapMod.LOGGER.debug("Encounter #{}: {} removed ({})", id, e, reason);
         announce(Component.empty().append(e.getDisplayName()).append(" is out of the fight (" + reason + ")")
             .withStyle(ChatFormatting.GRAY));
+        NeoForge.EVENT_BUS.post(new EncounterEvent.ParticipantLeft(this, e, reason));
     }
 
     /** Ends the encounter: unfreezes its own entities (not the whole level) and releases its players. */
@@ -451,7 +466,13 @@ public final class CombatEncounter implements EncounterListener {
         Participant p = rules.currentTurnOwner().orElse(null);
         if (p == null || !budget.get().dash(TurnBudget.Slot.ACTION)) return DashResult.NO_ACTION_LEFT;
         BattleMapServices.movement().addBudget(player, p.speedBlocks());
+        postActionSpent(player, "dash");
         return DashResult.DASHED;
+    }
+
+    /** Public API notification that the acting entity spent its action ({@link EncounterEvent.ActionSpent}). */
+    void postActionSpent(Entity entity, String kind) {
+        NeoForge.EVENT_BUS.post(new EncounterEvent.ActionSpent(this, entity, kind));
     }
 
     // ---------------------------------------------------------------- rules listener
@@ -459,6 +480,7 @@ public final class CombatEncounter implements EncounterListener {
     @Override
     public void roundStarted(Encounter encounter, int round) {
         announce(Component.literal("Round " + round).withStyle(ChatFormatting.GOLD));
+        NeoForge.EVENT_BUS.post(new EncounterEvent.RoundStarted(this, round));
     }
 
     @Override
@@ -484,6 +506,7 @@ public final class CombatEncounter implements EncounterListener {
             BattleMapServices.freeze().unfreeze(level, List.of(actor));
             announce(Component.empty().append(actor.getDisplayName()).append("'s turn"));
         }
+        NeoForge.EVENT_BUS.post(new EncounterEvent.TurnStarted(this, actor));
     }
 
     @Override
@@ -491,12 +514,15 @@ public final class CombatEncounter implements EncounterListener {
         Entity e = actor;
         actor = null;
         actorRemoved = false;
-        if (e == null || !members.containsKey(e.getUUID())) return;
-        if (e instanceof ServerPlayer sp) BattleMapServices.movement().lock(sp);
-        else {
-            releaseMobHold(e);
-            BattleMapServices.freeze().freeze(level, List.of(e));
+        if (e == null) return;
+        if (members.containsKey(e.getUUID())) {
+            if (e instanceof ServerPlayer sp) BattleMapServices.movement().lock(sp);
+            else {
+                releaseMobHold(e);
+                BattleMapServices.freeze().freeze(level, List.of(e));
+            }
         }
+        NeoForge.EVENT_BUS.post(new EncounterEvent.TurnEnded(this, e));
     }
 
     @Override
@@ -515,6 +541,7 @@ public final class CombatEncounter implements EncounterListener {
         BattleMapServices.freeze().unfreeze(level, mobs);
         BattleMapMod.LOGGER.info("Encounter #{} ended after round {}: {}", id, rules.round(), endReason);
         announce(Component.literal("Combat is over (" + endReason + ").").withStyle(ChatFormatting.GOLD));
+        NeoForge.EVENT_BUS.post(new EncounterEvent.Ended(this, endReason));
     }
 
     // ---------------------------------------------------------------- queries

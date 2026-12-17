@@ -1,5 +1,10 @@
 package io.github.ew2266.battlemap.server.encounter;
 
+import io.github.ew2266.battlemap.api.BattleMapApi;
+import io.github.ew2266.battlemap.api.event.EncounterAttackEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,6 +53,11 @@ public final class EncounterManager {
     private static final AtomicInteger NEXT_ID = new AtomicInteger(1);
     private static final SecureRandom SEEDS = new SecureRandom();
     private static long lastTick;
+
+    static {
+        // Public API lookup (api.BattleMapApi); this class loads on the first server tick (EncounterEvents).
+        BattleMapApi.installLookup(EncounterManager::find);
+    }
 
     private EncounterManager() { }
 
@@ -247,6 +257,7 @@ public final class EncounterManager {
                     player.sendSystemMessage(Component.literal("You have no action left this turn.").withStyle(ChatFormatting.RED));
                     return true;
                 }
+                if (budget.isPresent()) enc.postActionSpent(player, "attack");
             }
             return false;
         }
@@ -278,9 +289,11 @@ public final class EncounterManager {
     /**
      * Incoming damage. Participants deal damage only on their own turn. Safety net for mobs that acquired their
      * target out of range (brain-based mobs fire the target event only once): a non-participant mob hitting a player
-     * or a participant starts or joins an encounter instead of landing the hit. Returns true to cancel.
+     * or a participant starts or joins an encounter instead of landing the hit. A hit by the acting member goes through
+     * {@link EncounterAttackEvent}. Returns true to cancel.
      */
-    static boolean onDamage(LivingEntity victim, DamageSource source) {
+    static boolean onDamage(LivingEntity victim, DamageContainer container) {
+        DamageSource source = container.getSource();
         Entity attacker = source.getEntity();
         if (attacker == null) return false;
         CombatEncounter enc = find(attacker).orElse(null);
@@ -298,8 +311,10 @@ public final class EncounterManager {
                 && startOrJoin(level, List.of(mob, victim)).isPresent();
         }
         if (enc.isActing(attacker)) {
-            if (!(attacker instanceof ServerPlayer)) enc.noteAttack();
-            return false;
+            if (!(attacker instanceof ServerPlayer)) enc.noteAttack(); // before the API event: a miss still ends the turn
+            // Public API: listeners may turn the hit into a miss (cancel) or change the damage (EncounterAttackEvent).
+            return NeoForge.EVENT_BUS.post(new EncounterAttackEvent(enc, attacker, victim, container, enc.contains(victim)))
+                .isCanceled();
         }
         return true;
     }

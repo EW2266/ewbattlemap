@@ -37,7 +37,14 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - `rules/` — pure Java: dice, d20 checks/advantage, ability scores, action budget, initiative
   order, turn state machine. No Minecraft imports. JUnit-tested. Most parallelisable layer.
 - `api/` — public: `Action` definitions + registry, encounter/turn events, cost model. Built-in
-  actions register through the same API KubeJS/other mods use.
+  actions register through the same API KubeJS/other mods use. **Done (split step 1, 2026-12-16):**
+  `BattleMapApi` (encounter lookup), read-only `EncounterView`, and NeoForge events in `api.event`:
+  `CombatantStatsEvent` (initiative bonus, tie-breaker, speed; vanilla defaults first, listeners overwrite),
+  `EncounterAttackEvent` (cancel = miss, set damage; amount is before armor, the `DamageContainer` is exposed),
+  `EncounterEvent.*` lifecycle (Started, Ended, RoundStarted, TurnStarted/Ended, ParticipantJoined/Left, ActionSpent).
+  `api/` never imports `server/` or rules content. Not yet: movement-spent event, Action registry, KubeJS plugin.
+  Vanilla speed default (user decision 2026-12-16, mapping lead-chosen, configurable `mobBaseSpeedFeet`): feet =
+  30 × (base movement_speed / 0.25)², rounded to 5 ft, 5..60 ft (zombie 25, skeleton 30, spider 45).
 - `server/` — encounter manager, participant tracking within range, freezing, server-side
   enforcement of budgets (movement, item use, attacks), mob turn driver (AI runs only on its turn),
   networking to clients. Data-driven configs (entity stat blocks, budgets) via datapacks.
@@ -68,8 +75,9 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - The fifth-edition rules (ability scores, sheet, AC, stat blocks, dice attacks — also usable in **real time**) move
   to a **separate rules mod, "EW's D20"** (modid `ewd20`, repo `~/ew-mods/ewd20`), which optionally integrates with the engine and with **NeoOrigins** (origins/classes
   change the sheet via power types; an add-on, not a fork). Plan and open points: `docs/proposals/three-piece-split.md`.
-  Until the split, the D&D code stays here untouched; the paused "real attacks + character sheet" run will be done in
-  the rules mod.
+  Until the split, the D&D code stays here; the paused "real attacks + character sheet" run will be done in
+  the rules mod. Step 1 done: stat blocks now reach encounters only through the public `CombatantStatsEvent`
+  (`server/data/creature/StatBlockCombatantStats`, moves to EW's D20 as is).
 
 ## Who counts as an enemy (user decision 2026-12-16, playtest 1)
 - Combat starts and lasts only while some mob is **hostile right now**: it targets a player, or it is a monster

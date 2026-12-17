@@ -30,7 +30,7 @@ public final class BattleMapServerConfig {
     private static final ModConfigSpec.IntValue MOB_ATTACK_GRACE;
     private static final ModConfigSpec.IntValue PROJECTILE_MAX_FLIGHT;
     private static final ModConfigSpec.DoubleValue PLAYER_SPEED;
-    private static final ModConfigSpec.DoubleValue MOB_SPEED;
+    private static final ModConfigSpec.IntValue MOB_BASE_SPEED;
     private static final ModConfigSpec.EnumValue<SurpriseRule> SURPRISE_RULE;
     private static final ModConfigSpec.BooleanValue PLAYER_ATTACK_SPENDS_ACTION;
 
@@ -53,10 +53,12 @@ public final class BattleMapServerConfig {
             .defineInRange("mobAttackGraceTicks", 10, 0, 20 * 10);
         PROJECTILE_MAX_FLIGHT = b.comment("A projectile still flying after this many ticks is resolved by force so the next turn can start.")
             .defineInRange("projectileMaxFlightTicks", 200, 20, 20 * 60);
-        PLAYER_SPEED = b.comment("Player movement per turn in blocks (1 block = 5 ft) until character sheets exist.")
+        PLAYER_SPEED = b.comment("Player movement per turn in blocks (1 block = 5 ft) when no other mod sets it.")
             .defineInRange("playerSpeedBlocks", 6.0, 0.0, 64.0);
-        MOB_SPEED = b.comment("Movement per turn in blocks for a mob without a stat block file.")
-            .defineInRange("mobSpeedBlocks", 6.0, 0.0, 64.0);
+        MOB_BASE_SPEED = b.comment("Speed in feet per turn of a mob whose base movement_speed attribute is 0.25 (skeleton, creeper);",
+                "other mobs scale with the square of their attribute (zombie 25 ft, spider 45 ft), rounded to 5 ft, 5..60 ft.",
+                "Used for mobs that no other mod gives a speed.")
+            .defineInRange("mobBaseSpeedFeet", 30, 5, 120);
         SURPRISE_RULE = b.comment("DISADVANTAGE_ON_INITIATIVE (SRD 5.2.1, default) or CLASSIC (surprised creatures lose their first turn).")
             .defineEnum("surpriseRule", SurpriseRule.DEFAULT);
         PLAYER_ATTACK_SPENDS_ACTION = b.comment("A player's melee attack on their own turn spends their action.")
@@ -82,7 +84,7 @@ public final class BattleMapServerConfig {
         EncounterSettings.mobAttackGraceTicks = MOB_ATTACK_GRACE.get();
         EncounterSettings.projectileMaxFlightTicks = PROJECTILE_MAX_FLIGHT.get();
         EncounterSettings.playerSpeedBlocks = PLAYER_SPEED.get();
-        EncounterSettings.mobSpeedBlocks = MOB_SPEED.get();
+        EncounterSettings.mobBaseSpeedFeet = MOB_BASE_SPEED.get();
         EncounterSettings.surpriseRule = SURPRISE_RULE.get();
         EncounterSettings.playerAttackSpendsAction = PLAYER_ATTACK_SPENDS_ACTION.get();
         BattleMapMod.LOGGER.info("Encounter config applied: radius {} blocks, surprise rule {}",

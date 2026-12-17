@@ -6,6 +6,9 @@
 - `./gradlew runGameTestServer` — boots a headless GameTest server, runs every `@GameTest` in
   namespace `ewbattlemap`, exits non-zero on failure. First run downloads ~3,900 assets (slow, once).
 - Results: `build/test-results/test/*.xml` (JUnit); GameTest summary in the Gradle output.
+- **A mod-loading crash still ends `runGameTestServer` with "BUILD SUCCESSFUL"** (no tests run). Always check for the
+  line `All N required tests passed`, not the Gradle result. Example: NeoForge refuses `@SubscribeEvent` on an
+  abstract event class (`Cannot register listeners for abstract class …`), so public API base events are concrete.
 
 ## Sources for API research (never from memory)
 - Minecraft + NeoForge 1.21.1 decompiled sources: `build/moddev/artifacts/neoforge-21.1.268-sources.jar`,

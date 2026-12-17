@@ -44,8 +44,9 @@ The rules mod's code is ours (written in this repo), so moving it is a copy + de
   `ewbattlemap.*` events) comes after the API is stable.
 
 ## Order of work
-1. Engine: add `api/` with the provider + attack event + lifecycle events, vanilla defaults, GameTests; switch
+1. ✅ (2026-12-16) Engine: add `api/` with the provider + attack event + lifecycle events, vanilla defaults, GameTests; switch
    `CombatEncounter` to the provider. Engine still builds and passes everything with the D&D code still inside.
+   The provider became a NeoForge event (`CombatantStatsEvent`) so KubeJS can listen natively; see design.md `api/`.
 2. Create the rules mod repo (ModDevGradle, NeoForge 1.21.1), copy the D&D code + data + tests there, make it build.
 3. Delete the D&D code from the engine; engine builds and passes alone.
 4. Rules mod: real-time dice attacks + character sheet (the paused run-10 plan), then the engine integration.

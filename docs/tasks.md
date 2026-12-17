@@ -71,6 +71,16 @@ Status: todo / doing (agent) / review / done
 - [x] Playtest fix: live hostility — passive/neutral mobs never start or keep combat (design.md)
 - [ ] **First client playtest (user)** — guide: docs/playtest-1.md (freeze visuals, movement lock/rubber-banding, HUD, keys)
 
+## Split (docs/proposals/three-piece-split.md)
+- [x] Step 1: engine `api/` — CombatantStatsEvent (vanilla defaults: player 30 ft, mob speed from base movement_speed,
+      initiative 0), EncounterAttackEvent, lifecycle events, BattleMapApi/EncounterView; stat blocks wired through the
+      event (`StatBlockCombatantStats`); 4 GameTests (gametest/api). Config `mobSpeedBlocks` → `mobBaseSpeedFeet`.
+- [ ] Step 2: create ewd20 (ModDevGradle, NeoForge 1.21.1), copy rules code + data + tests, make it build
+- [ ] Step 3: delete the rules code from the engine
+- [ ] Movement-spent API event (deferred from step 1; aggregate per turn, not per tick)
+- [ ] Flaky GameTests: encounterEndsWhenOnlyThirdPartyRemains (golem joins in a later round — check later, user
+      2026-12-16); playerAttackStartsEncounterWithoutHit lost 1 HP once (suspect: zombie burning in daylight, unverified)
+
 ## Late milestone (after basic view + attacks are done) — user decision 2026-12-16
 - [ ] Legendary action OPTIONS for Ender Dragon, Wither, Warden, Elder Guardian (counts already set: 3/3, 3/3,
       2/2, 1/1). Lead must bring a proposal to the user at that point.

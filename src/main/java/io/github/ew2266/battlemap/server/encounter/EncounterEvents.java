@@ -38,7 +38,7 @@ public final class EncounterEvents {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
-        if (EncounterManager.onDamage(event.getEntity(), event.getSource())) event.setCanceled(true);
+        if (EncounterManager.onDamage(event.getEntity(), event.getContainer())) event.setCanceled(true);
     }
 
     @SubscribeEvent

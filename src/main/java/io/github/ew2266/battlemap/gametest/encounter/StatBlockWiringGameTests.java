@@ -3,7 +3,6 @@ package io.github.ew2266.battlemap.gametest.encounter;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.rules.turn.Participant;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
-import io.github.ew2266.battlemap.server.encounter.EncounterSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -55,7 +54,7 @@ public final class StatBlockWiringGameTests {
         ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new BlockPos(4, 2, 4));
         Participant p = CombatEncounter.participantOf(stand);
         helper.assertTrue(p.initiativeBonus() == 0 && p.dexModifier() == 0, "no stat block: bonus and DEX 0");
-        assertSpeed(helper, p, EncounterSettings.mobSpeedBlocks, "no stat block: config mob speed");
+        assertSpeed(helper, p, CombatEncounter.vanillaSpeedFeet(stand) / 5.0, "no stat block: vanilla attribute speed");
         helper.succeed();
     }
 

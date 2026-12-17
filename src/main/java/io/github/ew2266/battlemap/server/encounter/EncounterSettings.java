@@ -36,11 +36,15 @@ public final class EncounterSettings {
     /** {@code encounter.projectileMaxFlightTicks}: a pending projectile resolves by force after this many ticks. */
     public static volatile int projectileMaxFlightTicks = 200;
 
-    /** {@code encounter.playerSpeedBlocks}: placeholder movement per turn until character sheets load. */
+    /** {@code encounter.playerSpeedBlocks}: player movement per turn when no {@code CombatantStatsEvent} listener sets it (6 = 30 ft). */
     public static volatile double playerSpeedBlocks = 6.0;
 
-    /** {@code encounter.mobSpeedBlocks}: placeholder movement per turn until stat blocks load (not enforced in v1). */
-    public static volatile double mobSpeedBlocks = 6.0;
+    /**
+     * {@code encounter.mobBaseSpeedFeet}: default Speed (feet per turn) of a mob whose base movement_speed attribute is
+     * 0.25; other mobs scale with the square of their attribute (CombatEncounter#vanillaSpeedFeet). Used when no
+     * {@code CombatantStatsEvent} listener sets the speed. User decision 2026-12-16: mob speed from the vanilla attribute.
+     */
+    public static volatile int mobBaseSpeedFeet = 30;
 
     /** {@code encounter.surpriseRule}: SRD 5.2.1 by default; CLASSIC is the opt-in variant. */
     public static volatile SurpriseRule surpriseRule = SurpriseRule.DEFAULT;
