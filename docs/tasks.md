@@ -78,8 +78,10 @@ Status: todo / doing (agent) / review / done
 - [x] Step 2: create ewd20 (ModDevGradle, NeoForge 1.21.1), copy rules code + data + tests, make it build
       (2026-12-16: package `io.github.ew2266.d20`, data `data/ewd20/ewd20/`, 207 JUnit + 14 GameTests pass, data
       byte-identical; `StatBlockCombatantStats` + `StatBlockWiringGameTests` stay here until the step 4 integration)
-- [ ] Step 3: delete the rules code from the engine. Seam check 2026-12-16: outside the moving packages, only
-      `server/service/CreatureData` and `PlayerSheets` still import rules content — move them with step 2
+- [x] Step 3: delete the rules code from the engine (2026-12-16): rules/{sheet,combat,data}, dice except Rng/RollMode/
+      SeededRng, server/{data,sheet}, CreatureData/PlayerSheets, StatBlockCombatantStats, data JSON and their tests.
+      Engine: 83 JUnit, 56/56 GameTests; mobs now get vanilla speeds (zombie 25 ft), mob initiative bonus 0
+- [ ] Step 4 (ewd20): stat blocks as a CombatantStatsEvent listener (was StatBlockCombatantStats here), soft dependency
 - [ ] GameTest: a mob's attack cancelled through EncounterAttackEvent still ends its turn (untested)
 - [ ] Movement-spent API event (deferred from step 1; aggregate per turn, not per tick)
 - [ ] Flaky GameTests: encounterEndsWhenOnlyThirdPartyRemains (golem joins in a later round — check later, user

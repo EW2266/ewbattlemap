@@ -7,7 +7,8 @@ The orchestration log and spike reports keep the old name as history.
 
 A NeoForge 1.21.1 mod: real-time exploration, and fights that become turn-based encounters
 (entities in range freeze between turns), a tabletop-style action economy for players, mobs and
-bosses, a top-down tactical camera, and a player stat sheet. Built-in actions are vanilla only
+bosses, and a top-down tactical camera. Combat damage is vanilla; sheets, stat blocks and dice attacks are in EW's D20
+(split step 3 done 2026-12-16). Built-in actions are vanilla only
 (melee, bow/crossbow, move, dash, jump, use item, pick up, interact). Other mods and KubeJS add
 actions (magic etc.) through a public action API. Intended for public release.
 

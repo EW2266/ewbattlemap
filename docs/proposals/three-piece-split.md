@@ -50,7 +50,7 @@ The rules mod's code is ours (written in this repo), so moving it is a copy + de
 2. ✅ (2026-12-16) Create the rules mod repo (ModDevGradle, NeoForge 1.21.1), copy the D&D code + data + tests there, make it build.
    Engine-API pieces (`StatBlockCombatantStats`, `StatBlockWiringGameTests`) were left out: they need the engine on
    the classpath and belong to step 4.
-3. Delete the D&D code from the engine; engine builds and passes alone.
+3. ✅ (2026-12-16) Delete the D&D code from the engine; engine builds and passes alone (83 JUnit, 56/56 GameTests).
 4. Rules mod: real-time dice attacks + character sheet (the paused run-10 plan), then the engine integration.
 5. Rules mod: NeoOrigins integration — research NeoOrigins' **public** API/docs first (not its code), then power types.
 

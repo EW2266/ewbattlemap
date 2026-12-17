@@ -36,7 +36,7 @@ public final class ApiTestListeners {
 
     private ApiTestListeners() { }
 
-    /** LOWEST priority: runs after the stat block listener, so these values win (later listener wins). */
+    /** LOWEST priority: runs after other listeners (e.g. EW's D20 stat blocks), so these values win. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onStats(CombatantStatsEvent event) {
         if (!has(event.getEntity(), STATS)) return;

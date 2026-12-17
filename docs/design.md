@@ -126,6 +126,9 @@ Only vanilla Minecraft mobs, items, blocks and mechanics. Standalone mod, no mod
 - Integrations with other mods (magic mods, Origins-style mods, camera/renderer mods), modpack themes.
 
 ## Rules content (spike S4)
+> Since split step 3 (2026-12-16) the engine keeps only the turn rules (initiative, surprise, action economy,
+> movement). Sheets, AC, stat blocks, dice attacks and their data live in EW's D20; the points below now apply there,
+> except the 5 ft = 1 block scale and the turn rules.
 - Base on **SRD 5.2.1** (CC-BY-4.0). Ship the exact attribution from `docs/spikes/S4-srd-rules.md` in a
   NOTICE file (in the jar), README, mod page and mods.toml description; state that material was adapted.
   No endorsement claims; only "compatible with fifth edition" wording; never "d20 System" or brand names.

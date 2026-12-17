@@ -1,5 +1,9 @@
 # Data formats (lead-owned contract, v1 — user tables of 2026-12-16; loaded by `server/data/` reload listeners)
 
+> **Moved (2026-12-16, split step 3):** the data files and their loaders now live in EW's D20
+> (`~/ew-mods/ewd20/docs/data-format.md`, `data/ewd20/ewd20/`). This copy is kept as history; the engine ships no
+> rules data.
+
 All files are datapack JSON under `src/main/resources/data/ewbattlemap/ewbattlemap/<kind>/<name>.json`
 (namespace `ewbattlemap`, folder `ewbattlemap/<kind>` so packs can override or add files).
 Units: distances in **feet** (engine converts 5 ft = 1 block), dice as strings parsed by `DiceExpression`

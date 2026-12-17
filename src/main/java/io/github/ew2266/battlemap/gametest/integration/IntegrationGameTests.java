@@ -146,7 +146,7 @@ public final class IntegrationGameTests {
     }
 
     /**
-     * Mob movement limit: a zombie (speed_ft 15 = 3 blocks) chasing a player 12 blocks away walks at most 3 blocks
+     * Mob movement limit: a zombie (vanilla default 25 ft = 5 blocks) chasing a player 12 blocks away walks at most 5 blocks
      * (plus a small tolerance) on its turn, and does move.
      */
     @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
@@ -175,7 +175,10 @@ public final class IntegrationGameTests {
                 if (enc.isActing(player)) {
                     if (start[0] != null) {
                         double walked = Math.hypot(zombie.getX() - start[0].x, zombie.getZ() - start[0].z);
-                        helper.assertTrue(walked <= 3.0 + 0.3, "zombie walked " + walked + " blocks, budget is 3");
+                        // Budget from the public API (vanilla default without EW's D20: zombie 25 ft = 5 blocks).
+                        double budget = CombatEncounter.participantOf(zombie).speedBlocks();
+                        helper.assertTrue(budget == 5.0, "zombie budget should be 5 blocks (25 ft), got " + budget);
+                        helper.assertTrue(walked <= budget + 0.3, "zombie walked " + walked + " blocks, budget is " + budget);
                         helper.assertTrue(walked >= 0.1, "zombie should have moved toward the player, walked " + walked);
                         var speed = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
                         helper.assertTrue(speed == null || !speed.hasModifier(CombatEncounter.MOB_HOLD_MODIFIER_ID),

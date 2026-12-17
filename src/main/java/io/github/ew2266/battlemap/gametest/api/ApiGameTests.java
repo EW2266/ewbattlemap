@@ -47,7 +47,7 @@ public final class ApiGameTests {
         helper.succeed();
     }
 
-    /** A listener at LOWEST priority overrides both the vanilla default and the stat block listener. */
+    /** A listener at LOWEST priority overrides the vanilla default (and any listener at a higher priority). */
     @GameTest(template = "arena_9x5x9")
     public static void statsListenerOverrides(GameTestHelper helper) {
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4));

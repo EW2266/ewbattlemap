@@ -350,11 +350,11 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
 
     /** Records that the acting mob attempted an attack (swing, damage dealt, projectile fired). */
     /**
-     * Keeps a mob within its Speed on its own turn (stat block {@code speed_ft}, 5 ft = 1 block). Vanilla AI walks
+     * Keeps a mob within its Speed on its own turn ({@link CombatantStatsEvent} speed, 5 ft = 1 block). Vanilla AI walks
      * freely; after each tick the walked horizontal path is added up, and once it reaches the budget the mob is held at
      * that point: navigation stopped, horizontal motion zeroed, pulled back if it drifts. It can still attack from there.
-     * Vertical motion (falling) is free. Flying and swimming mobs are not limited yet: their stat blocks have no
-     * structured fly/swim speed (only trait text), and land speed would pin them in place.
+     * Vertical motion (falling) is free. Flying and swimming mobs are not limited yet: the API has no
+     * fly/swim speed yet, and land speed would pin them in place.
      */
     private void limitMobMovement() {
         if (!(actor instanceof Mob mob) || mob.isPassenger() || isFlyingOrSwimming(mob)) return;
@@ -409,7 +409,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     }
 
     /**
-     * Flyers and swimmers keep free movement on their turn until stat blocks have structured fly/swim speeds. Several
+     * Flyers and swimmers keep free movement on their turn until the API carries fly/swim speeds. Several
      * flyers use ground navigation (Ghast/Phantom extend FlyingMob; Vex, Blaze, Bat, EnderDragon: build/mcsrc
      * monster/*.java, ambient/Bat.java), so the type is checked as well as the navigation.
      */

@@ -16,14 +16,6 @@ class SeededRngTest {
     }
 
     @Test
-    void seededExpressionRollsAreReproducible() {
-        DiceExpression e = DiceExpression.parse("4d6+1d8+2");
-        assertEquals(e.rollCritical(new SeededRng(7L)), e.rollCritical(new SeededRng(7L)));
-        assertEquals(D20Roller.roll(new SeededRng(9L), 3, RollMode.ADVANTAGE),
-            D20Roller.roll(new SeededRng(9L), 3, RollMode.ADVANTAGE));
-    }
-
-    @Test
     void differentSeedsDiverge() {
         SeededRng a = new SeededRng(1L);
         SeededRng b = new SeededRng(2L);
