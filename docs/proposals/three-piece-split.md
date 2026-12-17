@@ -1,6 +1,6 @@
 # Proposal: split into engine + rules mod (+ optional NeoOrigins support)
 
-Status: **draft for the user** (2026-12-16). Decision taken: the three-piece structure. Open points are marked ❓.
+Status: **accepted** (2026-12-16). All open points decided; see the struck-through questions at the end.
 
 ## The three pieces
 1. **EW's Battle Map** (this repo, `~/ew-mods/ewbattlemap`, modid `ewbattlemap`; was "Turnbase Engine"): real-time exploration → turn-based encounters, freeze,
@@ -32,7 +32,7 @@ The rules mod's code is ours (written in this repo), so moving it is a copy + de
 
 ## Engine API (new `api/` package) — the seams
 - **Combatant stats provider** (replaces the engine's direct use of stat blocks in `CombatEncounter.participantOf`):
-  `initiativeBonus(entity)`, `speedFeet(entity)`, tie-break value. Default without the rules mod ❓: players 30 ft,
+  `initiativeBonus(entity)`, `speedFeet(entity)`, tie-break value. Default without the rules mod (decided): players 30 ft,
   mobs derived from their vanilla movement speed attribute, initiative bonus 0.
 - **Attack event** fired when an attack happens inside an encounter (melee hit, projectile hit): attacker, target,
   damage source, amount; listeners may turn it into a miss or set the damage. Fired after the engine's own turn and
@@ -51,14 +51,15 @@ The rules mod's code is ours (written in this repo), so moving it is a copy + de
 4. Rules mod: real-time dice attacks + character sheet (the paused run-10 plan), then the engine integration.
 5. Rules mod: NeoOrigins integration — research NeoOrigins' **public** API/docs first (not its code), then power types.
 
-## Rule changes to confirm ❓
-- CLAUDE.md rule 0 → "Built-in content is vanilla only. Other mods are supported only through their public APIs,
-  datapacks or KubeJS, as optional integrations."
+## Rule changes (decided 2026-12-16)
+- CLAUDE.md rule 0: **EW's Battle Map keeps** "vanilla Minecraft only". **EW's D20 uses** "Built-in content is vanilla
+  only. Other mods are supported only through their public APIs, datapacks or KubeJS, as optional integrations."
 - Rule 1 (from scratch, no other mods' code) stays.
 - The engine is no longer the place for SRD content; SRD rules and attribution live in the rules mod.
 
-## Open questions ❓
+## Open questions (all decided)
 1. ~~Rules mod name~~ — decided 2026-12-16: **EW's D20** (`ewd20`); engine renamed **EW's Battle Map** (`ewbattlemap`);
    two separate repos under `~/ew-mods/`, folder = modid. Never use the phrase "d20 System" (design.md "Rules content").
-2. Engine defaults without the rules mod: mob speed from the vanilla movement speed attribute? initiative bonus 0?
-3. Does the orchestration experiment continue in both repos (one log each, or one shared log)?
+2. ~~Engine defaults without the rules mod~~ — decided 2026-12-16: players 30 ft, mob speed from the vanilla movement
+   speed attribute, initiative bonus 0.
+3. ~~Orchestration log~~ — decided 2026-12-16: one shared log at `~/ew-mods/orchestration-log.md`, outside both repos.

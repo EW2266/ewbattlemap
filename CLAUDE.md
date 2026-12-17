@@ -20,8 +20,8 @@ Continues the AI orchestration experiment from `~/modpack` (lead agent + paralle
   for game behaviour, `./gradlew runGameTestServer`. UI/camera work needs a user playtest.
 - Default 3–5 parallel workers. **Only one Gradle process at a time** (RAM): workers write code and
   run plain-Java unit tests only if told; the lead runs Gradle builds/GameTests.
-- After each orchestration run, add an entry to `docs/orchestration-log.md` (pattern, agent count,
-  what worked/broke, rough usage). The log is a deliverable.
+- After each orchestration run, add an entry to `~/ew-mods/orchestration-log.md` (shared by both repos, outside git;
+  pattern, agent count, what worked/broke, rough usage). The log is a deliverable.
 - The Workflow tool needs explicit user opt-in; default to Agent subagents.
 
 ## Ground rules
@@ -57,5 +57,5 @@ no parallel. Run game tests only as check steps; never leave a game/server runni
 
 - `src/main/java/io/github/ew2266/battlemap/` — mod code (`rules/`, `api/`, `server/`, `client/`).
 - `src/test/java/` — JUnit tests for `rules/`.
-- `docs/design.md` (source of truth), `docs/tasks.md` (board), `docs/orchestration-log.md`,
+- `docs/design.md` (source of truth), `docs/tasks.md` (board), `~/ew-mods/orchestration-log.md` (outside this repo),
   `docs/spikes/` (research findings, one file per spike).
