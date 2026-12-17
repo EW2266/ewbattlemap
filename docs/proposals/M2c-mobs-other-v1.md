@@ -2,7 +2,7 @@
 
 Status: **round-3 answers applied (2026-12-16); remaining questions below.**
 
-Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/`, 57 files: the 48 base files (everything except the
+Files: `src/main/resources/data/ewbattlemap/ewbattlemap/stat_block/`, 57 files: the 48 base files (everything except the
 Table 1 hostiles, zombie_villager and slime/magma variants) and 9 variants: `rabbit__killer`, `goat__screaming`,
 `panda__normal`, `panda__lazy`, `panda__worried`, `panda__playful`, `panda__brown`, `panda__weak`, `panda__aggressive`.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the mod jar and copy it into every Prism Launcher instance on Windows that runs NeoForge for Minecraft 1.21.1
-# (WSL only), replacing older ewturnbase jars. Also records which classes are now deployed, for tools/hotswap.sh.
+# (WSL only), replacing older ewbattlemap jars. Also records which classes are now deployed, for tools/hotswap.sh.
 # Usage: tools/deploy-prism.sh [--launch] [--world NAME] [instance-name]
 #        tools/deploy-prism.sh --instance-dir   (print the first match)
 # --launch: afterwards start the game through Prism straight into a singleplayer world (Prism's --launch/--world
@@ -39,7 +39,7 @@ if [[ "${MODE:-}" == "dir" ]]; then
 fi
 
 "$ROOT/tools/gradle.sh" -q jar
-JAR="$(ls -t "$ROOT"/build/libs/ewturnbase-*.jar | grep -v -- '-sources' | head -1)"
+JAR="$(ls -t "$ROOT"/build/libs/ewbattlemap-*.jar | grep -v -- '-sources' | head -1)"
 n=0
 while read -r inst; do
     name="$(basename "$inst")"
@@ -47,7 +47,8 @@ while read -r inst; do
     mods="$inst/minecraft/mods"
     [[ -d "$inst/.minecraft" && ! -d "$inst/minecraft" ]] && mods="$inst/.minecraft/mods"
     mkdir -p "$mods"
-    if ! rm -f "$mods"/ewturnbase-*.jar 2>/dev/null || ! cp "$JAR" "$mods/"; then
+    # ewturnbase-*.jar: the mod's jar before it was renamed to EW's Battle Map (2026-12-16); never load both.
+    if ! rm -f "$mods"/ewbattlemap-*.jar "$mods"/ewturnbase-*.jar 2>/dev/null || ! cp "$JAR" "$mods/"; then
         echo "could not replace the jar in '$name' — close the game first" >&2; exit 1
     fi
     echo "copied $(basename "$JAR") -> $name"

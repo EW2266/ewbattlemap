@@ -1,0 +1,56 @@
+{
+  "entity": "minecraft:piglin_brute",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "humanoid",
+  "tags": [
+    "piglin"
+  ],
+  "ac": 14,
+  "speed_ft": 35,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": 4,
+    "dex": 1,
+    "con": 3,
+    "int": 1,
+    "wis": 2,
+    "cha": 0
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "3",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 12,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Heavy Punch",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4",
+      "damage_type": "bludgeoning",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "brutal",
+      "summary": "Adds one extra weapon damage die to equipped melee weapons."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 50: build/mcsrc/net/minecraft/world/entity/monster/piglin/PiglinBrute.java:65-66. speed_ft 35: attr 0.35 x goal modifier 1.0 -> (0.35x1.0)^2/0.1 x 30 = 36.75 ft (build/mcsrc/net/minecraft/world/entity/monster/piglin/PiglinBrute.java L66 (MOVEMENT_SPEED 0.35), monster/piglin/PiglinBruteAi.java L87 (SetWalkTargetFromAttackTargetIfTargetOutOfReach 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 3, humanoid).",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L52 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

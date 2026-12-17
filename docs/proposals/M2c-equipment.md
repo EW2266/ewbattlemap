@@ -4,7 +4,7 @@ Status: **v1.1 — decided** by the user's tables of 2026-12-16 (`docs/design-in
 Tables 2–3, "Decisions" and "Round 2 answers" 32–37), encoded per `docs/data-format.md` v1 + v1.1. Only the open questions at the end still need
 the user. The earlier draft (questions a–f: Shortbow / Light Crossbow, chest-only armor, no tiers) is superseded.
 
-Data: `src/main/resources/data/ewturnbase/ewturnbase/weapon/` and `.../armor/`. SRD numbers checked in
+Data: `src/main/resources/data/ewbattlemap/ewbattlemap/weapon/` and `.../armor/`. SRD numbers checked in
 `docs/reference/srd-5.2.1.txt` (lines cited in each file's `source`); every vanilla id checked against
 `build/mcsrc/net/minecraft/world/item/Items.java` (block items such as heads via `Blocks.java` ids).
 
@@ -63,7 +63,7 @@ Removed (renamed by material): `chain_shirt.json`, `chain_mail.json`, `hide_armo
 1. **War Pick tiers**: all six pickaxes are tier 0 for now. Use the sword/axe tiers (wooden 0, golden 0, stone 1,
    iron 2, diamond 3, netherite 4)?
 2. **Improvised tools (shovels, hoes)**: tiers are all 0 as a placeholder, and the damage types (shovel bludgeoning,
-   hoe slashing) were chosen by ewturnbase (SRD L33632–33646 leaves the type to the GM). Confirm or change?
+   hoe slashing) were chosen by ewbattlemap (SRD L33632–33646 leaves the type to the GM). Confirm or change?
 3. **Other held items** (answer 34: improvised): which damage type, and does a generic improvised fallback need its
    own data file (none exists yet)?
 4. **Gold armor stats**: Ring Mail (AC 14, no Str requirement, Stealth disadvantage) is still a lead proposal.

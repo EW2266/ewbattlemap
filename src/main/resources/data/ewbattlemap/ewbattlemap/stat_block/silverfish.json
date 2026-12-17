@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:silverfish",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "monstrosity",
+  "tags": [],
+  "ac": 12,
+  "speed_ft": 20,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": -2,
+    "dex": 2,
+    "con": 0,
+    "int": -2,
+    "wis": 0,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/8",
+  "initiative_bonus": 2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 10,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Bite",
+      "kind": "melee",
+      "ability": "dex",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "piercing",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "swarm_call",
+      "summary": "Taking non-lethal damage alerts buried Silverfish within 20 ft."
+    },
+    {
+      "id": "small_size",
+      "summary": "Small Size."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 8: build/mcsrc/net/minecraft/world/entity/monster/Silverfish.java:53-54. Shared 'Silverfish / Endermite' row; creature type 'Monstrosity / Aberration' read in order (silverfish = monstrosity). speed_ft 20: attr 0.25 x goal modifier 1.0 -> (0.25x1.0)^2/0.1 x 30 = 18.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Silverfish.java L54 (MOVEMENT_SPEED 0.25), L47 (MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/8, monstrosity).",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L39 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

@@ -1,12 +1,12 @@
 # Data formats (lead-owned contract, v1 — user tables of 2026-12-16; loaded by `server/data/` reload listeners)
 
-All files are datapack JSON under `src/main/resources/data/ewturnbase/ewturnbase/<kind>/<name>.json`
-(namespace `ewturnbase`, folder `ewturnbase/<kind>` so packs can override or add files).
+All files are datapack JSON under `src/main/resources/data/ewbattlemap/ewbattlemap/<kind>/<name>.json`
+(namespace `ewbattlemap`, folder `ewbattlemap/<kind>` so packs can override or add files).
 Units: distances in **feet** (engine converts 5 ft = 1 block), dice as strings parsed by `DiceExpression`
 (e.g. `"1d8"`, `"2d6+3"`), damage types lowercase SRD names (`"slashing"`, `"piercing"`, `"bludgeoning"`,
 `"fire"`, `"poison"`, …), ability keys `"str" "dex" "con" "int" "wis" "cha"`.
 Every file carries `"source"`: where each SRD number came from (`"SRD 5.2.1, Weapons table, srd-5.2.1.txt L20739"`),
-or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `build/mcsrc` (Items.java, EntityType.java).
+or `"ewbattlemap original"` for values we designed. Vanilla ids must exist in `build/mcsrc` (Items.java, EntityType.java).
 
 ## weapon/<srd_name>.json
 ```json
@@ -58,7 +58,7 @@ or `"ewturnbase original"` for values we designed. Vanilla ids must exist in `bu
 ```json
 {
   "entity": "minecraft:zombie",
-  "srd_creature": "Zombie",                // null when the block is ewturnbase original
+  "srd_creature": "Zombie",                // null when the block is ewbattlemap original
   "level": 1,
   "max_hp_level1": "vanilla",              // level 1 HP = the entity's vanilla max_health (user decision)
   "ac": 8,

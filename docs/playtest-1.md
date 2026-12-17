@@ -7,7 +7,7 @@ Nothing here is final; rough edges are expected. Write findings at the bottom (o
 From WSL, in the repo folder (close any other Gradle/Minecraft first; it needs ~3 GB RAM):
 
 ```bash
-cd ~/turnbase-engine && tools/gradle.sh runClient
+cd ~/ew-mods/ewbattlemap && tools/gradle.sh runClient
 ```
 
 The title screen appears after ~30 s. You play as an offline dev player.
@@ -18,7 +18,7 @@ option B.
 
 **Option B — Windows instance (real GPU):** in your Windows launcher make a NeoForge **21.1.268** (or any 21.1.x)
 instance for Minecraft 1.21.1 and copy the jar into its `mods` folder:
-`\\wsl.localhost\Ubuntu\home\ew2266\turnbase-engine\build\libs\ewturnbase-0.1.0.jar` (rebuilt by `tools/gradle.sh build`).
+`\\wsl.localhost\Ubuntu\home\ew2266\ew-mods\ewbattlemap\build\libs\ewbattlemap-0.1.0.jar` (rebuilt by `tools/gradle.sh build`).
 The config file is then in that instance's `config/` folder.
 
 **Either way**, create a new world:
@@ -36,20 +36,20 @@ Optional: switch to Peaceful → Easy at night or use `/summon minecraft:zombie 
   hints; otherwise "Waiting: X's turn".
 - **Your turn**: you can walk up to 6 blocks (30 ft). When it runs out you stop. One melee attack uses your action.
   **R** = End turn, **G** = Dash (spends your action, doubles your movement). Keys can be rebound under
-  Options → Controls → Key Binds → "EW's Turnbase Engine". Turns time out after 60 s.
+  Options → Controls → Key Binds → "EW's Battle Map". Turns time out after 60 s.
 - **Mob turns**: the mob unfreezes, walks at most its Speed (zombie 15 ft = 3 blocks, skeleton 20/25 ft, spider
   more), may attack, then freezes again. Flying and swimming mobs are not limited yet.
 - **Off your turn** you cannot move (camera still turns).
 - Combat ends when no enemy is left: killed, or farther than 24 blocks (radius 16 + margin 8) from every
-  player — you can walk away on your own turns. `/ewturnbase encounter end` stops it at once.
+  player — you can walk away on your own turns. `/ewbattlemap encounter end` stops it at once.
 
 ## Commands (cheats on)
-- `/ewturnbase endturn`, `/ewturnbase dash` — same as the keys.
-- `/ewturnbase encounter status` — list running encounters. `/ewturnbase encounter end` — stop yours.
-- `/ewturnbase move status` — your movement state.
+- `/ewbattlemap endturn`, `/ewbattlemap dash` — same as the keys.
+- `/ewbattlemap encounter status` — list running encounters. `/ewbattlemap encounter end` — stop yours.
+- `/ewbattlemap move status` — your movement state.
 
 ## Settings
-`run/config/ewturnbase-server.toml` (created on first world load): encounter radius, turn timeout, mob turn
+`run/config/ewbattlemap-server.toml` (created on first world load): encounter radius, turn timeout, mob turn
 length, surprise rule… Edit while the game is closed (FML also watches the file and reloads it when saved, untested here). Delete the file before
 running GameTests again (the tests read it too).
 

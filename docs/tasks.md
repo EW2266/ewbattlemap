@@ -3,7 +3,7 @@
 Status: todo / doing (agent) / review / done
 
 ## M0 — Project skeleton
-- [x] MDK 1.21.1 ModDevGradle template, modid `ewturnbase`, package `io.github.ew2266.turnbase`
+- [x] MDK 1.21.1 ModDevGradle template, modid `ewbattlemap`, package `io.github.ew2266.battlemap`
 - [x] `./gradlew build` passes on the empty mod (first build 15 min, then ~1 min)
 - [x] JUnit wired for `rules/` + one GameTest so `runGameTestServer` is a usable machine check
 - [x] `docs/dev-notes.md`: where the decompiled MC/NeoForge sources are, how to run checks
@@ -55,7 +55,7 @@ Status: todo / doing (agent) / review / done
 
 ## M3 integration (lead)
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
-- [x] ModConfigSpec for encounter settings: `server/config/TurnbaseServerConfig` (`config/ewturnbase-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
+- [x] ModConfigSpec for encounter settings: `server/config/BattleMapServerConfig` (`config/ewbattlemap-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
 - [x] Mob movement limited to its stat block speed on its turn (walking mobs; held at the stop point, can still attack)
 - [ ] Fly/swim speeds as structured stat block fields, then limit flying/swimming mobs too (now unlimited)
 - [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
@@ -65,7 +65,7 @@ Status: todo / doing (agent) / review / done
 - [ ] Use attacks/weapons/AC in combat (attack rolls vs AC, damage dice) — data is loaded, nothing resolves it yet
 - [ ] Player AC from worn armor (EquipmentRegistry.armorFor) once players get character sheets
 - [ ] Group initiative uses the first member's bonus: slime/magma sizes share one entity type but have different stat blocks
-- [x] Turn HUD (initiative list, your-turn panel), End turn (R) / Dash (G) keys, `/ewturnbase dash`; server/sync + client/hud
+- [x] Turn HUD (initiative list, your-turn panel), End turn (R) / Dash (G) keys, `/ewbattlemap dash`; server/sync + client/hud
 - [x] Client launch check: runClient under WSLg reaches the title screen, mod + HUD + keys register, no errors
       (software rendering only: llvmpipe; GALLIUM_DRIVER=d3d12 fails with GLXBadFBConfig — Windows instance is option B)
 - [x] Playtest fix: live hostility — passive/neutral mobs never start or keep combat (design.md)

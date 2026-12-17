@@ -1,0 +1,71 @@
+{
+  "entity": "minecraft:husk",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "undead",
+  "tags": [],
+  "ac": 8,
+  "speed_ft": 15,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": 1,
+    "dex": -2,
+    "con": 3,
+    "int": -4,
+    "wis": 1,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/2",
+  "initiative_bonus": -2,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Parched Slam",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d4",
+      "damage_type": "bludgeoning",
+      "extra": "Parched Touch: on a hit, CON DC 11 or 1 level of Exhaustion (Hunger)",
+      "rider_save": {
+        "ability": "con",
+        "dc": 11,
+        "effect": "exhaustion",
+        "rounds": 3
+      }
+    }
+  ],
+  "traits": [
+    {
+      "id": "sunlight_immune",
+      "summary": "Does not burn in sunlight."
+    },
+    {
+      "id": "undead_fortitude",
+      "summary": "When a non-radiant hit would drop it to 0 HP: CON save (DC 5 + damage taken); on a success it drops to 1 HP instead."
+    },
+    {
+      "id": "parched_touch",
+      "summary": "Its melee hits force a DC 11 CON save or the target gains 1 level of Exhaustion (Hunger). How it is removed: OPEN (vanilla Hunger lasts 140 x effective difficulty ticks, monster/Husk.java L58-60)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 20: build/mcsrc/net/minecraft/world/entity/ai/attributes/Attributes.java:102-103 (MAX_HEALTH default 20); build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java:123 uses Zombie.createAttributes (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:120-127). Vanilla leader zombies can get a random +100-400% max_health modifier (build/mcsrc/net/minecraft/world/entity/monster/Zombie.java:538-546). speed_ft 15: attr 0.23 x goal modifier 1.0 -> (0.23x1.0)^2/0.1 x 30 = 15.87 ft (build/mcsrc/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java L123 (Zombie.createAttributes: monster/Zombie.java L123, 0.23); goals inherited from Zombie, monster/Zombie.java L110 (ZombieAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/2, undead). Exhaustion lasts 3 rounds then ends: vanilla Hunger = 140 ticks x effective difficulty (~2 on Normal) = 280 ticks (Husk.java L59-60); lead decision.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L30 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

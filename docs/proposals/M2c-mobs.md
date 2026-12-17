@@ -2,7 +2,7 @@
 
 # M2c proposal: vanilla mob stat blocks
 
-Status: **draft for user approval.** Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/*.json`
+Status: **draft for user approval.** Files: `src/main/resources/data/ewbattlemap/ewbattlemap/stat_block/*.json`
 (50 files, one per entity id). Every file follows the `stat_block` contract in `docs/data-format.md`, with
 `"level": 1` and `"max_hp_level1": "vanilla"`. The vanilla max health, speed and attack damage are recorded in each
 file's `notes`, with a source citation.
@@ -21,7 +21,7 @@ Each interleaved SRD block was confirmed by arithmetic:
 Legend:
 - **SRD** means a clear match.
 - **SRD?** means the SRD creature is the nearest comparator, and the mapping is uncertain.
-- **orig** means an ewturnbase original (`"srd_creature": null`, `"source": "ewturnbase original"`).
+- **orig** means an ewbattlemap original (`"srd_creature": null`, `"source": "ewbattlemap original"`).
 - **orig?** means an original whose numbers are especially speculative.
 
 ## Mapping table (mobs that fight players)

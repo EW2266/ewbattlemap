@@ -1,0 +1,56 @@
+{
+  "entity": "minecraft:vindicator",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "humanoid",
+  "tags": [
+    "illager"
+  ],
+  "ac": 13,
+  "speed_ft": 35,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": 3,
+    "dex": 1,
+    "con": 2,
+    "int": 0,
+    "wis": 1,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "2",
+  "initiative_bonus": 1,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Unarmed Strike",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "bludgeoning",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "reckless",
+      "summary": "Advantage on its melee attacks; attacks against it also have Advantage."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 24: build/mcsrc/net/minecraft/world/entity/monster/Vindicator.java:84-88. speed_ft 35: attr 0.35 x goal modifier 1.0 -> (0.35x1.0)^2/0.1 x 30 = 36.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Vindicator.java L86 (MOVEMENT_SPEED 0.35), L63 (MeleeAttackGoal 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 2, humanoid).",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L43 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

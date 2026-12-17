@@ -1,4 +1,9 @@
-# EW's Turnbase Engine (modid `ewturnbase`)
+# EW's Battle Map (modid `ewbattlemap`)
+
+**Repo layout (user decision 2026-12-16):** two separate repos under `~/ew-mods/`, folder = modid:
+`~/ew-mods/ewbattlemap` (this mod, formerly "EW's Turnbase Engine" / `ewturnbase` in `~/turnbase-engine`) and
+`~/ew-mods/ewd20` ("EW's D20", the fifth-edition rules mod, being split out — see `docs/proposals/three-piece-split.md`).
+The orchestration log and spike reports keep the old name as history.
 
 A NeoForge 1.21.1 mod: real-time exploration, and fights that become turn-based encounters
 (entities in range freeze between turns), a tabletop-style action economy for players, mobs and
@@ -50,7 +55,7 @@ no parallel. Run game tests only as check steps; never leave a game/server runni
 
 ## Layout
 
-- `src/main/java/io/github/ew2266/turnbase/` — mod code (`rules/`, `api/`, `server/`, `client/`).
+- `src/main/java/io/github/ew2266/battlemap/` — mod code (`rules/`, `api/`, `server/`, `client/`).
 - `src/test/java/` — JUnit tests for `rules/`.
 - `docs/design.md` (source of truth), `docs/tasks.md` (board), `docs/orchestration-log.md`,
   `docs/spikes/` (research findings, one file per spike).

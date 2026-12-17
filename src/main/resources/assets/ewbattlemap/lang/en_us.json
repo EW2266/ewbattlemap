@@ -1,0 +1,27 @@
+{
+  "ewbattlemap.configuration.title": "EW's Battle Map",
+
+  "key.categories.ewbattlemap": "EW's Battle Map",
+  "key.ewbattlemap.end_turn": "End turn",
+  "key.ewbattlemap.dash": "Dash",
+  "key.ewbattlemap.tactical_camera": "Tactical camera",
+
+  "ewbattlemap.hud.round": "Round %s",
+  "ewbattlemap.hud.you": "(you)",
+  "ewbattlemap.hud.hp": "%s/%s",
+  "ewbattlemap.hud.more": "+%s more",
+  "ewbattlemap.hud.your_turn": "Your turn",
+  "ewbattlemap.hud.time_left": "%ss left",
+  "ewbattlemap.hud.move": "Move %s blocks (%s ft)",
+  "ewbattlemap.hud.action": "Action",
+  "ewbattlemap.hud.bonus_action": "Bonus action",
+  "ewbattlemap.hud.keys": "[%s] End turn   [%s] Dash",
+  "ewbattlemap.hud.waiting": "Waiting: %s's turn",
+  "ewbattlemap.hud.waiting_next": "Waiting for the next turn",
+
+  "ewbattlemap.turn.not_in_combat": "You are not in combat.",
+  "ewbattlemap.turn.not_your_turn": "It is not your turn.",
+  "ewbattlemap.turn.no_action": "You have already used your action this turn.",
+  "ewbattlemap.turn.pending": "Wait: a projectile from your turn has not landed yet.",
+  "ewbattlemap.turn.dashed": "Dash: your movement this turn is doubled."
+}

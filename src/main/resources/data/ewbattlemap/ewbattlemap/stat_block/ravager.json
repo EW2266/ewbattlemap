@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:ravager",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "monstrosity",
+  "tags": [],
+  "ac": 16,
+  "speed_ft": 35,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": 4,
+    "dex": 0,
+    "con": 3,
+    "int": -2,
+    "wis": 2,
+    "cha": 0
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "4",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 12,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Gore",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "2d8",
+      "damage_type": "bludgeoning",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "siege_monster",
+      "summary": "Deals double damage to structures and objects."
+    },
+    {
+      "id": "trampling_charge",
+      "summary": "If it moves 20 ft straight before a Gore, the target makes a DC 15 STR save or is knocked Prone."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 100: build/mcsrc/net/minecraft/world/entity/monster/Ravager.java:88-90. speed_ft 35: attr 0.35 x goal modifier 1.0 -> (0.35x1.0)^2/0.1 x 30 = 36.75 ft (build/mcsrc/net/minecraft/world/entity/monster/Ravager.java L136-137 (base speed lerps to 0.35 while it has a target; 0.3 otherwise, L91), L68 (MeleeAttackGoal 1.0)). Alternative: without a target (attr 0.3): 25 ft. Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 4, monstrosity).",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L47 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

@@ -2,7 +2,7 @@
 
 Status: **round-3 answers applied (2026-12-16); remaining questions at the end need the user.**
 Sources: `docs/design-input/mob-tables-2026-12-16.md` (Table 1, Decisions, Round 2 and Round 3 answers, Lead rules) and
-`docs/data-format.md` (v1 + v1.1 + `speed_by_held`). Files: `src/main/resources/data/ewturnbase/ewturnbase/stat_block/`, 40 files:
+`docs/data-format.md` (v1 + v1.1 + `speed_by_held`). Files: `src/main/resources/data/ewbattlemap/ewbattlemap/stat_block/`, 40 files:
 the 34 Table 1 entities (silverfish and endermite split, `zombie_villager` = zombie) plus 6 size variants
 (`slime__size_1/2/4`, `magma_cube__size_1/2/4`). Vanilla code is cited as `build/mcsrc/net/minecraft/world/entity/...`
 with line numbers, in each file's `notes` and trait text. The round-2 section below is history; where it differs,

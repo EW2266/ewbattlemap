@@ -1,4 +1,4 @@
-# EW's Turnbase Engine
+# EW's Battle Map
 
 A NeoForge 1.21.1 mod: real-time exploration, turn-based encounters (entities in range freeze between
 turns), a tabletop-style action economy for players, mobs and bosses, a top-down tactical camera and a

@@ -3,6 +3,10 @@
 One entry per run: date, goal, pattern (subagents / workflow / team), agent count,
 what worked, what broke, rough usage, lesson. (Earlier runs: `~/modpack/docs/orchestration-log.md`.)
 
+
+> Note 2026-12-16: the mod was renamed "EW's Battle Map" (`ewbattlemap`, package `io.github.ew2266.battlemap`) and moved
+> to `~/ew-mods/ewbattlemap`. Entries below keep the old names (`ewturnbase`, `TurnbaseEngine`, `~/turnbase-engine`).
+
 ## 2026-12-15 — Run 1: M0 skeleton + M1 spikes
 - **Pattern:** lead did the serial setup (template, Gradle, GameTest harness); 4 parallel read-only research
   workers (Agent, general-purpose), one doc each in `docs/spikes/`, while the lead ran Gradle.

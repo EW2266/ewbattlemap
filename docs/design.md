@@ -1,4 +1,4 @@
-# Design — EW's Turnbase Engine
+# Design — EW's Battle Map
 
 ## Goal
 A reusable combat framework for NeoForge 1.21.1: exploration stays real-time; combat becomes a
@@ -10,7 +10,8 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **From scratch**: no other mods' code, and no reading their source (user rule). Only MC/NeoForge sources + docs + SRD.
 - Freeze is **per encounter with a range**: only entities within the encounter range are in combat
   and frozen between turns; everyone else continues in real time. Range is configurable.
-- Name "EW's Turnbase Engine", modid `ewturnbase` (changeable until first publish).
+- Name "EW's Battle Map", modid `ewbattlemap` (renamed 2026-12-16 from "EW's Turnbase Engine" / `ewturnbase`: the mod
+  is turn-based combat **and** the top-down tactical view; changeable until first publish).
 - Licence: **MIT** for our code (2026-12-15); SRD-derived text stays CC-BY-4.0 in separate files.
 
 ## Features (v1 scope)
@@ -61,6 +62,15 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.
   Ready action: v2.
 
+## Three-piece structure (user decision 2026-12-16)
+- **This mod is the engine**: turn-based encounters, freeze, action economy, movement, tactical camera, with
+  **vanilla** combat damage. Complete on its own; other mods plug in through its public API (and KubeJS later).
+- The fifth-edition rules (ability scores, sheet, AC, stat blocks, dice attacks — also usable in **real time**) move
+  to a **separate rules mod, "EW's D20"** (modid `ewd20`, repo `~/ew-mods/ewd20`), which optionally integrates with the engine and with **NeoOrigins** (origins/classes
+  change the sheet via power types; an add-on, not a fork). Plan and open points: `docs/proposals/three-piece-split.md`.
+  Until the split, the D&D code stays here untouched; the paused "real attacks + character sheet" run will be done in
+  the rules mod.
+
 ## Who counts as an enemy (user decision 2026-12-16, playtest 1)
 - Combat starts and lasts only while some mob is **hostile right now**: it targets a player, or it is a monster
   that is not a calm-unless-provoked kind. Neutral mobs (wolf, iron golem, bee, polar bear, enderman, zombified
@@ -89,7 +99,7 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - The engine's own sheets/stat blocks are authoritative. Inside encounters, dice + AC replace vanilla armor
   points, attack damage and crits, so there is **no AC → armor-point conversion**; vanilla armor items map to SRD
   armor (AC formula, Str requirement → −10 ft speed, Stealth disadvantage).
-- Data-driven: `data/<ns>/ewturnbase/stat_block/*.json` per entity type, `.../weapon/*.json` and `.../armor/*.json`
+- Data-driven: `data/<ns>/ewbattlemap/stat_block/*.json` per entity type, `.../weapon/*.json` and `.../armor/*.json`
   per item/tag (damage dice, properties, mastery). Values come from the SRD 5.2.1 PDF, never from secondary sites.
 - Vanilla mobs map to the closest **real** SRD 5.2.1 creature (e.g. Zombie, Skeleton, Giant Spider, Iron Golem exist);
   mobs with no SRD match (Creeper, Enderman, …) get our own stat blocks built with SRD-style numbers, labelled as ours.

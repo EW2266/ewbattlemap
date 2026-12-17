@@ -1,0 +1,62 @@
+{
+  "entity": "minecraft:vex",
+  "variant": null,
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "fey",
+  "tags": [
+    "spirit"
+  ],
+  "ac": 14,
+  "speed_ft": 5,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": -2,
+    "dex": 3,
+    "con": 0,
+    "int": 0,
+    "wis": 1,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1/4",
+  "initiative_bonus": 3,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Spirit Touch",
+      "kind": "melee",
+      "ability": "dex",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1",
+      "damage_type": "necrotic",
+      "extra": null,
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "incorporeal_movement",
+      "summary": "Moves through solid blocks and creatures; takes 1d10 force damage if it ends its turn inside a block."
+    },
+    {
+      "id": "fly",
+      "summary": "Fly 30 ft (hover), as given by the table. The speed rule has no input: VexMoveControl adds velocity directly (build/mcsrc/.../monster/Vex.java L310-330)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Vanilla max_health 14: build/mcsrc/net/minecraft/world/entity/monster/Vex.java:98-99. speed_ft 5: the speed rule has no input (build/mcsrc/net/minecraft/world/entity/monster/Vex.java L78 (no gravity), L310-330 (VexMoveControl adds velocity directly, default MOVEMENT_SPEED 0.7 (ai/attributes/Attributes.java L116) is never read; never walks)); fly/swim-only minimum (answer 1). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1/4, fey). Fire immunity: vanilla fireImmune (EntityType.java L703; round 3 answer 15).",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L41 (ewbattlemap original; values as given by the user 2026-12-16)"
+}

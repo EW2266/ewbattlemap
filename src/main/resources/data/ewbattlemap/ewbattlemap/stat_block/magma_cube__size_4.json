@@ -1,0 +1,58 @@
+{
+  "entity": "minecraft:magma_cube",
+  "variant": "size_4",
+  "srd_creature": null,
+  "level": 1,
+  "max_hp_level1": "vanilla",
+  "creature_type": "elemental",
+  "tags": [
+    "ooze"
+  ],
+  "ac": 11,
+  "speed_ft": 110,
+  "speed_by_held": null,
+  "ability_mods": {
+    "str": 2,
+    "dex": 0,
+    "con": 2,
+    "int": -2,
+    "wis": 1,
+    "cha": -1
+  },
+  "proficiency_bonus": 2,
+  "challenge_rating": "1",
+  "initiative_bonus": 0,
+  "saving_throw_proficiencies": [],
+  "skills": {},
+  "passive_perception": 11,
+  "resistances": [],
+  "vulnerabilities": [],
+  "immunities": [
+    "fire"
+  ],
+  "condition_immunities": [],
+  "attacks_per_action": 1,
+  "attacks": [
+    {
+      "name": "Fiery Leap",
+      "kind": "melee",
+      "ability": "str",
+      "to_hit": null,
+      "reach_ft": 5,
+      "range_ft": null,
+      "damage": "1d6",
+      "damage_type": "bludgeoning",
+      "extra": "+1d6 fire",
+      "rider_save": null
+    }
+  ],
+  "traits": [
+    {
+      "id": "split",
+      "summary": "At 0 HP splits into 2-4 Magma Cubes of size 2 (vanilla 2 + nextInt(3), Slime.java L209-210; round 3 answer 14)."
+    }
+  ],
+  "legendary": null,
+  "notes": "Variant size 4: vanilla max_health = size^2 = 16 (Slime.java L92). Vanilla attack damage = size + 2 = 6 (Slime.java L94 + MagmaCube.java L104-105); tiny magma cubes DO deal damage (MagmaCube.java L99-101); the table attack is kept as written. CR 1 from HP, confirmed by the user (round 3 answer 14; user answer 19: a different CR per size; table CR = largest natural size 4). speed_ft 110: attr 0.6 x goal modifier 1.0 -> (0.6x1.0)^2/0.1 x 30 = 108.00 ft (build/mcsrc/net/minecraft/world/entity/monster/Slime.java L93 (MOVEMENT_SPEED = 0.2 + 0.1 x size = 0.6) via monster/MagmaCube.java L38-39 (super.setSize), L492 (SlimeKeepOnJumpingGoal setWantedMovement 1.0)). Initiative = DEX mod (answer 3). INT/WIS/CHA + passive Perception by the lead CR rule (CR 1, elemental). Note: it moves in hops; jump delay 10-29 ticks (Slime.java L169-170), /3 when aggressive (L532-533), x4 for magma cubes (MagmaCube.java L59-60); the rule ignores the delay.",
+  "source": "User table 1, docs/design-input/mob-tables-2026-12-16.md L56 (ewbattlemap original; values as given by the user 2026-12-16); size variant per user answer 19 (CR proposed by data worker, 2026-12-16)"
+}
