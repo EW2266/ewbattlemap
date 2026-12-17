@@ -9,12 +9,15 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -50,6 +53,10 @@ public final class EncounterGameTests {
         String group = group("attack");
         ServerPlayer player = survivalPlayer(helper, group, new BlockPos(3, 1, 4));
         Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4)), group);
+        // The GameTest world has a day cycle and starts at day: if the zombie wins initiative it ticks on its turn and
+        // may catch fire in the sun (Zombie.aiStep L237-254, ~4%/tick), taking exactly 1 damage on the next tick
+        // (Entity.baseTick L467-468). A head item stops the burning (Zombie.java L239-250), so only the hit is measured.
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
         float before = zombie.getHealth();
         player.attack(zombie);
         finishAfter(helper, 2, player, () -> {
@@ -140,26 +147,63 @@ public final class EncounterGameTests {
         });
     }
 
-    @GameTest(template = "arena_9x5x9")
+    /**
+     * A non-hostile third party (iron golem) never keeps an encounter going: once the zombie is dead, the encounter ends
+     * and the golem is released. Polls each tick instead of checking at fixed ticks: the golem may join in a later round
+     * (target event or late-join scan), and the end is checked only after the full setup was seen, so an early end
+     * can never pass the test.
+     */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 300)
     public static void encounterEndsWhenOnlyThirdPartyRemains(GameTestHelper helper) {
         String group = group("thirdparty");
         ServerPlayer player = mockPlayer(helper, group, new BlockPos(2, 1, 4));
         Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4)), group);
         IronGolem golem = tagged(helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(6, 1, 1)), group);
+        // removeFreeWill clears only the goal selector and the brain (Mob.java L1558-1561), not the target selector.
+        // The zombie's NearestAttackableTargetGoal<IronGolem> (Zombie.java L116) could switch its target from the mock
+        // player (creative, so its player goal never re-picks it) to the golem on its turn: no aggro left, the
+        // encounter ends ("no enemies left") before the zombie is killed. Keep the targets the test sets.
+        zombie.targetSelector.removeAllGoals(g -> true);
+        golem.targetSelector.removeAllGoals(g -> true);
         golem.setTarget(zombie);
         zombie.setTarget(player);
-        helper.runAfterDelay(2, () -> {
-            CombatEncounter enc = EncounterManager.find(player).orElse(null);
-            if (enc == null || !enc.contains(golem) || enc.isHostile(golem) || !enc.isHostile(zombie)) {
+        int[] stage = {0};
+        helper.onEachTick(() -> {
+            if (stage[0] < 0) return;
+            try {
+                CombatEncounter enc = EncounterManager.find(player).orElse(null);
+                switch (stage[0]) {
+                    case 0 -> { // the fight is on; wait until the golem has joined as a third party
+                        if (enc == null || !enc.isHostile(zombie)) {
+                            throw new IllegalStateException("the zombie should keep the encounter going until it dies ("
+                                + state(enc, zombie, golem) + ")");
+                        }
+                        if (!enc.contains(golem)) return;
+                        if (enc.isHostile(golem)) throw new IllegalStateException("the golem should join as a third party, not hostile ("
+                            + state(enc, zombie, golem) + ")");
+                        zombie.kill();
+                        stage[0] = 1;
+                    }
+                    case 1 -> { // only the third party is left: the encounter ends and releases it
+                        if (enc != null || EncounterManager.find(golem).isPresent()) return;
+                        stage[0] = -1;
+                        cleanup(player);
+                        helper.succeed();
+                    }
+                    default -> { }
+                }
+            } catch (RuntimeException e) {
+                stage[0] = -1;
                 cleanup(player);
-                helper.fail("expected zombie (hostile) and golem (third party) in the encounter");
+                throw e;
             }
-            zombie.kill();
         });
-        finishAfter(helper, 6, player, () -> {
-            helper.assertTrue(EncounterManager.find(player).isEmpty(), "encounter should end once no hostile is left");
-            helper.assertTrue(EncounterManager.find(golem).isEmpty(), "golem should be released too");
-        });
+    }
+
+    private static String state(CombatEncounter enc, Zombie zombie, IronGolem golem) {
+        if (enc == null) return "no encounter; zombie target " + zombie.getTarget();
+        return "zombie member " + enc.contains(zombie) + " hostile " + enc.isHostile(zombie) + " target " + zombie.getTarget()
+            + ", golem member " + enc.contains(golem) + " hostile " + enc.isHostile(golem);
     }
 
     @GameTest(template = "arena_33x6x33")

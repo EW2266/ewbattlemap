@@ -102,8 +102,9 @@ Release 0.1 (alpha):
 - [ ] Logo (`logoFile` in mods.toml) — optional, needs art
 - [ ] Standalone playtest without EW's D20 (vanilla speeds: zombie 25 ft, spider 45 ft; initiative bonus 0) + rest of
       docs/playtest-2.md; camera pulled in under roofs
-- [ ] Fix the two flaky GameTests (see Split)
-- [ ] Changelog + git tag v0.1.0
+- [x] Fix the two flaky GameTests (2026-12-16; 6 runs in a row 56/56)
+- [x] CHANGELOG.md (0.1.0, Unreleased)
+- [ ] git tag v0.1.0 after the playtest
 Later:
 - Fly/swim movement limits; jump cost; deterministic roll mode; group initiative by type + bonus
 - Public API: movement-spent event, Action registry (design.md feature 3), KubeJS plugin; turn hooks for legendary

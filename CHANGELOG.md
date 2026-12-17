@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to EW's Battle Map are listed here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - Unreleased
+
+First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanilla content only.
+
+### Added
+- **Turn-based encounters.** Exploration stays real time. A fight starts the moment a hostile mob targets a player
+  or a player attacks a hostile mob (that first hit is not landed for free; it can be made on the player's turn).
+  Players and mobs within range (16 blocks by default) join the encounter. Mobs that wander into range later join it
+  too. Passive and calm neutral mobs join as bystanders: they take turns but never keep the fight going.
+- **Who counts as an enemy.** Monsters are hostile. Neutral mobs (wolves, iron golems, bees, endermen, piglins,
+  spiders in daylight and others) and passive mobs count as enemies only while they target a player. Hitting a
+  passive or calm neutral mob is not a fight: the hit lands in real time. The fight ends when no mob targets a player
+  any more, when the players are gone, or when the enemies are dead.
+- **Freeze.** Everything in the encounter except the acting creature is frozen between turns: AI, movement and
+  projectiles. Entities outside the encounter keep running in real time.
+- **Initiative and turns.** Turn order is decided by initiative rolls. Identical creatures (same mob type) share one
+  roll. Each encounter gets a fresh random seed, written to the log. A projectile lands
+  in its shooter's turn: the turn waits for it.
+- **Action economy.** Each turn a player has a movement budget (6 blocks = 30 ft by default), one action and a bonus
+  action slot. A melee attack spends the action (configurable). A player turn ends with the End turn key or after
+  60 seconds. A mob's AI runs only on its own turn, for up to 3 seconds (1 second for passive mobs), and the turn
+  ends soon after the mob attacks.
+- **Movement limits.** Players cannot move more than their budget per turn and cannot move outside their turn.
+  Walking mobs stop when their speed runs out (taken from their vanilla movement speed, e.g. zombie 25 ft,
+  spider 45 ft) and can still attack.
+- **Dash.** Spends the action and adds your speed to this turn's movement again.
+- **Tactical camera.** A top-down camera that turns on when combat starts (configurable) and can be toggled any
+  time. Scroll to zoom, drag to rotate, free mouse cursor and camera-relative WASD movement. Hover highlights the
+  floor, mobs and usable blocks; a dotted path preview shows where you can walk with the budget left. Click to walk,
+  attack or use a block (with a line-of-sight check).
+- **Turn HUD.** Initiative list with the current round and health, and a your-turn panel with time left, movement
+  left, action and bonus action.
+- **Keys** (rebindable): `V` tactical camera, `R` end turn, `G` Dash.
+- **Commands.** `/ewbattlemap endturn`, `/ewbattlemap dash`; for operators `/ewbattlemap encounter status`,
+  `/ewbattlemap encounter end [id]` and `/ewbattlemap move ...` (debug).
+- **Server config** (`ewbattlemap-server.toml`, per world in `serverconfig/`): encounter radius, leave margin, turn
+  time limits, late-join scan interval, projectile flight limit, player speed, base mob speed, surprise rule, whether
+  a melee attack spends the action. **Client config**: auto camera in combat, camera pitch and distances, path
+  preview.
+- **Public API for other mods** (NeoForge events in `io.github.ew2266.battlemap.api.event`): `CombatantStatsEvent`
+  (initiative bonus, tie-breaker, speed), `EncounterAttackEvent` (turn a hit into a miss or change the damage), and
+  encounter lifecycle events (started, ended, round and turn start/end, participant joined/left, action spent).
+  `BattleMapApi` looks up the encounter of an entity as a read-only view.
+- **Optional EW's D20 support.** Install the separate EW's D20 mod for ability scores, character sheets, Armor Class,
+  stat blocks and dice attacks. Battle Map works without it; combat damage is then vanilla.
+- SRD 5.2.1 attribution (CC-BY-4.0) for the adapted turn rules.
+
+### Known limitations
+- Flying and swimming mobs have no movement limit on their turn yet.
+- The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.
+- No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
+- Surprise is not detected yet: nobody starts a fight surprised. The surprise rule setting (SRD 5.2.1 disadvantage
+  on initiative, or the classic "lose the first turn" variant) is already in the config.
+- Reactions, opportunity attacks, Dodge and Disengage are not implemented.
+- Players in a fight cannot use wind charges, ender pearls or chorus fruit, or mount anything.
