@@ -112,6 +112,7 @@ public final class EncounterManager {
         CombatEncounter enc = CombatEncounter.start(NEXT_ID.getAndIncrement(), SEEDS.nextLong(), level, group,
             participants, lastTick);
         ENCOUNTERS.add(enc);
+        enc.postStarted(); // after registering, so BattleMapApi.encounterOf works inside listeners
         return Optional.of(enc);
     }
 

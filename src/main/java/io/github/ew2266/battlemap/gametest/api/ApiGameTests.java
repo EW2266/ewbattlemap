@@ -104,7 +104,8 @@ public final class ApiGameTests {
                 killedAt[0] = Long.MAX_VALUE / 2; // run the checks once
                 List<String> seen = List.copyOf(ApiTestListeners.LIFECYCLE.getOrDefault(encId[0], List.of()));
                 remove(player);
-                helper.assertTrue(!seen.isEmpty() && seen.get(0).equals("Started"), "Started comes first: " + seen);
+                helper.assertTrue(!seen.isEmpty() && seen.get(0).equals("Started"),
+                    "Started comes first, with the encounter findable through BattleMapApi: " + seen);
                 for (String name : List.of("RoundStarted", "TurnStarted", "ActionSpent:dash", "TurnEnded",
                     "ParticipantLeft", "Ended")) {
                     helper.assertTrue(seen.contains(name), name + " missing: " + seen);

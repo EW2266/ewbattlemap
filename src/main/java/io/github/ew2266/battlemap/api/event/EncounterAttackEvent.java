@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 
 /**
  * Damage from an encounter member on its own turn is about to land (melee, projectile, or anything else whose
- * {@link DamageSource#getEntity()} is the acting member: sweep hits, thorns, explosions). Posted from NeoForge's
+ * {@link DamageSource#getEntity()} is the acting member: sweep hits, explosions). Posted from NeoForge's
  * {@code LivingIncomingDamageEvent}, after the engine's turn and action checks.
  * <p>
  * Cancel = the attack misses (no damage, no knockback). {@link #setAmount} changes the damage. The amount is

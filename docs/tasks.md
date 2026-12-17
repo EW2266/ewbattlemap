@@ -76,7 +76,9 @@ Status: todo / doing (agent) / review / done
       initiative 0), EncounterAttackEvent, lifecycle events, BattleMapApi/EncounterView; stat blocks wired through the
       event (`StatBlockCombatantStats`); 4 GameTests (gametest/api). Config `mobSpeedBlocks` → `mobBaseSpeedFeet`.
 - [ ] Step 2: create ewd20 (ModDevGradle, NeoForge 1.21.1), copy rules code + data + tests, make it build
-- [ ] Step 3: delete the rules code from the engine
+- [ ] Step 3: delete the rules code from the engine. Seam check 2026-12-16: outside the moving packages, only
+      `server/service/CreatureData` and `PlayerSheets` still import rules content — move them with step 2
+- [ ] GameTest: a mob's attack cancelled through EncounterAttackEvent still ends its turn (untested)
 - [ ] Movement-spent API event (deferred from step 1; aggregate per turn, not per tick)
 - [ ] Flaky GameTests: encounterEndsWhenOnlyThirdPartyRemains (golem joins in a later round — check later, user
       2026-12-16); playerAttackStartsEncounterWithoutHit lost 1 HP once (suspect: zombie burning in daylight, unverified)

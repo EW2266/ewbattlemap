@@ -147,7 +147,6 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         for (InitiativeOrder.Entry entry : enc.rules.initiative()) {
             enc.announce(Component.literal("  " + entry.total() + "  ").append(enc.nameOf(entry.id())));
         }
-        NeoForge.EVENT_BUS.post(new EncounterEvent.Started(enc));
         return enc;
     }
 
@@ -468,6 +467,11 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         BattleMapServices.movement().addBudget(player, p.speedBlocks());
         postActionSpent(player, "dash");
         return DashResult.DASHED;
+    }
+
+    /** Public API {@link EncounterEvent.Started}; the manager posts it once the encounter is registered (findable). */
+    void postStarted() {
+        NeoForge.EVENT_BUS.post(new EncounterEvent.Started(this));
     }
 
     /** Public API notification that the acting entity spent its action ({@link EncounterEvent.ActionSpent}). */
