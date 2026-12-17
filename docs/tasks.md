@@ -84,8 +84,9 @@ Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split:
 - [x] Step 3: delete the rules code from the engine (2026-12-16): rules/{sheet,combat,data}, dice except Rng/RollMode/
       SeededRng, server/{data,sheet}, CreatureData/PlayerSheets, StatBlockCombatantStats, data JSON and their tests.
       Engine: 83 JUnit, 56/56 GameTests; mobs now get vanilla speeds (zombie 25 ft), mob initiative bonus 0
-- [ ] Step 4 (ewd20, doing 2026-12-16): real-time dice attacks, character sheet, CombatantStatsEvent listener (soft dependency)
-- [ ] GameTest: a mob's attack cancelled through EncounterAttackEvent still ends its turn (untested)
+- [x] Step 4 (ewd20, 2026-12-16): real-time dice attacks, character sheet, CombatantStatsEvent listener (soft dependency)
+- [x] GameTest: a mob's missed attack still ends its turn — covered in ewd20 `JointEncounterGameTests` (D20 cancels the
+      damage event; the engine notes the attack first, EncounterManager.java:315)
 - [ ] Movement-spent API event (deferred from step 1; aggregate per turn, not per tick)
 - [ ] Flaky GameTests: encounterEndsWhenOnlyThirdPartyRemains (golem joins in a later round — check later, user
       2026-12-16); playerAttackStartsEncounterWithoutHit lost 1 HP once (suspect: zombie burning in daylight, unverified)

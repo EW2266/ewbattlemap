@@ -51,7 +51,9 @@ The rules mod's code is ours (written in this repo), so moving it is a copy + de
    Engine-API pieces (`StatBlockCombatantStats`, `StatBlockWiringGameTests`) were left out: they need the engine on
    the classpath and belong to step 4.
 3. ✅ (2026-12-16) Delete the D&D code from the engine; engine builds and passes alone (83 JUnit, 56/56 GameTests).
-4. Rules mod: real-time dice attacks + character sheet (the paused run-10 plan), then the engine integration.
+4. ✅ (2026-12-16, local in ewd20) Rules mod: real-time dice attacks + character sheet, then the engine integration
+   (CombatantStatsEvent listener, encounter lock for the sheet). D20 resolves hits on `LivingIncomingDamageEvent`, not
+   `EncounterAttackEvent`, so it works without the engine. Results: `ewd20/docs/step4-plan.md`.
 5. Rules mod: NeoOrigins integration — research NeoOrigins' **public** API/docs first (not its code), then power types.
 
 ## Rule changes (decided 2026-12-16)
