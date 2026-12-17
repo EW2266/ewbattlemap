@@ -1,6 +1,7 @@
 # Task board
 
-Status: todo / doing (agent) / review / done
+Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split: rules items moved to EW's D20
+(`~/ew-mods/ewd20/docs/tasks.md`) are struck through here; the engine's open work is in "Open (engine)" at the end.
 
 ## M0 — Project skeleton
 - [x] MDK 1.21.1 ModDevGradle template, modid `ewbattlemap`, package `io.github.ew2266.battlemap`
@@ -25,17 +26,18 @@ Status: todo / doing (agent) / review / done
 - [x] StatBlock gets a level (default 1, configurable later); level 1 max HP = vanilla max_health of the entity
 - [x] Mob passive Perception = 10 + WIS mod by default, data override; mob skills from data
 - [x] StatBlock setters for AC / speed / max HP (buffs, boss phases)
-- [ ] Conditions layer (incapacitated blocks legendary actions & reactions, paralyzed/unconscious auto-crit within 1 block,
-      exhaustion, knock-out at 1 HP)
-- [ ] Legendary actions vs pending resolutions: allow a boss's legendary-action projectile to hold the next turn
-- [ ] Group initiative: identical creatures share one roll (InitiativeOrder.addWithTotal already supports it; server groups by entity type)
-- [ ] Encounter RNG: fresh secure seed per encounter, logged; optional deterministic mode (world seed + counter)
+- [x] ~~Conditions layer (incapacitated blocks legendary actions & reactions, paralyzed/unconscious auto-crit within 1 block,
+      exhaustion, knock-out at 1 HP)~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`)
+- [ ] Legendary actions vs pending resolutions: allow a boss's legendary-action projectile to hold the next turn (engine side)
+- [x] Group initiative: identical creatures share one roll (CombatEncounter groups by entity type; checked 2026-12-16)
+- [x] Encounter RNG: fresh secure seed per encounter, logged (EncounterManager SEEDS; checked 2026-12-16)
+- [ ] Optional deterministic roll mode (world seed + encounter counter) for testing/tournaments
 - [ ] Jump cost value (placeholder 1.0 block) — decide in playtest
 
 ## M2c — Standard data (needs user decisions on HP scale + mob mapping)
 - [x] SRD 5.2.1 weapon + armor tables (drafts, awaiting user approval: docs/proposals/M2c-equipment.md) → data JSON (damage, properties, mastery, AC/Str/Stealth), cited to PDF lines
 - [x] Vanilla mob → stat block mapping, 50 files (drafts, awaiting user approval: docs/proposals/M2c-mobs.md) (SRD creatures where they exist, own blocks otherwise), user approves the list
-- [ ] Vanilla item → SRD weapon/armor mapping (swords, axes, bow, crossbow, trident, mace; leather…netherite armor, shield)
+- [x] ~~Vanilla item → SRD weapon/armor mapping~~ done in the weapon/armor data (tiers) → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`)
 
 ## M4 prep (when camera/UI work starts)
 - [x] Hot-reload dev loop, done differently: the game runs on Windows (Prism) on JBR 21 with `-XX:+AllowEnhancedClassRedefinition` + JDWP; `tools/hotswap.sh` swaps changed classes, `tools/deploy-prism.sh --launch` restarts into the world (WSLg runClient too slow to play)
@@ -51,25 +53,26 @@ Status: todo / doing (agent) / review / done
 - [x] Grid path finder matching the movement ledger (`rules/path`, 23 JUnit)
 - [x] Playtest 2 fixes: path-line freeze, line of sight for click attack/use, combat ends when no mob has aggro
 - [ ] Playtest 2 rest of the checklist (docs/playtest-2.md); camera pulled in under roofs (roof hiding later)
-- [ ] Character sheet screen
+- [x] ~~Character sheet screen~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`)
 
 ## M3 integration (lead)
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
 - [x] ModConfigSpec for encounter settings: `server/config/BattleMapServerConfig` (`config/ewbattlemap-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
 - [x] Mob movement limited to its stat block speed on its turn (walking mobs; held at the stop point, can still attack)
-- [ ] Fly/swim speeds as structured stat block fields, then limit flying/swimming mobs too (now unlimited)
+- [ ] Fly/swim speeds in the public API (CombatantStatsEvent), then limit flying/swimming mobs too (now unlimited)
 - [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
       (CreatureData service, variants, held-item speed), `server/data/equipment` (EquipmentRegistry, item → weapon/armor),
       `rules/data/equipment` (ArmorClassRule). Mob initiative bonus, DEX tie-break and speed now come from stat blocks.
-- [ ] Per-entity StatBlock storage for encounter participants (HP, legendary counters) — needed by attack resolution
-- [ ] Use attacks/weapons/AC in combat (attack rolls vs AC, damage dice) — data is loaded, nothing resolves it yet
-- [ ] Player AC from worn armor (EquipmentRegistry.armorFor) once players get character sheets
-- [ ] Group initiative uses the first member's bonus: slime/magma sizes share one entity type but have different stat blocks
+- [x] ~~Per-entity StatBlock storage for encounter participants (HP, legendary counters)~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`)
+- [x] ~~Use attacks/weapons/AC in combat (attack rolls vs AC, damage dice)~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`): step 4, real-time dice resolver
+- [x] ~~Player AC from worn armor~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`): step 4, player sheets
+- [ ] Group initiative uses the first member's bonus: slime/magma sizes share one entity type but get different
+      initiative bonuses from CombatantStatsEvent listeners (group by type + bonus?)
 - [x] Turn HUD (initiative list, your-turn panel), End turn (R) / Dash (G) keys, `/ewbattlemap dash`; server/sync + client/hud
 - [x] Client launch check: runClient under WSLg reaches the title screen, mod + HUD + keys register, no errors
       (software rendering only: llvmpipe; GALLIUM_DRIVER=d3d12 fails with GLXBadFBConfig — Windows instance is option B)
 - [x] Playtest fix: live hostility — passive/neutral mobs never start or keep combat (design.md)
-- [ ] **First client playtest (user)** — guide: docs/playtest-1.md (freeze visuals, movement lock/rubber-banding, HUD, keys)
+- [x] **First client playtest (user)** — guide: docs/playtest-1.md (fixes in commit "Run 8 + playtest 1 fixes")
 
 ## Split (docs/proposals/three-piece-split.md)
 - [x] Step 1: engine `api/` — CombatantStatsEvent (vanilla defaults: player 30 ft, mob speed from base movement_speed,
@@ -81,12 +84,27 @@ Status: todo / doing (agent) / review / done
 - [x] Step 3: delete the rules code from the engine (2026-12-16): rules/{sheet,combat,data}, dice except Rng/RollMode/
       SeededRng, server/{data,sheet}, CreatureData/PlayerSheets, StatBlockCombatantStats, data JSON and their tests.
       Engine: 83 JUnit, 56/56 GameTests; mobs now get vanilla speeds (zombie 25 ft), mob initiative bonus 0
-- [ ] Step 4 (ewd20): stat blocks as a CombatantStatsEvent listener (was StatBlockCombatantStats here), soft dependency
+- [ ] Step 4 (ewd20, doing 2026-12-16): real-time dice attacks, character sheet, CombatantStatsEvent listener (soft dependency)
 - [ ] GameTest: a mob's attack cancelled through EncounterAttackEvent still ends its turn (untested)
 - [ ] Movement-spent API event (deferred from step 1; aggregate per turn, not per tick)
 - [ ] Flaky GameTests: encounterEndsWhenOnlyThirdPartyRemains (golem joins in a later round — check later, user
       2026-12-16); playerAttackStartsEncounterWithoutHit lost 1 HP once (suspect: zombie burning in daylight, unverified)
 
 ## Late milestone (after basic view + attacks are done) — user decision 2026-12-16
-- [ ] Legendary action OPTIONS for Ender Dragon, Wither, Warden, Elder Guardian (counts already set: 3/3, 3/3,
-      2/2, 1/1). Lead must bring a proposal to the user at that point.
+- [x] ~~Legendary action OPTIONS for Ender Dragon, Wither, Warden, Elder Guardian~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`); the engine needs
+      turn hooks for them (legendary actions after other creatures' turns) when that work starts
+
+## Open (engine) — summary, 2026-12-16
+Release 0.1 (alpha):
+- [x] Release metadata: mods.toml description (no character sheet), authors, homepage + issue tracker URLs, SRD
+      credits; licence "MIT (code); CC-BY-4.0 (SRD 5.2.1 material)"
+- [ ] Logo (`logoFile` in mods.toml) — optional, needs art
+- [ ] Standalone playtest without EW's D20 (vanilla speeds: zombie 25 ft, spider 45 ft; initiative bonus 0) + rest of
+      docs/playtest-2.md; camera pulled in under roofs
+- [ ] Fix the two flaky GameTests (see Split)
+- [ ] Changelog + git tag v0.1.0
+Later:
+- Fly/swim movement limits; jump cost; deterministic roll mode; group initiative by type + bonus
+- Public API: movement-spent event, Action registry (design.md feature 3), KubeJS plugin; turn hooks for legendary
+  actions; legendary-action projectiles holding the next turn
+

@@ -15,7 +15,7 @@ loaderVersion="${loader_version_range}" #mandatory
 license="${mod_license}"
 
 # A URL to refer people to when problems occur with this mod
-#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
+issueTrackerURL="https://github.com/EW2266/ewbattlemap/issues" #optional
 
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
@@ -33,20 +33,20 @@ displayName="${mod_name}" #mandatory
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 
 # A URL for the "homepage" for this mod, displayed in the mod UI
-#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
+displayURL="https://github.com/EW2266/ewbattlemap" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
 #logoFile="examplemod.png" #optional
 
 # A text field displayed in the mod UI
-#credits="" #optional
+credits='''Turn rules (initiative, surprise, Dash) adapted from the System Reference Document 5.2.1 by Wizards of the Coast LLC (https://www.dndbeyond.com/srd), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).''' #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="EW2266"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Encounter-based turn combat: real-time exploration, turn-based fights with an action economy, top-down camera and character sheet.
+Real-time exploration with turn-based fights: when combat starts, everything in range freezes and takes turns in initiative order, with an action economy, movement limits and a top-down tactical camera. Combat damage stays vanilla. Other mods plug in through a public API; EW's D20 (optional) adds ability scores, Armor Class and dice attacks.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
