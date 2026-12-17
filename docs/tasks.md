@@ -61,7 +61,8 @@ Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split:
 - [x] Mob movement limited to its stat block speed on its turn (walking mobs; held at the stop point, can still attack)
 - [x] Fly/swim speeds in the public API (CombatantStatsEvent) and limits for flying/swimming mobs (2026-12-16; vex GameTest)
 - [x] Surprise detection at encounter start (2026-12-16; 4 GameTests; design.md "Surprise detection")
-- [ ] Watch in playtest: a zombie once did not attack on its second turn (60-tick limit) in the ewd20 joint test; unexplained
+- [x] Zombie not attacking on its second turn (2026-12-17): test bug, entities spawned inside the floor (y=1) lost line
+      of sight; regression test MobRepeatAttackGameTests (3 turns in a row). GameTest positions: floor y=1, stand at y=2
 - [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
       (CreatureData service, variants, held-item speed), `server/data/equipment` (EquipmentRegistry, item → weapon/armor),
       `rules/data/equipment` (ArmorClassRule). Mob initiative bonus, DEX tie-break and speed now come from stat blocks.

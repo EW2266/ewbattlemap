@@ -75,13 +75,13 @@ public final class SurpriseGameTests {
         String group = EncounterManager.TEST_TAG_PREFIX + name;
         ServerPlayer player = io.github.ew2266.battlemap.gametest.TestPlayers.survival(helper);
         player.addTag(group);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 1, 4));
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(5, 2, 4));
         zombie.targetSelector.removeAllGoals(g -> true); // keep the target the test sets (or none)
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)); // no sun burning
         zombie.addTag(group);
         face(zombie, zombieYaw);
         int playerX = zombieStarts ? 2 : 4;
-        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(playerX, 1, 4)));
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(playerX, 2, 4)));
         player.moveTo(pos.x, pos.y, pos.z, playerYaw, 0);
         face(player, playerYaw);
         if (zombieStarts) zombie.setTarget(player);

@@ -30,7 +30,7 @@ public final class FlyingMovementGameTests {
         for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(x, y, 2), Blocks.WATER);
         Mob vex = helper.spawnWithNoFreeWill(EntityType.VEX, new BlockPos(6, 2, 6));
         Mob bat = helper.spawnWithNoFreeWill(EntityType.BAT, new BlockPos(6, 3, 2));
-        Mob zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 1, 4));
+        Mob zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(6, 2, 4));
         Mob cod = helper.spawnWithNoFreeWill(EntityType.COD, new BlockPos(2, 2, 2));
         helper.runAfterDelay(2, () -> {
             helper.assertValueEqual(CombatEncounter.moveMode(vex), MoveMode.FLY, "vex flies");
@@ -65,7 +65,7 @@ public final class FlyingMovementGameTests {
             try {
                 Optional<CombatEncounter> found = EncounterManager.find(player);
                 if (found.isEmpty()) {
-                    if (helper.getTick() < 3) return;
+                    if (helper.getTick() < 40) return; // the vex may need a few ticks to pick its target
                     throw new IllegalStateException("survival player should be in an encounter");
                 }
                 CombatEncounter enc = found.get();
