@@ -8,19 +8,35 @@ import net.neoforged.bus.api.Event;
  * first; listeners overwrite what they know, in event priority order, so a later (lower priority) listener wins.
  * <p>
  * Vanilla defaults: initiative bonus 0, tie-breaker 0; speed = config {@code playerSpeedBlocks} × 5 ft for players,
- * and for mobs derived from the base {@code movement_speed} attribute (see {@code EncounterSettings}).
+ * and for mobs derived from the base {@code movement_speed} attribute (see {@code EncounterSettings}); fly and swim
+ * speeds from config ({@code mobFlySpeedFeet}, {@code mobSwimSpeedFeet}); surprised / initiative advantage as the engine
+ * detected them when the encounter started (always false for creatures joining later; see design.md "Surprise").
+ * The event is also posted at the start of each mob turn to read its speeds.
  */
 public final class CombatantStatsEvent extends Event {
     private final LivingEntity entity;
     private int initiativeBonus;
     private int tieBreaker;
     private int speedFeet;
+    private int flySpeedFeet;
+    private int swimSpeedFeet;
+    private boolean surprised;
+    private boolean initiativeAdvantage;
 
     public CombatantStatsEvent(LivingEntity entity, int initiativeBonus, int tieBreaker, int speedFeet) {
+        this(entity, initiativeBonus, tieBreaker, speedFeet, 0, 0, false, false);
+    }
+
+    public CombatantStatsEvent(LivingEntity entity, int initiativeBonus, int tieBreaker, int speedFeet, int flySpeedFeet,
+                               int swimSpeedFeet, boolean surprised, boolean initiativeAdvantage) {
         this.entity = entity;
         this.initiativeBonus = initiativeBonus;
         this.tieBreaker = tieBreaker;
         this.speedFeet = speedFeet;
+        this.flySpeedFeet = flySpeedFeet;
+        this.swimSpeedFeet = swimSpeedFeet;
+        this.surprised = surprised;
+        this.initiativeAdvantage = initiativeAdvantage;
     }
 
     public LivingEntity getEntity() { return entity; }
@@ -36,4 +52,20 @@ public final class CombatantStatsEvent extends Event {
     /** Movement per turn in feet (5 ft = 1 block). Clamped to at least 0. */
     public int getSpeedFeet() { return speedFeet; }
     public void setSpeedFeet(int feet) { this.speedFeet = Math.max(0, feet); }
+
+    /** Flying movement per turn in feet, used while the mob flies (players: unused). Clamped to at least 0. */
+    public int getFlySpeedFeet() { return flySpeedFeet; }
+    public void setFlySpeedFeet(int feet) { this.flySpeedFeet = Math.max(0, feet); }
+
+    /** Swimming movement per turn in feet, used while the mob swims (players: unused). Clamped to at least 0. */
+    public int getSwimSpeedFeet() { return swimSpeedFeet; }
+    public void setSwimSpeedFeet(int feet) { this.swimSpeedFeet = Math.max(0, feet); }
+
+    /** Surprised when the encounter started: Disadvantage on initiative (SRD 5.2.1), or a lost first turn (CLASSIC). */
+    public boolean isSurprised() { return surprised; }
+    public void setSurprised(boolean value) { this.surprised = value; }
+
+    /** Advantage on the initiative roll (default: Invisible when the encounter started, SRD 5.2.1 Invisible). */
+    public boolean hasInitiativeAdvantage() { return initiativeAdvantage; }
+    public void setInitiativeAdvantage(boolean value) { this.initiativeAdvantage = value; }
 }

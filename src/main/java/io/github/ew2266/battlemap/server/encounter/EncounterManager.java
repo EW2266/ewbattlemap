@@ -110,7 +110,7 @@ public final class EncounterManager {
         }
         Map<LivingEntity, Boolean> participants = gather(level, triggers, group);
         CombatEncounter enc = CombatEncounter.start(NEXT_ID.getAndIncrement(), SEEDS.nextLong(), level, group,
-            participants, lastTick);
+            participants, lastTick, triggers.get(0));
         ENCOUNTERS.add(enc);
         enc.postStarted(); // after registering, so BattleMapApi.encounterOf works inside listeners
         return Optional.of(enc);

@@ -31,6 +31,9 @@ public final class BattleMapServerConfig {
     private static final ModConfigSpec.IntValue PROJECTILE_MAX_FLIGHT;
     private static final ModConfigSpec.DoubleValue PLAYER_SPEED;
     private static final ModConfigSpec.IntValue MOB_BASE_SPEED;
+    private static final ModConfigSpec.IntValue MOB_FLY_SPEED;
+    private static final ModConfigSpec.IntValue MOB_SWIM_SPEED;
+    private static final ModConfigSpec.BooleanValue DETECT_SURPRISE;
     private static final ModConfigSpec.EnumValue<SurpriseRule> SURPRISE_RULE;
     private static final ModConfigSpec.BooleanValue PLAYER_ATTACK_SPENDS_ACTION;
 
@@ -59,6 +62,12 @@ public final class BattleMapServerConfig {
                 "other mobs scale with the square of their attribute (zombie 25 ft, spider 45 ft), rounded to 5 ft, 5..60 ft.",
                 "Used for mobs that no other mod gives a speed.")
             .defineInRange("mobBaseSpeedFeet", 30, 5, 120);
+        MOB_FLY_SPEED = b.comment("Fly speed in feet per turn of a flying mob (bat, phantom, ghast, bee, ...), unless another mod sets it.")
+            .defineInRange("mobFlySpeedFeet", 60, 5, 240);
+        MOB_SWIM_SPEED = b.comment("Swim speed in feet per turn of a mob while it swims (fish, squid, guardian, drowned in water, ...).")
+            .defineInRange("mobSwimSpeedFeet", 30, 5, 240);
+        DETECT_SURPRISE = b.comment("Mark creatures that haven't noticed the other side when a fight starts as surprised (see surpriseRule).")
+            .define("detectSurprise", true);
         SURPRISE_RULE = b.comment("DISADVANTAGE_ON_INITIATIVE (SRD 5.2.1, default) or CLASSIC (surprised creatures lose their first turn).")
             .defineEnum("surpriseRule", SurpriseRule.DEFAULT);
         PLAYER_ATTACK_SPENDS_ACTION = b.comment("A player's melee attack on their own turn spends their action.")
@@ -85,6 +94,9 @@ public final class BattleMapServerConfig {
         EncounterSettings.projectileMaxFlightTicks = PROJECTILE_MAX_FLIGHT.get();
         EncounterSettings.playerSpeedBlocks = PLAYER_SPEED.get();
         EncounterSettings.mobBaseSpeedFeet = MOB_BASE_SPEED.get();
+        EncounterSettings.mobFlySpeedFeet = MOB_FLY_SPEED.get();
+        EncounterSettings.mobSwimSpeedFeet = MOB_SWIM_SPEED.get();
+        EncounterSettings.detectSurprise = DETECT_SURPRISE.get();
         EncounterSettings.surpriseRule = SURPRISE_RULE.get();
         EncounterSettings.playerAttackSpendsAction = PLAYER_ATTACK_SPENDS_ACTION.get();
         BattleMapMod.LOGGER.info("Encounter config applied: radius {} blocks, surprise rule {}",

@@ -62,6 +62,18 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   surprised. Incapacitated at the roll → Disadvantage. Advantage and disadvantage cancel.
   The older SRD 5.1 rule (surprised creature loses its first turn) remains an opt-in config variant only.
   In v1, vanilla mobs never hide unless data marks them stealthy; players can ambush via Hide.
+- **Surprise detection (lead choice 2026-12-16, config `detectSurprise`; SRD 5.2.1 leaves "who is surprised" to the
+  GM):** at encounter start, the creature that started the fight is never surprised. A mob already targeting someone,
+  or hurt in the last 5 s, is aware. Anyone else is surprised unless they notice an opponent: not Invisible, in line of
+  sight and inside a 120° field of view (a sneaking player only within 2 blocks). Opponents: for a player the hostile
+  mobs, for a mob the players. Invisible at the start → Advantage on initiative. Creatures that join later are never
+  surprised. Group initiative uses the first creature of the type. `CombatantStatsEvent` carries both flags, so other
+  mods (e.g. Stealth checks) can override them. CLASSIC rule: a surprised mob stays frozen on its first turn; a
+  surprised player gets no movement.
+- **Fly / swim speeds (lead choice 2026-12-16, config `mobFlySpeedFeet` 60, `mobSwimSpeedFeet` 30, overridable via
+  `CombatantStatsEvent`):** one spent counter per turn; the limit is the speed for how the mob moves that tick (SRD 5.2.1
+  "Using different speeds"). Flying/swimming distance is 3D; when it runs out the mob is held in place (also in the
+  air). The Ender Dragon is not limited (its phase AI flies across the arena).
 - **Group initiative (SRD 5.2.1):** a group of identical creatures (same entity type) shares one Initiative roll.
 - **Projectiles land in their shooter's turn:** the turn waits until the projectile hits or stops; then the next
   turn starts. (Frozen state only applies between turns.)

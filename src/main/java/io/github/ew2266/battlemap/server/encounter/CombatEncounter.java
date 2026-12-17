@@ -1,6 +1,7 @@
 package io.github.ew2266.battlemap.server.encounter;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import javax.annotation.Nullable;
 import io.github.ew2266.battlemap.api.EncounterView;
 import io.github.ew2266.battlemap.api.event.CombatantStatsEvent;
 import io.github.ew2266.battlemap.api.event.EncounterEvent;
@@ -94,8 +95,14 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     private double mobBudget;
     private double mobLastX;
     private double mobLastZ;
+    private double mobLastY;
+    private double mobFlyBudget;
+    private double mobSwimBudget;
     private Vec3 mobAnchor;
+    /** The anchor holds all three axes (flying / swimming stop), not only the horizontal ones. */
+    private boolean mobAnchorFree;
     private boolean ended;
+    private final java.util.Set<UUID> surprised = new java.util.HashSet<>();
     private String endReason = "";
 
     private CombatEncounter(int id, long seed, ServerLevel level, String testGroup) {
@@ -110,7 +117,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
      * group initiative), freezes every non-player participant and locks every player until turns begin on the next tick.
      */
     static CombatEncounter start(int id, long seed, ServerLevel level, String testGroup,
-                                 Map<? extends LivingEntity, Boolean> participants, long now) {
+                                 Map<? extends LivingEntity, Boolean> participants, long now,
+                                 @Nullable LivingEntity initiator) {
         CombatEncounter enc = new CombatEncounter(id, seed, level, testGroup);
         enc.now = now;
         SeededRng rng = new SeededRng(seed);
@@ -120,7 +128,11 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         for (Map.Entry<? extends LivingEntity, Boolean> m : participants.entrySet()) {
             LivingEntity e = m.getKey();
             if (enc.members.containsKey(e.getUUID())) continue;
-            Participant p = participantOf(e);
+            Participant p = participantOf(e, surprisedAtStart(e, initiator, participants), e.isInvisible());
+            if (p.surprised()) {
+                enc.surprised.add(e.getUUID());
+                BattleMapMod.LOGGER.debug("Encounter #{}: {} is surprised", id, e.getName().getString());
+            }
             enc.members.put(e.getUUID(), e);
             if (m.getValue() && !p.isPlayer()) enc.hostiles.add(e.getUUID());
             list.add(p);
@@ -155,13 +167,68 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
      * 0), then {@link CombatantStatsEvent} listeners (public API) overwrite them. Public for GameTests.
      */
     public static Participant participantOf(Entity e) {
+        return participantOf(e, false, false);
+    }
+
+    /** As {@link #participantOf(Entity)}, with the surprise / initiative-advantage defaults detected at the start. */
+    public static Participant participantOf(Entity e, boolean surprised, boolean initiativeAdvantage) {
         boolean player = e instanceof ServerPlayer;
         if (!(e instanceof LivingEntity living)) {
             return new Participant(e.getUUID().toString(), 0, 0, player, EncounterSettings.playerSpeedBlocks, false);
         }
-        CombatantStatsEvent stats = NeoForge.EVENT_BUS.post(new CombatantStatsEvent(living, 0, 0, vanillaSpeedFeet(living)));
+        CombatantStatsEvent stats = statsOf(living, surprised, initiativeAdvantage);
         return new Participant(e.getUUID().toString(), stats.getInitiativeBonus(), stats.getTieBreaker(), player,
-            stats.getSpeedFeet() / 5.0, false);
+            stats.getSpeedFeet() / 5.0, stats.isSurprised(), stats.hasInitiativeAdvantage());
+    }
+
+    /** Posts {@link CombatantStatsEvent} with the vanilla defaults and returns it after the listeners ran. */
+    public static CombatantStatsEvent statsOf(LivingEntity living, boolean surprised, boolean initiativeAdvantage) {
+        return NeoForge.EVENT_BUS.post(new CombatantStatsEvent(living, 0, 0, vanillaSpeedFeet(living),
+            EncounterSettings.mobFlySpeedFeet, EncounterSettings.mobSwimSpeedFeet, surprised, initiativeAdvantage));
+    }
+
+    // ---------------------------------------------------------------- surprise detection
+
+    /** Half-angle of a creature's field of view for noticing someone (cos 60°): lead choice 2026-12-16. */
+    private static final double VIEW_COS = 0.5;
+    /** A mob hurt within this many ticks before the fight knows something is up. */
+    private static final int RECENTLY_HURT_TICKS = 100;
+
+    /**
+     * Whether {@code e} is surprised when the encounter starts (design.md "Surprise"; SRD 5.2.1 leaves who is surprised
+     * to the GM, this is the engine's default, config {@code detectSurprise}). The creature that started the fight is
+     * never surprised. A mob already targeting someone, or hurt in the last 5 s, is aware. Otherwise a creature is
+     * surprised unless it notices an opponent: one that is not Invisible, in its line of sight and inside its field of
+     * view (120°); a sneaking player is noticed only within 2 blocks. Opponents: for a player the hostile mobs, for a
+     * mob the players.
+     */
+    static boolean surprisedAtStart(LivingEntity e, @Nullable LivingEntity initiator, Map<? extends LivingEntity, Boolean> all) {
+        if (!EncounterSettings.detectSurprise || e == initiator) return false;
+        if (e instanceof net.minecraft.world.entity.Mob mob) {
+            if (mob.getTarget() != null) return false;
+            if (mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < RECENTLY_HURT_TICKS) {
+                return false;
+            }
+        }
+        boolean isPlayer = e instanceof ServerPlayer;
+        for (Map.Entry<? extends LivingEntity, Boolean> m : all.entrySet()) {
+            LivingEntity other = m.getKey();
+            if (other == e) continue;
+            boolean opponent = isPlayer ? !(other instanceof ServerPlayer) && m.getValue() : other instanceof ServerPlayer;
+            if (opponent && notices(e, other)) return false;
+        }
+        return true;
+    }
+
+    /** {@code watcher} notices {@code other}: visible, in line of sight and in its field of view. */
+    static boolean notices(LivingEntity watcher, LivingEntity other) {
+        if (other.isInvisible()) return false;
+        if (other.isShiftKeyDown() && watcher.distanceTo(other) > 2.0) return false;
+        if (!watcher.hasLineOfSight(other)) return false;
+        Vec3 look = watcher.getViewVector(1.0F);
+        Vec3 to = other.getEyePosition().subtract(watcher.getEyePosition());
+        double len = to.length();
+        return len < 1.0E-6 || look.dot(to) / len >= VIEW_COS;
     }
 
     /**
@@ -356,40 +423,82 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
      * Vertical motion (falling) is free. Flying and swimming mobs are not limited yet: the API has no
      * fly/swim speed yet, and land speed would pin them in place.
      */
+    /**
+     * Holds the acting mob to its speed. One spent counter for the turn; the limit is the speed for how the mob moves
+     * this tick (SRD 5.2.1 "Using different speeds": switching speeds subtracts the distance already moved). Walking:
+     * horizontal distance vs walking speed, held by a speed modifier. Flying / swimming: 3D distance vs fly / swim
+     * speed (CombatantStatsEvent; defaults mobFlySpeedFeet / mobSwimSpeedFeet), held in place by teleport each tick
+     * (flyers ignore movement_speed). The Ender Dragon is not limited (its phase AI moves across the whole arena).
+     */
     private void limitMobMovement() {
-        if (!(actor instanceof Mob mob) || mob.isPassenger() || isFlyingOrSwimming(mob)) return;
+        if (!(actor instanceof Mob mob) || mob.isPassenger() || mob instanceof EnderDragon) return;
+        MoveMode mode = moveMode(mob);
         if (mobAnchor != null) {
-            // Held by the speed modifier; this only undoes pushes (knockback, other mobs).
-            if (Math.hypot(mob.getX() - mobAnchor.x, mob.getZ() - mobAnchor.z) > 0.05) {
-                mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
+            if (!mobAnchorFree) {
+                // Held by the speed modifier; this only undoes pushes (knockback, other mobs).
+                if (Math.hypot(mob.getX() - mobAnchor.x, mob.getZ() - mobAnchor.z) > 0.05) {
+                    mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
+                }
+            } else if (mob.position().distanceTo(mobAnchor) > 0.05) {
+                mob.teleportTo(mobAnchor.x, mobAnchor.y, mobAnchor.z);
             }
+            if (mobAnchorFree) mob.setDeltaMovement(Vec3.ZERO);
             mob.getNavigation().stop();
             return;
         }
-        double step = Math.hypot(mob.getX() - mobLastX, mob.getZ() - mobLastZ);
+        double dx = mob.getX() - mobLastX, dy = mob.getY() - mobLastY, dz = mob.getZ() - mobLastZ;
+        double step = mode == MoveMode.WALK ? Math.hypot(dx, dz) : Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (step <= 0) return;
         if (step > MOB_TELEPORT_STEP) {
             // A teleport (enderman, chorus fruit), not walking: not counted, and never clamped into a wall.
-            mobLastX = mob.getX();
-            mobLastZ = mob.getZ();
+            rememberMobPosition(mob);
             return;
         }
-        double left = mobBudget - mobSpent;
+        double budget = switch (mode) {
+            case WALK -> mobBudget;
+            case FLY -> mobFlyBudget;
+            case SWIM -> mobSwimBudget;
+        };
+        double left = budget - mobSpent;
         if (step >= left) {
             // Stop exactly where the budget runs out on this tick's step.
             double f = Math.max(0, left) / step;
-            mobAnchor = new Vec3(mobLastX + (mob.getX() - mobLastX) * f, mob.getY(), mobLastZ + (mob.getZ() - mobLastZ) * f);
-            mobSpent = mobBudget;
-            mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
-            holdMob(mob);
+            mobSpent = Math.max(mobSpent, budget);
+            if (mode == MoveMode.WALK) {
+                mobAnchor = new Vec3(mobLastX + dx * f, mob.getY(), mobLastZ + dz * f);
+                mobAnchorFree = false;
+                mob.teleportTo(mobAnchor.x, mob.getY(), mobAnchor.z);
+                holdMob(mob);
+            } else {
+                mobAnchor = new Vec3(mobLastX + dx * f, mobLastY + dy * f, mobLastZ + dz * f);
+                mobAnchorFree = true;
+                mob.teleportTo(mobAnchor.x, mobAnchor.y, mobAnchor.z);
+                mob.setDeltaMovement(Vec3.ZERO);
+                holdMob(mob);
+            }
+            BattleMapMod.LOGGER.debug("Encounter #{}: {} out of {} movement ({} blocks)", id, mob.getName().getString(),
+                mode.name().toLowerCase(java.util.Locale.ROOT), String.format("%.2f", budget));
             return;
         }
         mobSpent += step;
+        rememberMobPosition(mob);
+    }
+
+    private void rememberMobPosition(Mob mob) {
         mobLastX = mob.getX();
+        mobLastY = mob.getY();
         mobLastZ = mob.getZ();
     }
 
-    /** −100% movement speed (transient, never saved) so the AI stops walking smoothly; it can still turn and attack. */
+    /** How the acting mob moves this tick. */
+    public enum MoveMode { WALK, FLY, SWIM }
+
+    public static MoveMode moveMode(Mob mob) {
+        if (mob.isInWater() && !mob.onGround() || mob.getNavigation() instanceof WaterBoundPathNavigation) return MoveMode.SWIM;
+        if (isFlyer(mob)) return MoveMode.FLY;
+        return MoveMode.WALK;
+    }
+
     private static void holdMob(Mob mob) {
         AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -413,11 +522,10 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
      * flyers use ground navigation (Ghast/Phantom extend FlyingMob; Vex, Blaze, Bat, EnderDragon: build/mcsrc
      * monster/*.java, ambient/Bat.java), so the type is checked as well as the navigation.
      */
-    private static boolean isFlyingOrSwimming(Mob mob) {
+    /** Mobs that fly (not counting a walking mob that is merely falling). */
+    private static boolean isFlyer(Mob mob) {
         return mob instanceof FlyingMob || mob instanceof FlyingAnimal || mob instanceof Vex || mob instanceof Blaze
-            || mob instanceof Bat || mob instanceof EnderDragon || mob instanceof WitherBoss
-            || mob.getNavigation() instanceof FlyingPathNavigation || mob.getNavigation() instanceof WaterBoundPathNavigation
-            || mob.isInWater() && !mob.onGround();
+            || mob instanceof Bat || mob instanceof WitherBoss || mob.getNavigation() instanceof FlyingPathNavigation;
     }
 
     /** Horizontal blocks the acting mob has walked this turn (0 when a player or nobody acts). */
@@ -430,6 +538,11 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             attackObserved = true;
             attackTick = now;
         }
+    }
+
+    /** Whether this creature was surprised when the encounter started (always false for later joiners). */
+    public boolean wasSurprised(Entity e) {
+        return surprised.contains(e.getUUID());
     }
 
     /** True if it is this entity's turn right now (a turn is in progress and it was not removed). */
@@ -495,8 +608,13 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         mobDone = false;
         attackObserved = false;
         if (actor == null) return;
+        boolean surprisedTurn = budget.isSurprised(); // CLASSIC surprise rule: the first turn is lost
+        if (surprisedTurn) {
+            announce(Component.empty().append(actor.getDisplayName()).append(" is surprised and loses this turn")
+                .withStyle(ChatFormatting.GRAY));
+        }
         if (actor instanceof ServerPlayer sp) {
-            BattleMapServices.movement().startTurn(sp, participant.speedBlocks());
+            BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks());
             sp.sendSystemMessage(Component.literal("Your turn! Press the End turn key (default R) or use /ewbattlemap endturn.")
                 .withStyle(ChatFormatting.GREEN));
             announceExcept(sp, Component.empty().append(sp.getDisplayName()).append("'s turn"));
@@ -504,10 +622,18 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             prevSwinging = actor instanceof LivingEntity l && l.swinging;
             mobSpent = 0;
             mobBudget = participant.speedBlocks();
+            if (actor instanceof LivingEntity living) {
+                CombatantStatsEvent stats = statsOf(living, false, false);
+                mobFlyBudget = stats.getFlySpeedFeet() / 5.0;
+                mobSwimBudget = stats.getSwimSpeedFeet() / 5.0;
+            }
             mobLastX = actor.getX();
+            mobLastY = actor.getY();
             mobLastZ = actor.getZ();
             mobAnchor = null;
-            BattleMapServices.freeze().unfreeze(level, List.of(actor));
+            mobAnchorFree = false;
+            mobDone = surprisedTurn;
+            if (!surprisedTurn) BattleMapServices.freeze().unfreeze(level, List.of(actor));
             announce(Component.empty().append(actor.getDisplayName()).append("'s turn"));
         }
         NeoForge.EVENT_BUS.post(new EncounterEvent.TurnStarted(this, actor));

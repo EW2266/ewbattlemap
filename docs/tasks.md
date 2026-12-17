@@ -59,7 +59,9 @@ Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split:
 - [x] End-to-end GameTest: survival player + zombie, real freeze + movement services, turn hand-off (gametest/integration)
 - [x] ModConfigSpec for encounter settings: `server/config/BattleMapServerConfig` (`config/ewbattlemap-server.toml`, per-world override in `<world>/serverconfig/`), copied into EncounterSettings on load/reload
 - [x] Mob movement limited to its stat block speed on its turn (walking mobs; held at the stop point, can still attack)
-- [ ] Fly/swim speeds in the public API (CombatantStatsEvent), then limit flying/swimming mobs too (now unlimited)
+- [x] Fly/swim speeds in the public API (CombatantStatsEvent) and limits for flying/swimming mobs (2026-12-16; vex GameTest)
+- [x] Surprise detection at encounter start (2026-12-16; 4 GameTests; design.md "Surprise detection")
+- [ ] Watch in playtest: a zombie once did not attack on its second turn (60-tick limit) in the ewd20 joint test; unexplained
 - [x] Stat block / weapon / armor JSON loaders (reload listeners, 97 + 11 + 9 files, 0 errors): `server/data/creature`
       (CreatureData service, variants, held-item speed), `server/data/equipment` (EquipmentRegistry, item → weapon/armor),
       `rules/data/equipment` (ArmorClassRule). Mob initiative bonus, DEX tie-break and speed now come from stat blocks.
@@ -106,7 +108,7 @@ Release 0.1 (alpha):
 - [x] CHANGELOG.md (0.1.0, Unreleased)
 - [ ] git tag v0.1.0 after the playtest
 Later:
-- Fly/swim movement limits; jump cost; deterministic roll mode; group initiative by type + bonus
+- Jump cost; deterministic roll mode; group initiative by type + bonus
 - Public API: movement-spent event, Action registry (design.md feature 3), KubeJS plugin; turn hooks for legendary
   actions; legendary-action projectiles holding the next turn
 

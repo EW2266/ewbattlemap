@@ -27,8 +27,13 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   60 seconds. A mob's AI runs only on its own turn, for up to 3 seconds (1 second for passive mobs), and the turn
   ends soon after the mob attacks.
 - **Movement limits.** Players cannot move more than their budget per turn and cannot move outside their turn.
+  Flying and swimming mobs are limited too (default fly speed 60 ft, swim speed 30 ft; the Ender Dragon is not
+  limited); switching between walking, flying and swimming shares one budget.
   Walking mobs stop when their speed runs out (taken from their vanilla movement speed, e.g. zombie 25 ft,
   spider 45 ft) and can still attack.
+- **Surprise.** A creature that hasn't noticed the other side when a fight starts is surprised: Disadvantage on its
+  initiative roll (SRD 5.2.1; the classic "lose the first turn" rule is a config option). Attack a mob from behind
+  to surprise it; a mob that ambushes you while you look away surprises you. Invisible creatures roll with Advantage.
 - **Dash.** Spends the action and adds your speed to this turn's movement again.
 - **Tactical camera.** A top-down camera that turns on when combat starts (configurable) and can be toggled any
   time. Scroll to zoom, drag to rotate, free mouse cursor and camera-relative WASD movement. Hover highlights the
@@ -40,11 +45,12 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - **Commands.** `/ewbattlemap endturn`, `/ewbattlemap dash`; for operators `/ewbattlemap encounter status`,
   `/ewbattlemap encounter end [id]` and `/ewbattlemap move ...` (debug).
 - **Server config** (`ewbattlemap-server.toml`, per world in `serverconfig/`): encounter radius, leave margin, turn
-  time limits, late-join scan interval, projectile flight limit, player speed, base mob speed, surprise rule, whether
+  time limits, late-join scan interval, projectile flight limit, player speed, base mob speed, fly and swim speed,
+  surprise detection and rule, whether
   a melee attack spends the action. **Client config**: auto camera in combat, camera pitch and distances, path
   preview.
 - **Public API for other mods** (NeoForge events in `io.github.ew2266.battlemap.api.event`): `CombatantStatsEvent`
-  (initiative bonus, tie-breaker, speed), `EncounterAttackEvent` (turn a hit into a miss or change the damage), and
+  (initiative bonus, tie-breaker, walk/fly/swim speed, surprised, initiative advantage), `EncounterAttackEvent` (turn a hit into a miss or change the damage), and
   encounter lifecycle events (started, ended, round and turn start/end, participant joined/left, action spent).
   `BattleMapApi` looks up the encounter of an entity as a read-only view.
 - **Optional EW's D20 support.** Install the separate EW's D20 mod for ability scores, character sheets, Armor Class,
@@ -52,10 +58,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - SRD 5.2.1 attribution (CC-BY-4.0) for the adapted turn rules.
 
 ### Known limitations
-- Flying and swimming mobs have no movement limit on their turn yet.
 - The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.
 - No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
-- Surprise is not detected yet: nobody starts a fight surprised. The surprise rule setting (SRD 5.2.1 disadvantage
-  on initiative, or the classic "lose the first turn" variant) is already in the config.
 - Reactions, opportunity attacks, Dodge and Disengage are not implemented.
 - Players in a fight cannot use wind charges, ender pearls or chorus fruit, or mount anything.

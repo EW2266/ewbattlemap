@@ -45,6 +45,12 @@ public final class EncounterSettings {
      * {@code CombatantStatsEvent} listener sets the speed. User decision 2026-12-16: mob speed from the vanilla attribute.
      */
     public static volatile int mobBaseSpeedFeet = 30;
+    /** {@code encounter.mobFlySpeedFeet}: default fly speed (feet per turn) of a flying mob; lead choice 2026-12-16. */
+    public static volatile int mobFlySpeedFeet = 60;
+    /** {@code encounter.mobSwimSpeedFeet}: default swim speed (feet per turn) of a swimming mob; lead choice 2026-12-16. */
+    public static volatile int mobSwimSpeedFeet = 30;
+    /** {@code encounter.detectSurprise}: mark creatures that haven't noticed the other side as surprised at the start. */
+    public static volatile boolean detectSurprise = true;
 
     /** {@code encounter.surpriseRule}: SRD 5.2.1 by default; CLASSIC is the opt-in variant. */
     public static volatile SurpriseRule surpriseRule = SurpriseRule.DEFAULT;
