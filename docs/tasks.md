@@ -75,7 +75,9 @@ Status: todo / doing (agent) / review / done
 - [x] Step 1: engine `api/` — CombatantStatsEvent (vanilla defaults: player 30 ft, mob speed from base movement_speed,
       initiative 0), EncounterAttackEvent, lifecycle events, BattleMapApi/EncounterView; stat blocks wired through the
       event (`StatBlockCombatantStats`); 4 GameTests (gametest/api). Config `mobSpeedBlocks` → `mobBaseSpeedFeet`.
-- [ ] Step 2: create ewd20 (ModDevGradle, NeoForge 1.21.1), copy rules code + data + tests, make it build
+- [x] Step 2: create ewd20 (ModDevGradle, NeoForge 1.21.1), copy rules code + data + tests, make it build
+      (2026-12-16: package `io.github.ew2266.d20`, data `data/ewd20/ewd20/`, 207 JUnit + 14 GameTests pass, data
+      byte-identical; `StatBlockCombatantStats` + `StatBlockWiringGameTests` stay here until the step 4 integration)
 - [ ] Step 3: delete the rules code from the engine. Seam check 2026-12-16: outside the moving packages, only
       `server/service/CreatureData` and `PlayerSheets` still import rules content — move them with step 2
 - [ ] GameTest: a mob's attack cancelled through EncounterAttackEvent still ends its turn (untested)
