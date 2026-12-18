@@ -30,4 +30,18 @@ public interface EncounterView {
 
     /** Initiative total of a member, if it is in the order. */
     Optional<Integer> initiativeOf(Entity entity);
+
+    /**
+     * True while {@code entity} is Dodging: it took the Dodge action (shield) on its turn, until the start of its next
+     * turn. The engine itself changes nothing for a Dodging creature; rules mods (EW's D20) give attacks against it
+     * Disadvantage (SRD 5.2.1 Dodge).
+     */
+    boolean isDodging(Entity entity);
+
+    /**
+     * True during {@code attacker}'s off-hand attack (the Bonus Action attack with the off-hand weapon). The engine runs
+     * it as a normal melee attack with the two hands swapped for that one hit, so the "main hand" is the off-hand
+     * weapon while this is true. Rules mods use it for the two-weapon fighting damage rule.
+     */
+    boolean isOffHandAttack(Entity attacker);
 }

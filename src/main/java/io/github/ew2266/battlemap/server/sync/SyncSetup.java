@@ -22,5 +22,13 @@ public final class SyncSetup {
         registrar.playToServer(TurnActionPayload.TYPE, TurnActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer sp) TurnActionHandler.handle(sp, payload.action());
         });
+        // Action bar (docs/proposals/action-bar.md).
+        registrar.playToClient(io.github.ew2266.battlemap.server.action.ActionBarPayload.TYPE,
+                io.github.ew2266.battlemap.server.action.ActionBarPayload.STREAM_CODEC,
+                (payload, context) -> io.github.ew2266.battlemap.server.action.SyncedActionBar.accept(payload));
+        registrar.playToServer(io.github.ew2266.battlemap.server.action.UseActionPayload.TYPE,
+                io.github.ew2266.battlemap.server.action.UseActionPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer sp) io.github.ew2266.battlemap.server.action.ActionHandler.handle(sp, payload);
+        });
     }
 }

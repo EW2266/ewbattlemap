@@ -540,7 +540,17 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         }
     }
 
-    /** Whether this creature was surprised when the encounter started (always false for later joiners). */
+    @Override
+    public boolean isDodging(Entity e) {
+        return false; // TODO W1: Dodge state (until the start of the creature's next turn)
+    }
+
+    @Override
+    public boolean isOffHandAttack(Entity attacker) {
+        return false; // TODO W1: true while the engine runs an off-hand attack (hands swapped for one hit)
+    }
+
+        /** Whether this creature was surprised when the encounter started (always false for later joiners). */
     public boolean wasSurprised(Entity e) {
         return surprised.contains(e.getUUID());
     }
