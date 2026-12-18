@@ -56,6 +56,12 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - **Optional EW's D20 support.** Install the separate EW's D20 mod for ability scores, character sheets, Armor Class,
   stat blocks and dice attacks. Battle Map works without it; combat damage is then vanilla.
 - SRD 5.2.1 attribution (CC-BY-4.0) for the adapted turn rules.
+- **Action bar.** On your turn the turn panel shows the actions your two hands allow: Attack, Shoot (bow, crossbow),
+  Throw (trident, snowball, egg, wind charge, splash potion), Use (eat, drink), Dodge (shield), Off-hand attack
+  (Bonus Action after Attack), Mace smash (leap down from a ledge), Dash and End turn. Click a button or press 1-9 in
+  the tactical view, then click a target; shots and throws are aimed for you. Click a hotbar slot to swap items.
+  API: `EncounterView#isDodging`, `#isOffHandAttack`, `OffHandAttackEvent`.
+- Shooting and throwing now use your action (first-person shots too); a Multishot crossbow uses it once.
 
 ### Known limitations
 - The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.

@@ -1,6 +1,8 @@
 package io.github.ew2266.battlemap.client.hud;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.server.action.ActionBarPayload;
+import io.github.ew2266.battlemap.server.action.SyncedActionBar;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import io.github.ew2266.battlemap.server.sync.TurnHudPayload;
@@ -56,9 +58,15 @@ public final class TurnHudLayer {
 
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
+            ActionBarHud.forget();
+            return;
+        }
         TurnHudPayload state = SyncedTurnState.current();
-        if (!state.inCombat()) return;
+        if (!state.inCombat()) {
+            ActionBarHud.forget();
+            return;
+        }
         try {
             renderInitiative(graphics, mc, state);
             renderTurnPanel(graphics, mc, state);
@@ -153,6 +161,7 @@ public final class TurnHudLayer {
     private static void renderTurnPanel(GuiGraphics g, Minecraft mc, TurnHudPayload state) {
         Font font = mc.font;
         List<Line> lines = new ArrayList<>();
+        ActionBarHud.Layout bar = ActionBarHud.Layout.EMPTY;
         if (state.myTurn()) {
             MutableComponent title = Component.translatable("ewbattlemap.hud.your_turn").withStyle(ChatFormatting.GREEN);
             int seconds = secondsLeft(mc, state);
@@ -175,8 +184,15 @@ public final class TurnHudLayer {
                 .append(slot("ewbattlemap.hud.bonus_action", state.bonusActionAvailable()));
             lines.add(new Line(budget, WHITE));
 
-            lines.add(new Line(Component.translatable("ewbattlemap.hud.keys",
-                TurnKeyBindings.END_TURN.getTranslatedKeyMessage(), TurnKeyBindings.DASH.getTranslatedKeyMessage()), GRAY));
+            List<ActionBarPayload.Entry> entries = SyncedActionBar.current().entries();
+            if (entries.isEmpty()) {
+                lines.add(new Line(Component.translatable("ewbattlemap.hud.keys",
+                    TurnKeyBindings.END_TURN.getTranslatedKeyMessage(), TurnKeyBindings.DASH.getTranslatedKeyMessage()), GRAY));
+            } else {
+                bar = ActionBarHud.layout(font, entries, g.guiWidth() - 2 * (PAD + 4));
+                Component hint = ActionBarHud.targetingHint();
+                if (hint != null) lines.add(new Line(hint, YELLOW));
+            }
         } else {
             TurnHudPayload.Entry current = null;
             for (TurnHudPayload.Entry e : state.entries()) if (e.current()) current = e;
@@ -186,14 +202,15 @@ public final class TurnHudLayer {
             lines.add(new Line(text, GRAY));
         }
 
-        int width = 0;
+        int width = bar.width();
         for (Line l : lines) width = Math.max(width, font.width(l.text()));
+        int barH = bar.height() > 0 ? bar.height() + PAD : 0;
         // Vanilla's action bar message sits at guiHeight - max(68, max(left, right) + 9), text from -4 to +5
         // (Gui.renderOverlayMessage). Stay above it so failure replies remain readable.
         int barsTop = Math.max(mc.gui.leftHeight, mc.gui.rightHeight);
         int actionBarY = g.guiHeight() - Math.max(68, barsTop + 9);
         int bottom = actionBarY - 4 - 4;
-        int top = bottom - lines.size() * LINE - 1;
+        int top = bottom - lines.size() * LINE - 1 - barH;
         int cx = g.guiWidth() / 2;
         g.fill(cx - width / 2 - PAD, top - PAD, cx + (width + 1) / 2 + PAD, bottom + PAD - 2, BG);
         int y = top;
@@ -201,10 +218,19 @@ public final class TurnHudLayer {
             g.drawString(font, l.text(), cx - font.width(l.text()) / 2, y, l.color());
             y += LINE;
         }
+        if (bar.height() > 0) {
+            ActionBarHud.setPanel(cx - width / 2 - PAD, top - PAD, cx + (width + 1) / 2 + PAD, bottom + PAD - 2);
+            int hovered = ActionBarHud.render(g, mc, bar, cx - bar.width() / 2, y + PAD - 1);
+            ActionBarHud.renderTooltip(g, mc, bar, hovered);
+        } else {
+            ActionBarHud.forget();
+        }
     }
 
     private static Component slot(String key, boolean available) {
-        return Component.translatable(key).append(" ")
+        ChatFormatting labelColor = "ewbattlemap.hud.bonus_action".equals(key) ? ChatFormatting.AQUA : ChatFormatting.GOLD;
+        // Label colours match the cost strip on the action bar buttons (ActionBarHud).
+        return Component.translatable(key).withStyle(labelColor).append(" ")
             .append(Component.literal(available ? "●" : "○")
                 .withStyle(available ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
     }

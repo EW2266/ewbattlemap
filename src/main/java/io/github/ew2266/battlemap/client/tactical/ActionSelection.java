@@ -1,0 +1,199 @@
+package io.github.ew2266.battlemap.client.tactical;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.client.camera.TacticalCameraEvents;
+import io.github.ew2266.battlemap.client.hud.ActionBarHud;
+import io.github.ew2266.battlemap.server.action.ActionBarPayload;
+import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.SyncedActionBar;
+import io.github.ew2266.battlemap.server.action.UseActionPayload;
+import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * The action picked on the action bar (docs/proposals/action-bar.md, plan decision 2). Client thread only.
+ * <ul>
+ *   <li>Picking: click a bar button (tactical view, or with chat open), or keys 1-9 (the hotbar keys) in the tactical
+ *       view on my turn; the hotbar keys are consumed then (ClientTickEvent.Pre fires before
+ *       Minecraft.handleKeybinds: Minecraft.java L1799 vs L1849).</li>
+ *   <li>SELF/NONE actions are sent at once. CREATURE/CREATURE_OR_BLOCK actions enter targeting: the next left click
+ *       in the tactical view picks the target ({@link TacticalInteraction}); right click or Esc cancels.</li>
+ *   <li>The selection is kept as (kind, off hand), looked up again in the synced bar every tick, and dropped when the
+ *       entry vanishes or is disabled, the turn ends, the tactical view closes or a screen other than chat opens.</li>
+ * </ul>
+ */
+@EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+public final class ActionSelection {
+    /** The picked action waiting for a target. */
+    public record Selected(ActionKind kind, boolean offHand) {
+        boolean matches(ActionBarPayload.Entry e) {
+            return e.kind() == kind && e.offHand() == offHand;
+        }
+    }
+
+    private static Selected selected;
+    /** Esc was swallowed this key press: undo the sound pause pauseGame does after the cancelled setScreen. */
+    private static boolean resumeSoundAfterEsc;
+
+    private ActionSelection() { }
+
+    /** The action waiting for a target, or null. */
+    public static Selected selected() {
+        return selected;
+    }
+
+    public static boolean isSelected(ActionBarPayload.Entry e) {
+        Selected s = selected;
+        return s != null && s.matches(e);
+    }
+
+    public static void cancel() {
+        selected = null;
+    }
+
+    /** Bar keys and clicks are live: in combat, my turn, bar not empty. */
+    public static boolean barLive() {
+        return SyncedTurnState.inCombat() && SyncedTurnState.current().myTurn()
+            && !SyncedActionBar.current().entries().isEmpty();
+    }
+
+    /** Button {@code index} of the synced bar was clicked or its key pressed. */
+    public static void pick(int index) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        List<ActionBarPayload.Entry> entries = SyncedActionBar.current().entries();
+        if (player == null || index < 0 || index >= entries.size() || !barLive()) return;
+        ActionBarPayload.Entry e = entries.get(index);
+        if (selected != null && selected.matches(e)) { // same button again: deselect
+            selected = null;
+            return;
+        }
+        if (!e.enabled()) {
+            Component reason = e.reason() == null || e.reason().getString().isEmpty()
+                ? Component.translatable("ewbattlemap.actionbar.unavailable") : e.reason();
+            player.displayClientMessage(reason, true);
+            return;
+        }
+        switch (e.kind().target()) {
+            case SELF, NONE -> {
+                selected = null;
+                send(e.kind(), e.offHand(), UseActionPayload.NO_ENTITY, Optional.empty());
+            }
+            case CREATURE, CREATURE_OR_BLOCK -> {
+                if (!TacticalState.cameraActive) {
+                    // Only reachable with chat open in first person: no target picking there.
+                    player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.need_tactical",
+                        TacticalCameraEvents.TOGGLE.getTranslatedKeyMessage()), true);
+                    return;
+                }
+                TacticalInteraction.stop(); // a walk in progress would otherwise end in its old attack/use
+                selected = new Selected(e.kind(), e.offHand());
+            }
+        }
+    }
+
+    /** Sends the action to the server (it checks everything again). */
+    static void send(ActionKind kind, boolean offHand, int entityId, Optional<BlockPos> block) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientPacketListener connection = mc.getConnection();
+        if (mc.player == null || connection == null) return;
+        if (!connection.hasChannel(UseActionPayload.TYPE)) return; // server without the mod
+        PacketDistributor.sendToServer(new UseActionPayload(kind, offHand, entityId, block));
+    }
+
+    // ---- events -----------------------------------------------------------------------------------------------
+
+    /** Pre: before handleKeybinds (Minecraft.java L1799 / L1849), so the hotbar keys are ours this tick. */
+    @SubscribeEvent
+    public static void onClientTickPre(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null || mc.getOverlay() != null) return;
+        if (!TacticalState.cameraActive || !barLive()) return;
+        KeyMapping[] keys = mc.options.keyHotbarSlots;
+        for (int i = 0; i < keys.length; i++) {
+            boolean pressed = false;
+            while (keys[i].consumeClick()) pressed = true;
+            if (pressed) pick(i);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClientTickPost(ClientTickEvent.Post event) {
+        if (selected == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !TacticalState.cameraActive || !barLive()
+            || (mc.screen != null && !(mc.screen instanceof ChatScreen))) {
+            selected = null;
+            return;
+        }
+        for (ActionBarPayload.Entry e : SyncedActionBar.current().entries()) {
+            if (selected.matches(e)) {
+                if (!e.enabled()) selected = null;
+                return;
+            }
+        }
+        selected = null; // hands changed: the entry is gone
+    }
+
+    /**
+     * Esc while targeting cancels the targeting instead of opening the pause menu. Esc calls Minecraft.pauseGame
+     * directly (KeyboardHandler.java L460-461), before any key event (L485), so the PauseScreen opening is cancelled
+     * (ScreenEvent.Opening is posted in setScreen, Minecraft.java L1043-1045). Only when Esc is physically down:
+     * losing window focus also pauses (GameRenderer.java L1009).
+     */
+    @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        if (selected == null || !(event.getNewScreen() instanceof PauseScreen) || event.getCurrentScreen() != null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_ESCAPE)) return;
+        event.setCanceled(true);
+        selected = null;
+        resumeSoundAfterEsc = true;
+    }
+
+    /** Posted after pauseGame returned (KeyboardHandler.java L485): pauseGame pauses sounds in singleplayer even when
+     * the screen was refused (Minecraft.java L1624-1625); resume them. */
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key event) {
+        if (!resumeSoundAfterEsc) return;
+        resumeSoundAfterEsc = false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) mc.getSoundManager().resume();
+    }
+
+    /** With chat open the cursor is free in any view: bar buttons are clickable there too. */
+    @SubscribeEvent
+    public static void onChatClick(ScreenEvent.MouseButtonPressed.Pre event) {
+        if (!(event.getScreen() instanceof ChatScreen) || event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
+        int index = ActionBarHud.buttonAt(event.getMouseX(), event.getMouseY());
+        if (index < 0) return;
+        event.setCanceled(true);
+        pick(index);
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        selected = null;
+        resumeSoundAfterEsc = false;
+        SyncedActionBar.accept(ActionBarPayload.EMPTY);
+    }
+}

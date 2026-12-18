@@ -11,6 +11,8 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -45,6 +47,30 @@ public final class EncounterEvents {
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || event.loadedFromDisk()) return;
         if (event.getEntity() instanceof Projectile projectile && EncounterManager.onProjectileSpawn(projectile)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Eating / drinking (the action bar's Use) is refused off-turn and without an action left. */
+    @SubscribeEvent
+    public static void onItemUseStart(LivingEntityUseItemEvent.Start event) {
+        if (event.getEntity().level().isClientSide()) return;
+        if (EncounterManager.onItemUseStart(event.getEntity(), event.getItem())) event.setCanceled(true);
+    }
+
+    /** A finished eat / drink spends the action. LOWEST: after other listeners changed the result. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity().level().isClientSide()) return;
+        EncounterManager.onItemUseFinish(event.getEntity(), event.getItem());
+    }
+
+    /** First-person shots and throws in combat need the player's turn and action (before ammo is used). */
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (EncounterManager.onRightClickItem(player, event.getItemStack())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
             event.setCanceled(true);
         }
     }

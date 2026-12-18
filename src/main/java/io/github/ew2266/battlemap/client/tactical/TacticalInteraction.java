@@ -1,6 +1,9 @@
 package io.github.ew2266.battlemap.client.tactical;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.client.hud.ActionBarHud;
+import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.rules.path.Cell;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
@@ -8,6 +11,7 @@ import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import io.github.ew2266.battlemap.tactical.LevelGridWorld;
 import io.github.ew2266.battlemap.tactical.TacticalBlocks;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,20 +67,35 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || mc.gameMode == null) return;
+        // HUD first: the cursor is over a hotbar slot or an action bar button (no walking is cancelled by these).
+        double[] mouse = ActionBarHud.mouseGui(mc);
+        if (mouse != null) {
+            int slot = ActionBarHud.hotbarSlotAt(mouse[0], mouse[1]);
+            if (slot >= 0) {
+                selectHotbarSlot(player, slot);
+                return;
+            }
+            int button = ActionBarHud.buttonAt(mouse[0], mouse[1]);
+            if (button >= 0) {
+                ActionSelection.pick(button);
+                return;
+            }
+            if (ActionBarHud.overPanel(mouse[0], mouse[1])) return;
+        }
         stop();
         if (SyncedTurnState.inCombat() && !SyncedTurnState.current().myTurn()) {
             message(player, "message.ewbattlemap.tactical.not_your_turn", "Not your turn");
             return;
         }
         HoverTarget target = TacticalHover.resolveNow(mc);
+        ActionSelection.Selected selected = ActionSelection.selected();
+        if (selected != null) {
+            targetClick(mc, player, selected, target);
+            return;
+        }
         if (target == null) return;
         switch (target.kind()) {
-            case ENTITY -> {
-                if (target.inReach()) attack(mc, player, target.entity());
-                else if (target.path() != null && fitsThisTurn(target.path())) start(target.path(), target.entity(), null);
-                else if (target.path() != null) message(player, "message.ewbattlemap.tactical.not_this_turn", "Can't reach this turn");
-                else message(player, "message.ewbattlemap.tactical.no_path", "Can't get there");
-            }
+            case ENTITY -> entityClick(mc, player, target);
             case BLOCK -> {
                 if (target.inReach()) use(mc, player, target.blockHit());
                 else if (target.path() != null && fitsThisTurn(target.path())) start(target.path(), null, target.blockHit());
@@ -90,6 +109,56 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         }
     }
 
+    /** Walk into reach and attack (or attack at once): today's click-a-mob path, also ATTACK from the bar. */
+    private static void entityClick(Minecraft mc, LocalPlayer player, HoverTarget target) {
+        if (target.inReach()) attack(mc, player, target.entity());
+        else if (target.path() != null && fitsThisTurn(target.path())) start(target.path(), target.entity(), null);
+        else if (target.path() != null) message(player, "message.ewbattlemap.tactical.not_this_turn", "Can't reach this turn");
+        else message(player, "message.ewbattlemap.tactical.no_path", "Can't get there");
+    }
+
+    /**
+     * A left click while a bar action waits for its target. ATTACK uses the walk-then-vanilla-attack path (plan
+     * decision 1); the others send {@link UseActionPayload} with the creature (or, for CREATURE_OR_BLOCK, the block
+     * under the cursor). The server checks range, line of sight, hands and cost again.
+     */
+    private static void targetClick(Minecraft mc, LocalPlayer player, ActionSelection.Selected selected, HoverTarget target) {
+        if (target != null && target.kind() == HoverTarget.Kind.ENTITY) {
+            ActionSelection.cancel();
+            if (selected.kind() == ActionKind.ATTACK) {
+                entityClick(mc, player, target);
+            } else {
+                face(player, target.entity().getBoundingBox().getCenter());
+                ActionSelection.send(selected.kind(), selected.offHand(), target.entity().getId(), Optional.empty());
+            }
+            TacticalHover.invalidate();
+            return;
+        }
+        if (selected.kind().target() == ActionKind.Target.CREATURE_OR_BLOCK) {
+            BlockPos pos = TacticalHover.blockUnderCursor(mc);
+            if (pos != null) {
+                ActionSelection.cancel();
+                face(player, Vec3.atCenterOf(pos));
+                ActionSelection.send(selected.kind(), selected.offHand(), UseActionPayload.NO_ENTITY, Optional.of(pos));
+                return;
+            }
+            player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.pick_target"), true);
+            return;
+        }
+        player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.pick_creature"), true);
+    }
+
+    /**
+     * Clicking a hotbar slot swaps the held item (plan decision 2; free, user decision). Same as the vanilla hotbar
+     * keys (Minecraft.handleKeybinds, Minecraft.java L1956-1959): only {@code selected} changes;
+     * MultiPlayerGameMode.tick (L278-279) sends ServerboundSetCarriedItemPacket through ensureHasSentCarriedItem
+     * (L292-297). Sending the packet by hand would leave its carriedIndex stale and send twice.
+     */
+    private static void selectHotbarSlot(LocalPlayer player, int slot) {
+        if (player.isSpectator() || slot < 0 || slot >= 9) return;
+        player.getInventory().selected = slot;
+    }
+
     /** In combat, walking to attack/use must fit the movement left this turn (user decision 2026-12-16). */
     private static boolean fitsThisTurn(PathResult path) {
         return path.cost() <= TacticalHover.budget() + 1.0E-6;
@@ -98,6 +167,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
     @Override
     public void rightClick() {
         stop();
+        ActionSelection.cancel();
     }
 
     // ---- path following ---------------------------------------------------------------------------------------

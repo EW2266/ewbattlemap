@@ -1,5 +1,6 @@
 package io.github.ew2266.battlemap.client.tactical;
 
+import io.github.ew2266.battlemap.client.hud.ActionBarHud;
 import io.github.ew2266.battlemap.rules.path.Cell;
 import io.github.ew2266.battlemap.rules.path.PathFinder;
 import io.github.ew2266.battlemap.rules.path.PathOptions;
@@ -103,6 +104,13 @@ final class TacticalHover {
             currentKey = null;
             return;
         }
+        double[] mouse = ActionBarHud.mouseGui(mc);
+        if (mouse != null && (ActionBarHud.overPanel(mouse[0], mouse[1]) || ActionBarHud.hotbarSlotAt(mouse[0], mouse[1]) >= 0)) {
+            // The cursor is on the HUD (action bar panel, hotbar): a click there doesn't reach the world.
+            current = null;
+            currentKey = null;
+            return;
+        }
         try {
             if (System.nanoTime() - cacheBorn > CACHE_NANOS) invalidate();
             HoverTarget raw = pick(level, player, origin, dir);
@@ -143,6 +151,20 @@ final class TacticalHover {
         currentKey = null;
         update(mc);
         return current;
+    }
+
+    /** The block under the cursor (any solid outline, not only interactable ones), or null: a throw target. */
+    static BlockPos blockUnderCursor(Minecraft mc) {
+        Vec3 origin = TacticalState.cursorRayOrigin;
+        Vec3 dir = TacticalState.cursorRayDirection;
+        if (mc.level == null || mc.player == null || origin == null || dir == null) return null;
+        double[] mouse = ActionBarHud.mouseGui(mc);
+        if (mouse != null && (ActionBarHud.overPanel(mouse[0], mouse[1]) || ActionBarHud.hotbarSlotAt(mouse[0], mouse[1]) >= 0)) {
+            return null;
+        }
+        BlockHitResult hit = mc.level.clip(new ClipContext(origin, origin.add(dir.normalize().scale(MAX_RAY)),
+            ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+        return hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
     }
 
     // ---- picking ----------------------------------------------------------------------------------------------

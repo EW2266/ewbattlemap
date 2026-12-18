@@ -108,6 +108,11 @@ Release 0.1 (alpha):
 - [x] Fix the two flaky GameTests (2026-12-16; 6 runs in a row 56/56)
 - [x] CHANGELOG.md (0.1.0, Unreleased)
 - [ ] git tag v0.1.0 after the playtest
+- [x] Action bar (2026-12-18, docs/proposals/action-bar.md + action-bar-plan.md): server, client, D20 rules;
+      engine 69 GameTests, D20 51. Playtest pending (W2's checklist in the plan).
+- [ ] Action bar follow-ups: mace leap charged as straight-line distance (MovementGate has no direct spend); ender
+      pearl and totem not offered; first-person wind charges still blocked in combat; ranged shots don't unlock the
+      off-hand attack (SRD: Attack action only, fine); flaky `vexFliesOnlyItsFlySpeed` (1 in ~4 runs)
 Later:
 - Jump cost; deterministic roll mode; group initiative by type + bonus
 - Public API: movement-spent event, Action registry (design.md feature 3), KubeJS plugin; turn hooks for legendary

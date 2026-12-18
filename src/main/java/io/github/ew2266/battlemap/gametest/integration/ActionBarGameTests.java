@@ -1,0 +1,350 @@
+package io.github.ew2266.battlemap.gametest.integration;
+
+import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.api.event.EncounterAttackEvent;
+import io.github.ew2266.battlemap.gametest.TestPlayers;
+import io.github.ew2266.battlemap.server.action.ActionBar;
+import io.github.ew2266.battlemap.server.action.ActionBarPayload;
+import io.github.ew2266.battlemap.server.action.ActionHandler;
+import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.MeleeActions;
+import io.github.ew2266.battlemap.server.action.UseActionPayload;
+import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
+import io.github.ew2266.battlemap.server.encounter.EncounterManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The action bar's server side (docs/proposals/action-bar.md, action-bar-plan.md): bar entries from the hands, shots
+ * spend the action (Multishot once), Dodge lasts until the next turn, off-hand attack after Attack with the off-hand
+ * weapon's damage, mace smash bonus from the drop.
+ * <p>
+ * The target is a zombie without AI that targets the player (keeps the fight going; on its turn it does nothing and
+ * the turn ends at the mob tick limit). Hits on it are recorded through {@link EncounterAttackEvent} (amount before
+ * armor) and cancelled, so it never dies and no invulnerability frames get in the way. Players and mobs stand at
+ * relative y=2 (arena floor at y=1).
+ */
+@GameTestHolder(BattleMapMod.MODID)
+@PrefixGameTestTemplate(false)
+public final class ActionBarGameTests {
+    /** Hits on entities with this tag are recorded in {@link #HITS} and cancelled. */
+    static final String CAPTURE_TAG = "ewbattlemap.actionbar.capture";
+    static final Map<UUID, List<Float>> HITS = new ConcurrentHashMap<>();
+    private static final float EPS = 1.0E-3F;
+
+    private ActionBarGameTests() { }
+
+    /** Logic run every tick once the encounter is running; returns true when the test passed. */
+    private interface TurnLogic {
+        boolean tick(CombatEncounter enc, boolean acting, int playerTurn, boolean firstTickOfTurn);
+    }
+
+    // ---------------------------------------------------------------- tests
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
+    public static void barEntriesFollowTheHands(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "bar", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "bar", new BlockPos(6, 2, 4), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        player.getInventory().add(new ItemStack(Items.ARROW, 16));
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            ActionBarPayload bar = ActionBar.build(enc, player);
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.SHOOT, ActionKind.DODGE, ActionKind.DASH,
+                ActionKind.END_TURN), "bow + shield");
+            helper.assertTrue(bar.entries().get(1).enabled() && !bar.entries().get(1).offHand(), "shoot from the main hand");
+            helper.assertTrue(bar.entries().get(2).offHand(), "dodge from the off-hand shield");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_AXE));
+            bar = ActionBar.build(enc, player);
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.OFFHAND_ATTACK, ActionKind.DASH,
+                ActionKind.END_TURN), "sword + axe");
+            helper.assertFalse(bar.entries().get(1).enabled(), "off-hand attack needs the Attack action first");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.MACE));
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SNOWBALL, 4));
+            bar = ActionBar.build(enc, player);
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.MACE_SMASH, ActionKind.THROW,
+                ActionKind.DASH, ActionKind.END_TURN), "mace + snowball");
+            helper.assertFalse(bar.entries().get(1).enabled(), "no creature below: no smash");
+            helper.assertTrue(bar.entries().get(2).offHand(), "throw from the off hand");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BREAD));
+            bar = ActionBar.build(enc, player);
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.USE, ActionKind.DASH, ActionKind.END_TURN),
+                "empty hand + bread");
+
+            helper.assertTrue(enc.requestEndTurn(player) == CombatEncounter.EndTurnResult.ENDED, "end turn");
+            helper.assertTrue(ActionBar.build(enc, player).entries().isEmpty(), "no bar off your turn");
+            return true;
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
+    public static void shotSpendsTheActionAndASecondIsRefused(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "shoot", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "shoot", new BlockPos(6, 2, 4), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        player.getInventory().add(new ItemStack(Items.ARROW, 16));
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            UseActionPayload shot = new UseActionPayload(ActionKind.SHOOT, false, zombie.getId(), Optional.empty());
+            helper.assertTrue(ActionHandler.handle(player, shot), "first shot should fire");
+            helper.assertFalse(enc.hasActionLeft(player), "the shot spends the action");
+            helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 15, "one arrow used");
+            helper.assertValueEqual(enc.pendingCount(), 1, "one arrow in flight");
+            helper.assertFalse(ActionHandler.handle(player, shot), "second shot must be refused");
+            helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 15, "no arrow used by the refused shot");
+            return true;
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
+    public static void multishotSpendsOneAction(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "multishot", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "multishot", new BlockPos(6, 2, 4), player);
+        ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+        crossbow.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+            .getHolderOrThrow(Enchantments.MULTISHOT), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, crossbow);
+        player.getInventory().add(new ItemStack(Items.ARROW, 16));
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            UseActionPayload shot = new UseActionPayload(ActionKind.SHOOT, false, zombie.getId(), Optional.empty());
+            helper.assertTrue(ActionHandler.handle(player, shot), "the crossbow should load and fire");
+            helper.assertValueEqual(enc.pendingCount(), 3, "Multishot fires three arrows");
+            helper.assertFalse(enc.hasActionLeft(player), "the volley spends the action");
+            helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 15, "Multishot uses one arrow");
+            helper.assertFalse(ActionHandler.handle(player, shot), "no second volley");
+            return true;
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void dodgeLastsUntilTheNextTurn(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "dodge", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "dodge", new BlockPos(6, 2, 4), player);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        boolean[] seenDodgingOffTurn = {false};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (turn == 0) return false; // before the player's first turn
+            if (turn == 1 && acting) {
+                if (!first) return false;
+                helper.assertFalse(enc.isDodging(player), "not dodging before the action");
+                UseActionPayload dodge = new UseActionPayload(ActionKind.DODGE, true, UseActionPayload.NO_ENTITY, Optional.empty());
+                helper.assertTrue(ActionHandler.handle(player, dodge), "dodge with the off-hand shield");
+                helper.assertTrue(enc.isDodging(player), "dodging after the action");
+                helper.assertFalse(enc.hasActionLeft(player), "dodge spends the action");
+                helper.assertFalse(ActionHandler.handle(player, dodge), "no second dodge");
+                helper.assertTrue(enc.requestEndTurn(player) == CombatEncounter.EndTurnResult.ENDED, "end turn");
+                return false;
+            }
+            if (turn == 1) {
+                helper.assertTrue(enc.isDodging(player), "still dodging on the zombie's turn");
+                if (enc.isActing(zombie)) seenDodgingOffTurn[0] = true;
+                return false;
+            }
+            helper.assertTrue(seenDodgingOffTurn[0], "the zombie's turn should have come between");
+            helper.assertFalse(enc.isDodging(player), "dodge ends when the player's next turn starts");
+            return true;
+        });
+    }
+
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
+    public static void offHandAttackAfterAttackUsesTheOffHandWeapon(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "offhand", new BlockPos(3, 2, 4));
+        Zombie zombie = zombie(helper, "offhand", new BlockPos(4, 2, 4), player);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);   // 1 + 5 attack damage
+        ItemStack axe = new ItemStack(Items.DIAMOND_AXE);    // 1 + 8 attack damage
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        player.setItemInHand(InteractionHand.OFF_HAND, axe);
+        MeleeActions.refreshMainHandModifiers(player, ItemStack.EMPTY, sword); // mock players never tick
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            List<Float> hits = HITS.computeIfAbsent(zombie.getUUID(), k -> new ArrayList<>());
+            UseActionPayload off = new UseActionPayload(ActionKind.OFFHAND_ATTACK, true, zombie.getId(), Optional.empty());
+            helper.assertFalse(ActionHandler.handle(player, off), "off-hand attack needs the Attack action first");
+            helper.assertTrue(hits.isEmpty(), "the refused off-hand attack must not hit");
+
+            fullStrength(player);
+            player.attack(zombie); // the Attack action (as the vanilla attack packet)
+            helper.assertValueEqual(hits.size(), 1, "main-hand hit");
+            helper.assertTrue(Math.abs(hits.get(0) - 6.0F) < EPS, "iron sword hit should deal 6, got " + hits.get(0));
+            helper.assertFalse(enc.hasActionLeft(player), "the Attack spends the action");
+            helper.assertTrue(enc.hasAttackedThisTurn(player), "attacked this turn");
+
+            helper.assertTrue(ActionHandler.handle(player, off), "off-hand attack after Attack");
+            helper.assertValueEqual(hits.size(), 2, "off-hand hit");
+            helper.assertTrue(Math.abs(hits.get(1) - 9.0F) < EPS, "diamond axe off-hand hit should deal 9, got " + hits.get(1));
+            helper.assertFalse(enc.currentBudget().orElseThrow().hasBonusAction(), "the off-hand attack spends the bonus action");
+            helper.assertTrue(player.getMainHandItem().is(Items.IRON_SWORD), "sword back in the main hand");
+            helper.assertTrue(player.getOffhandItem().is(Items.DIAMOND_AXE), "axe back in the off hand");
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 6.0) < EPS,
+                "main-hand modifiers restored, attack damage " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            helper.assertFalse(enc.isOffHandAttack(player), "off-hand flag cleared");
+            helper.assertFalse(ActionHandler.handle(player, off), "one off-hand attack per turn");
+            helper.assertValueEqual(hits.size(), 2, "no third hit");
+            return true;
+        });
+    }
+
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    public static void maceSmashAddsTheDropBonus(GameTestHelper helper) {
+        // Ledge: two stone blocks; the player stands on top (feet at y=4), the zombie below (feet at y=2): a 2-block drop.
+        helper.setBlock(new BlockPos(3, 2, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 3, 4), Blocks.STONE);
+        ServerPlayer player = player(helper, "mace", new BlockPos(3, 4, 4));
+        Zombie zombie = zombie(helper, "mace", new BlockPos(5, 2, 4), player);
+        ItemStack mace = new ItemStack(Items.MACE); // 1 + 5 attack damage
+        player.setItemInHand(InteractionHand.MAIN_HAND, mace);
+        MeleeActions.refreshMainHandModifiers(player, ItemStack.EMPTY, mace);
+        double[] movementBefore = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (turn == 0) return false;
+            if (turn == 1 && acting && hitsOf(zombie).isEmpty()) {
+                ActionBarPayload bar = ActionBar.build(enc, player);
+                helper.assertTrue(bar.entries().stream().anyMatch(e -> e.kind() == ActionKind.MACE_SMASH && e.enabled()),
+                    "mace smash offered with a creature 2 blocks below");
+                movementBefore[0] = io.github.ew2266.battlemap.server.service.BattleMapServices.movement().remaining(player);
+                UseActionPayload smash = new UseActionPayload(ActionKind.MACE_SMASH, false, zombie.getId(), Optional.empty());
+                helper.assertTrue(ActionHandler.handle(player, smash), "mace smash");
+                List<Float> hits = hitsOf(zombie);
+                helper.assertValueEqual(hits.size(), 1, "one smash hit");
+                // MaceItem.getAttackDamageBonus: 4 per block for a fall up to 3 blocks -> 6 + 4 * 2 = 14.
+                helper.assertTrue(Math.abs(hits.get(0) - 14.0F) < EPS, "smash should deal 6 + 8 = 14, got " + hits.get(0));
+                helper.assertFalse(enc.hasActionLeft(player), "the smash spends the action");
+                helper.assertTrue(Math.abs(player.getY() - zombie.getY()) < 0.01, "the player landed on the zombie's level");
+                helper.assertTrue(player.fallDistance == 0.0F, "fall distance reset (no fall damage)");
+                return false;
+            }
+            if (turn == 1 && acting) {
+                // The movement gate charges the leap at its next check (after this tick's server tick end).
+                double left = io.github.ew2266.battlemap.server.service.BattleMapServices.movement().remaining(player);
+                if (movementBefore[0] - left < 0.5) return false;
+                helper.assertTrue(movementBefore[0] - left <= 1.5, "leap of about one block charged, charged "
+                    + (movementBefore[0] - left));
+                return true;
+            }
+            throw new IllegalStateException("the leap's movement was never charged");
+        });
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static List<Float> hitsOf(Entity e) {
+        return HITS.computeIfAbsent(e.getUUID(), k -> new ArrayList<>());
+    }
+
+    private static void assertKinds(GameTestHelper helper, ActionBarPayload bar, List<ActionKind> expected, String what) {
+        List<ActionKind> kinds = bar.entries().stream().map(ActionBarPayload.Entry::kind).toList();
+        helper.assertTrue(kinds.equals(expected), what + ": expected " + expected + ", got " + kinds);
+    }
+
+    @SuppressWarnings("removal")
+    private static void fullStrength(ServerPlayer player) {
+        net.neoforged.fml.util.ObfuscationReflectionHelper.setPrivateValue(LivingEntity.class, player, 1000,
+            "attackStrengthTicker");
+    }
+
+    @SuppressWarnings("removal")
+    private static ServerPlayer player(GameTestHelper helper, String name, BlockPos relative) {
+        ServerPlayer player = TestPlayers.survival(helper);
+        player.addTag(EncounterManager.TEST_TAG_PREFIX + "actionbar." + name);
+        // Mock players never tick, so vanilla spawn protection would never run out.
+        net.neoforged.fml.util.ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, player, 0, "spawnInvulnerableTime");
+        Vec3 p = helper.absoluteVec(Vec3.atBottomCenterOf(relative));
+        player.moveTo(p.x, p.y, p.z, -90, 0); // facing +x, toward the zombie: not surprised
+        player.setYHeadRot(-90);
+        return player;
+    }
+
+    private static Zombie zombie(GameTestHelper helper, String name, BlockPos relative, ServerPlayer target) {
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, relative);
+        zombie.addTag(EncounterManager.TEST_TAG_PREFIX + "actionbar." + name);
+        zombie.addTag(CAPTURE_TAG);
+        // The GameTest world starts at day: a head item keeps the zombie from burning (Zombie.java L239-250).
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        zombie.setTarget(target); // starts the encounter (LivingChangeTargetEvent) and keeps its aggro
+        return zombie;
+    }
+
+    private static void drive(GameTestHelper helper, ServerPlayer player, Zombie zombie, TurnLogic logic) {
+        boolean[] done = {false};
+        boolean[] wasActing = {false};
+        int[] turns = {0};
+        helper.onEachTick(() -> {
+            if (done[0]) return;
+            try {
+                CombatEncounter enc = EncounterManager.find(player).orElse(null);
+                if (enc == null) {
+                    if (helper.getTick() < 5) return;
+                    throw new IllegalStateException("encounter should be running");
+                }
+                boolean acting = enc.isActing(player);
+                boolean first = acting && !wasActing[0];
+                if (first) turns[0]++;
+                wasActing[0] = acting;
+                if (logic.tick(enc, acting, turns[0], first)) {
+                    done[0] = true;
+                    cleanup(player, zombie);
+                    helper.succeed();
+                }
+            } catch (RuntimeException e) {
+                done[0] = true;
+                cleanup(player, zombie);
+                throw e;
+            }
+        });
+    }
+
+    private static void cleanup(ServerPlayer player, Zombie zombie) {
+        EncounterManager.find(player).ifPresent(enc -> enc.end("test cleanup"));
+        HITS.remove(zombie.getUUID());
+        var players = player.getServer().getPlayerList();
+        if (players.getPlayer(player.getUUID()) == player) players.remove(player);
+        zombie.discard();
+    }
+
+    /** Game-bus listener: only on a GameTest server and only for {@link #CAPTURE_TAG} targets. */
+    @EventBusSubscriber(modid = BattleMapMod.MODID)
+    public static final class Listeners {
+        private Listeners() { }
+
+        @SubscribeEvent
+        public static void onAttack(EncounterAttackEvent event) {
+            LivingEntity target = event.getTarget();
+            if (!(target.getServer() instanceof GameTestServer) || !target.getTags().contains(CAPTURE_TAG)) return;
+            HITS.computeIfAbsent(target.getUUID(), k -> new ArrayList<>()).add(event.getAmount());
+            event.setCanceled(true);
+        }
+    }
+}

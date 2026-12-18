@@ -57,3 +57,10 @@ Design and user decisions: `action-bar.md`. Contracts (lead-owned, do not change
 
 ## Checks
 `tools/gradle.sh build` in each repo (workers may run it; the lock serializes). GameTests are run by the lead only.
+
+## Result (2026-12-18)
+All three workers done; engine 69/69 GameTests (6 new in `ActionBarGameTests`), D20 51/51 (4 from W3, plus the lead's
+joint `engineDodgeGivesDisadvantage`). Deviations: the mace leap is charged as straight-line horizontal distance
+(the movement gate charges the teleport); ender pearl/totem not offered (pearls are cancelled while gated); keys 1-9
+are not consumed when the bar is empty; Esc cancels a selection instead of pausing. Open user decision: which
+vanilla weapons are Light in EW's D20 (none today, so off-hand attacks are refused with D20 installed).

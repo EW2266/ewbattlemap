@@ -1,4 +1,4 @@
-# Proposal: action bar (user request 2026-12-18)
+# Proposal: action bar (user request 2026-12-18) — built 2026-12-18, playtest pending
 
 "Make a UI to select actions. The user can only use actions that come from their main hand or off hand."
 

@@ -35,7 +35,9 @@ import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import io.github.ew2266.battlemap.server.action.ActionItems;
 
 /**
  * Server-wide registry of running encounters and the entry points the event listeners call. Several independent
@@ -252,6 +254,8 @@ public final class EncounterManager {
             if (targetEnc != null && targetEnc != enc) return true;
             if (targetEnc == null && !canJoin(enc, target, player)) return true;
             enc.join(target, isHostileNow(target)); // joins; it turns hostile only if it fights back
+            // The off-hand attack was paid with the Bonus Action by the action bar (server.action.ActionHandler).
+            if (enc.isOffHandAttack(player)) return false;
             if (EncounterSettings.playerAttackSpendsAction) {
                 var budget = enc.currentBudget();
                 if (budget.isPresent() && !budget.get().spendAction()) {
@@ -260,6 +264,7 @@ public final class EncounterManager {
                 }
                 if (budget.isPresent()) enc.postActionSpent(player, "attack");
             }
+            enc.noteMeleeAttack(player);
             return false;
         }
         if (targetEnc != null) {
@@ -327,6 +332,55 @@ public final class EncounterManager {
         if (owner == null) return false;
         CombatEncounter enc = find(owner).orElse(null);
         return enc != null && enc.onProjectileSpawn(projectile, owner);
+    }
+
+    /**
+     * A living entity starts using an item (LivingEntityUseItemEvent.Start). Eating and drinking (the action bar's Use)
+     * cost the action: refused off the player's turn and when the action is spent. Returns true to cancel.
+     */
+    static boolean onItemUseStart(LivingEntity entity, ItemStack stack) {
+        if (!(entity instanceof ServerPlayer player) || !ActionItems.isUsable(stack)) return false;
+        CombatEncounter enc = find(player).orElse(null);
+        if (enc == null) return false;
+        if (!enc.isActing(player)) {
+            refuse(player, "ewbattlemap.turn.not_your_turn", "It is not your turn.");
+            return true;
+        }
+        if (!enc.hasActionLeft(player)) {
+            refuse(player, "ewbattlemap.turn.no_action", "You have already used your action this turn.");
+            return true;
+        }
+        return false;
+    }
+
+    /** An item use completed (LivingEntityUseItemEvent.Finish): a finished Use (eat, drink) spends the action. */
+    static void onItemUseFinish(LivingEntity entity, ItemStack stack) {
+        if (!(entity instanceof ServerPlayer player) || !ActionItems.isUsable(stack)) return;
+        find(player).ifPresent(enc -> enc.spendUse(player));
+    }
+
+    /**
+     * First-person right-click of a bow, crossbow or throwable in combat (PlayerInteractEvent.RightClickItem): refused
+     * off the player's turn and when the action is spent, before vanilla draws or consumes the ammo (the projectile
+     * hook would cancel the spawn only after that). Returns true to cancel.
+     */
+    static boolean onRightClickItem(ServerPlayer player, ItemStack stack) {
+        if (!ActionItems.isShooter(stack) && !ActionItems.isThrowable(stack)) return false;
+        CombatEncounter enc = find(player).orElse(null);
+        if (enc == null) return false;
+        if (!enc.isActing(player)) {
+            refuse(player, "ewbattlemap.turn.not_your_turn", "It is not your turn.");
+            return true;
+        }
+        if (EncounterSettings.playerAttackSpendsAction && !enc.hasActionLeft(player)) {
+            refuse(player, "ewbattlemap.turn.no_action", "You have already used your action this turn.");
+            return true;
+        }
+        return false;
+    }
+
+    private static void refuse(ServerPlayer player, String key, String fallback) {
+        player.displayClientMessage(Component.translatableWithFallback(key, fallback).withStyle(ChatFormatting.RED), true);
     }
 
     static void onProjectileImpact(Projectile projectile) {

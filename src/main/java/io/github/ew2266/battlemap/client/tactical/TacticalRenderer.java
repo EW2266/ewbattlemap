@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.config.BattleMapClientConfig;
 import io.github.ew2266.battlemap.rules.path.Cell;
+import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
@@ -62,7 +63,9 @@ public final class TacticalRenderer {
         }
         TacticalHover.update(mc);
         HoverTarget target = TacticalHover.current();
-        if (target == null || mc.level == null || mc.player == null) return;
+        ActionSelection.Selected selected = ActionSelection.selected();
+        if (mc.level == null || mc.player == null) return;
+        if (target == null && (selected == null || selected.kind().target() != ActionKind.Target.CREATURE_OR_BLOCK)) return;
         try {
             Vec3 cam = event.getCamera().getPosition();
             camX = cam.x;
@@ -71,7 +74,8 @@ public final class TacticalRenderer {
             PoseStack pose = new PoseStack();
             MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
             VertexConsumer lines = buffers.getBuffer(RenderType.lines());
-            draw(mc, pose, lines, target);
+            if (selected != null && selected.kind() != ActionKind.ATTACK) drawTargeting(mc, pose, lines, target, selected);
+            else if (selected == null || target.kind() == HoverTarget.Kind.ENTITY) draw(mc, pose, lines, target);
             buffers.endBatch(RenderType.lines());
         } catch (RuntimeException e) {
             TacticalHover.logOnce("render", e);
@@ -116,6 +120,24 @@ public final class TacticalRenderer {
                 drawSquare(pose, lines, cell, world.floorHeight(cell.x(), cell.y(), cell.z()), c);
             }
         }
+    }
+
+    /**
+     * A bar action other than ATTACK waits for its target: only valid targets are highlighted (magenta), and no walk
+     * path is drawn since clicking does not walk (the server checks range and line of sight).
+     */
+    private static void drawTargeting(Minecraft mc, PoseStack pose, VertexConsumer lines, HoverTarget target,
+                                      ActionSelection.Selected selected) {
+        float[] c = Colors.TARGET;
+        if (target != null && target.kind() == HoverTarget.Kind.ENTITY) {
+            AABB box = target.entity().getBoundingBox().inflate(0.08);
+            LevelRenderer.renderLineBox(pose, lines, box.move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
+            return;
+        }
+        if (selected.kind().target() != ActionKind.Target.CREATURE_OR_BLOCK) return;
+        BlockPos pos = TacticalHover.blockUnderCursor(mc);
+        if (pos == null) return;
+        LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.01).move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
     }
 
     private static void drawSquare(PoseStack pose, VertexConsumer lines, Cell cell, double floor, float[] c) {
@@ -180,5 +202,6 @@ public final class TacticalRenderer {
         static final float[] RED = {1.0F, 0.2F, 0.2F};
         static final float[] YELLOW = {1.0F, 0.95F, 0.25F};
         static final float[] GREY = {0.65F, 0.65F, 0.65F};
+        static final float[] TARGET = {1.0F, 0.35F, 1.0F};
     }
 }

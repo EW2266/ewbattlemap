@@ -1,16 +1,298 @@
 package io.github.ew2266.battlemap.server.action;
 
+import io.github.ew2266.battlemap.server.action.ActionBar.Reasons;
+import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
+import io.github.ew2266.battlemap.server.encounter.EncounterManager;
+import io.github.ew2266.battlemap.server.sync.TurnActionHandler;
+import io.github.ew2266.battlemap.server.sync.TurnActionPayload;
+import java.lang.reflect.Method;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Server side of {@link UseActionPayload}. STUB (lead): W1 implements it (docs/proposals/action-bar.md,
- * docs/proposals/action-bar-plan.md). Server thread.
+ * Server side of {@link UseActionPayload} (docs/proposals/action-bar.md, lead decisions in action-bar-plan.md). The
+ * client is not trusted: turn, hands, cost, range and line of sight are checked again here. Each cost has one choke
+ * point: melee hits spend in the attack hook (EncounterManager.onPlayerAttack), shots and throws in the projectile
+ * spawn hook (CombatEncounter.onProjectileSpawn), eating / drinking in the item-use Finish hook; Dodge, off-hand
+ * attack, Dash and End turn spend through CombatEncounter. Server thread.
  */
 public final class ActionHandler {
+    /** Bow draw for a full-strength shot (BowItem.getPowerForTime L69-76: 20 ticks = power 1). */
+    private static final int BOW_FULL_DRAW = 20;
+    /** Trident charge needed to throw (TridentItem.releaseUsing L82). */
+    private static final int TRIDENT_CHARGE = 10;
+    /** Vanilla attack-packet reach slack (ServerGamePacketListenerImpl L1594: canInteractWithEntity(aabb, 1.0)). */
+    private static final double REACH_SLACK = 1.0;
+
+    private static Method completeUsingItem;
+
     private ActionHandler() { }
 
     /** Runs the action for the player; failures go to the player's action bar text. Returns true on success. */
     public static boolean handle(ServerPlayer player, UseActionPayload payload) {
-        return false; // TODO W1
+        switch (payload.kind()) {
+            case DASH -> { return TurnActionHandler.handle(player, TurnActionPayload.Action.DASH); }
+            case END_TURN -> { return TurnActionHandler.handle(player, TurnActionPayload.Action.END_TURN); }
+            default -> { }
+        }
+        Component failure;
+        try {
+            failure = run(player, payload);
+        } catch (RuntimeException e) {
+            io.github.ew2266.battlemap.BattleMapMod.LOGGER.error("Action {} failed for {}", payload.kind(),
+                player.getName().getString(), e);
+            failure = Reasons.nothingHappened();
+        }
+        if (failure == null) return true;
+        player.displayClientMessage(failure.copy().withStyle(ChatFormatting.RED), true);
+        return false;
+    }
+
+    @Nullable
+    private static Component run(ServerPlayer player, UseActionPayload p) {
+        CombatEncounter enc = EncounterManager.find(player).orElse(null);
+        if (enc == null) return Reasons.notInCombat();
+        if (!enc.isActing(player)) return Reasons.notYourTurn();
+        InteractionHand hand = p.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        ItemStack stack = player.getItemInHand(hand);
+        return switch (p.kind()) {
+            case ATTACK -> attack(enc, player, p);
+            case SHOOT, THROW -> shootOrThrow(enc, player, p, hand, stack);
+            case USE -> use(enc, player, hand, stack);
+            case DODGE -> dodge(enc, player, stack);
+            case OFFHAND_ATTACK -> offHandAttack(enc, player, p);
+            case MACE_SMASH -> maceSmash(enc, player, p);
+            case DASH, END_TURN -> null; // handled above
+        };
+    }
+
+    // ---------------------------------------------------------------- melee
+
+    /**
+     * The bar's Attack normally reaches the server as the vanilla attack packet (the client walks into reach first);
+     * this path makes the same vanilla attack for a target already in reach. The action is spent by the attack hook.
+     */
+    @Nullable
+    private static Component attack(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        LivingEntity target = livingTarget(player, p);
+        if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
+        if (!player.canInteractWithEntity(target, REACH_SLACK)) return Reasons.outOfReach();
+        player.attack(target);
+        return null;
+    }
+
+    @Nullable
+    private static Component offHandAttack(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+        if (player.getOffhandItem().isEmpty() || !ActionItems.offHandAttackAllowed(player)) return Reasons.offHandNotAllowed();
+        if (!enc.hasAttackedThisTurn(player)) return Reasons.attackFirst();
+        if (enc.offHandAttackUsed(player)) return Reasons.offHandUsed();
+        LivingEntity target = livingTarget(player, p);
+        if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
+        if (!player.canInteractWithEntity(target, REACH_SLACK)) return Reasons.outOfReach();
+        if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+        switch (enc.spendOffHandAttack(player)) {
+            case SPENT -> { }
+            case ATTACK_FIRST -> { return Reasons.attackFirst(); }
+            case ALREADY_USED -> { return Reasons.offHandUsed(); }
+            case NOT_YOUR_TURN -> { return Reasons.notYourTurn(); }
+            default -> { return Reasons.noBonusAction(); }
+        }
+        MeleeActions.offHandHit(enc, player, target);
+        return null;
+    }
+
+    @Nullable
+    private static Component maceSmash(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+        if (p.offHand() || !ActionItems.isMace(player.getMainHandItem())) return Reasons.wrongItem();
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        LivingEntity target = livingTarget(player, p);
+        if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
+        Optional<MeleeActions.SmashPlan> plan = MeleeActions.planSmash(player, target);
+        if (plan.isEmpty()) return Reasons.cannotSmash();
+        MeleeActions.smash(player, plan.get());
+        return null;
+    }
+
+    // ---------------------------------------------------------------- shoot / throw
+
+    @Nullable
+    private static Component shootOrThrow(CombatEncounter enc, ServerPlayer player, UseActionPayload p,
+                                          InteractionHand hand, ItemStack stack) {
+        boolean shoot = p.kind() == ActionKind.SHOOT;
+        if (shoot ? !ActionItems.isShooter(stack) : !ActionItems.isThrowable(stack)) return Reasons.wrongItem();
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
+        if (shoot && !ActionItems.hasAmmo(player, stack)) return Reasons.noAmmo();
+        if (ActionItems.isRiptide(player, stack)) return Reasons.riptide();
+
+        Vec3 eye = player.getEyePosition();
+        Vec3 aimPoint;
+        if (p.targetEntity() != UseActionPayload.NO_ENTITY) {
+            LivingEntity target = livingTarget(player, p);
+            if (target == null) return Reasons.badTarget();
+            if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+            aimPoint = new Vec3(target.getX(), target.getY(0.5), target.getZ());
+        } else if (!shoot && p.targetBlock().isPresent()) {
+            BlockPos block = p.targetBlock().get();
+            aimPoint = new Vec3(block.getX() + 0.5, block.getY() + 1.0, block.getZ() + 0.5); // top face
+            BlockHitResult hit = player.level().clip(new ClipContext(eye, aimPoint, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+            if (hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(block)) return Reasons.noLineOfSight();
+        } else {
+            return Reasons.noTarget();
+        }
+        if (eye.distanceTo(aimPoint) > AutoAim.MAX_RANGE) return Reasons.outOfRange();
+
+        // Crossbows are loaded first (it is part of the same action), so the flight is known from the loaded ammo.
+        if (stack.getItem() instanceof CrossbowItem && !CrossbowItem.isCharged(stack)) {
+            if (!loadCrossbow(player, hand, stack)) return Reasons.noAmmo();
+        }
+        AutoAim.Ballistics flight = AutoAim.of(stack);
+        if (flight == null) return Reasons.wrongItem();
+        Vec3 launch = new Vec3(player.getX(), player.getEyeY() - 0.1, player.getZ()); // AbstractArrow/Throwable spawn
+        OptionalDouble pitch = AutoAim.pitch(launch, aimPoint, flight);
+        if (pitch.isEmpty()) return Reasons.outOfRange();
+
+        // Face the target (ServerPlayer.lookAt L1426-1429 also turns the client), then set the ballistic pitch.
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, aimPoint);
+        float yaw = AutoAim.yaw(launch, aimPoint);
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setXRot((float) pitch.getAsDouble());
+
+        fire(player, hand, stack);
+        // The projectile spawn hook spends the action; if it is still there nothing was launched.
+        return enc.hasActionLeft(player) ? Reasons.nothingHappened() : null;
+    }
+
+    /** Runs the vanilla release / use of the held item at full strength, server-side. */
+    private static void fire(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+        ServerLevel level = player.serverLevel();
+        if (stack.getItem() instanceof BowItem) {
+            // BowItem.releaseUsing reads the used hand (L40), so the use is started on the right hand first.
+            if (startUse(player, hand)) {
+                stack.releaseUsing(level, player, stack.getUseDuration(player) - BOW_FULL_DRAW);
+                player.stopUsingItem();
+            }
+        } else if (stack.getItem() instanceof CrossbowItem crossbow) {
+            ChargedProjectiles charged = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            float power = charged.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F; // CrossbowItem.getShootingPower L94-96
+            crossbow.performShooting(level, player, hand, stack, power, 1.0F, null); // L192, aims with the rotation
+        } else if (stack.is(Items.TRIDENT)) {
+            if (startUse(player, hand)) {
+                stack.releaseUsing(level, player, stack.getUseDuration(player) - TRIDENT_CHARGE);
+                player.stopUsingItem();
+            }
+        } else {
+            vanillaUse(player, hand, stack);
+        }
+    }
+
+    /** Loads an unloaded crossbow as a full charge would (CrossbowItem.releaseUsing L102-120). */
+    private static boolean loadCrossbow(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+        if (!startUse(player, hand)) return false;
+        stack.releaseUsing(player.serverLevel(), player, 0); // charge = use duration >= charge duration
+        player.stopUsingItem();
+        return CrossbowItem.isCharged(stack);
+    }
+
+    private static boolean startUse(ServerPlayer player, InteractionHand hand) {
+        if (player.isUsingItem()) player.stopUsingItem();
+        player.startUsingItem(hand); // fires LivingEntityUseItemEvent.Start (LivingEntity L3192-3205)
+        return player.isUsingItem();
+    }
+
+    /**
+     * Vanilla item use as ServerPlayerGameMode.useItem (L306-338) without the RightClickItem event: the movement gate
+     * cancels wind charges on that event while in combat (MovementEvents#onWindCharge), and the bar is the way to use
+     * them as an action.
+     */
+    private static void vanillaUse(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+        InteractionResultHolder<ItemStack> result = stack.use(player.serverLevel(), player, hand);
+        ItemStack out = result.getObject();
+        if (out != stack) player.setItemInHand(hand, out);
+        if (out.isEmpty()) player.setItemInHand(hand, ItemStack.EMPTY);
+        if (!player.isUsingItem()) player.inventoryMenu.sendAllDataToRemote();
+    }
+
+    // ---------------------------------------------------------------- use / dodge
+
+    /**
+     * Eat or drink: starts the vanilla use and completes it at once. A use started by the server would be released by
+     * the client at once (LocalPlayer.onSyncedDataUpdated L587-594 starts it client-side, Minecraft.handleKeybinds
+     * L2016-2018 releases it when the use key is up), and in a turn the effect should land now. Completion goes
+     * through ServerPlayer.completeUsingItem (L1418), so LivingEntityUseItemEvent.Finish spends the action.
+     */
+    @Nullable
+    private static Component use(CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack) {
+        if (!ActionItems.isUsable(stack)) return Reasons.wrongItem();
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
+        if (ActionItems.cannotEat(player, stack)) return Reasons.notHungry();
+        if (player.isUsingItem()) player.stopUsingItem();
+        vanillaUse(player, hand, stack);
+        if (!player.isUsingItem()) return Reasons.nothingHappened();
+        completeUse(player);
+        if (player.isUsingItem()) player.stopUsingItem();
+        return enc.hasActionLeft(player) ? Reasons.nothingHappened() : null;
+    }
+
+    @SuppressWarnings("removal")
+    private static void completeUse(ServerPlayer player) {
+        try {
+            if (completeUsingItem == null) {
+                completeUsingItem = net.neoforged.fml.util.ObfuscationReflectionHelper.findMethod(
+                    net.minecraft.world.entity.LivingEntity.class, "completeUsingItem");
+            }
+            completeUsingItem.invoke(player); // virtual: ServerPlayer's override runs
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("cannot complete item use", e);
+        }
+    }
+
+    @Nullable
+    private static Component dodge(CombatEncounter enc, ServerPlayer player, ItemStack stack) {
+        if (!ActionItems.isShield(stack)) return Reasons.noShield();
+        return switch (enc.dodge(player)) {
+            case SPENT -> {
+                player.displayClientMessage(Reasons.dodging().copy().withStyle(ChatFormatting.GREEN), true);
+                yield null;
+            }
+            case NOT_YOUR_TURN -> Reasons.notYourTurn();
+            default -> Reasons.noAction();
+        };
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    /** The living target named by the payload (not the player itself), or null. */
+    @Nullable
+    private static LivingEntity livingTarget(ServerPlayer player, UseActionPayload p) {
+        if (p.targetEntity() == UseActionPayload.NO_ENTITY) return null;
+        Entity e = player.serverLevel().getEntity(p.targetEntity());
+        if (!(e instanceof LivingEntity living) || e == player || !living.isAlive()) return null;
+        return living;
     }
 }

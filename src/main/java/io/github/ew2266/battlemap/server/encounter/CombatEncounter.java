@@ -62,6 +62,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     public enum EndTurnResult { NOT_IN_ENCOUNTER, NOT_YOUR_TURN, PENDING_RESOLUTION, ENDED }
     /** Result of a player's Dash request. */
     public enum DashResult { NOT_IN_ENCOUNTER, NOT_YOUR_TURN, NO_ACTION_LEFT, DASHED }
+    /** Result of spending part of the turn budget for an action-bar action (Dodge, off-hand attack, Use). */
+    public enum SpendResult { NOT_YOUR_TURN, NO_ACTION_LEFT, NO_BONUS_ACTION, ATTACK_FIRST, ALREADY_USED, SPENT }
 
     /** Speed modifier that holds a mob in place once it has used its movement for the turn. */
     public static final ResourceLocation MOB_HOLD_MODIFIER_ID =
@@ -102,6 +104,15 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     /** The anchor holds all three axes (flying / swimming stop), not only the horizontal ones. */
     private boolean mobAnchorFree;
     private boolean ended;
+    /** The acting player took the Attack action (a melee hit) this turn: unlocks the off-hand attack. */
+    private boolean attackedThisTurn;
+    /** The acting player made its off-hand attack this turn. */
+    private boolean offHandAttackUsed;
+    /** Set while the engine runs an off-hand attack (hands swapped for that one hit). */
+    @Nullable private UUID offHandAttacker;
+    /** Last projectile spend (owner, server tick): projectiles of one use in the same tick share it (Multishot). */
+    @Nullable private UUID lastShotOwner;
+    private long lastShotTick = Long.MIN_VALUE;
     private final java.util.Set<UUID> surprised = new java.util.HashSet<>();
     private String endReason = "";
 
@@ -389,9 +400,31 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
 
     // ---------------------------------------------------------------- projectiles and attacks
 
-    /** A projectile owned by a participant entered the level. Returns true if the spawn must be cancelled. */
+    /**
+     * A projectile owned by a participant entered the level. Returns true if the spawn must be cancelled.
+     * <p>
+     * A player's shot or throw spends the action here (lead decision 1, docs/proposals/action-bar-plan.md), for the
+     * action bar and first-person use alike. One spend per use: projectiles of the same owner in the same server tick
+     * (Multishot: 3 arrows) share it. A later projectile with no action left is cancelled.
+     */
     boolean onProjectileSpawn(Projectile projectile, Entity owner) {
         if (!isActing(owner)) return true; // no off-turn shots
+        if (owner instanceof ServerPlayer sp && EncounterSettings.playerAttackSpendsAction) {
+            long tick = sp.server.getTickCount();
+            boolean sameUse = owner.getUUID().equals(lastShotOwner) && tick == lastShotTick;
+            if (!sameUse) {
+                TurnBudget budget = rules.currentBudget().orElse(null);
+                if (budget == null || !budget.spendAction()) {
+                    sp.displayClientMessage(Component.translatableWithFallback("ewbattlemap.turn.no_action",
+                        "You have already used your action this turn.").withStyle(ChatFormatting.RED), true);
+                    return true;
+                }
+                lastShotOwner = owner.getUUID();
+                lastShotTick = tick;
+                postActionSpent(sp, projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow
+                    && !(projectile instanceof net.minecraft.world.entity.projectile.ThrownTrident) ? "shoot" : "throw");
+            }
+        }
         PendingShot shot = new PendingShot(rules.registerPendingResolution(), projectile, now);
         pendingShots.put(projectile.getUUID(), shot);
         if (!(owner instanceof ServerPlayer)) noteAttack();
@@ -542,12 +575,72 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
 
     @Override
     public boolean isDodging(Entity e) {
-        return false; // TODO W1: Dodge state (until the start of the creature's next turn)
+        if (ended) return false;
+        return rules.budget(e.getUUID().toString()).map(TurnBudget::isDodging).orElse(false);
     }
 
     @Override
     public boolean isOffHandAttack(Entity attacker) {
-        return false; // TODO W1: true while the engine runs an off-hand attack (hands swapped for one hit)
+        return offHandAttacker != null && offHandAttacker.equals(attacker.getUUID());
+    }
+
+    /** Marks the off-hand attack in progress ({@link #isOffHandAttack}); null when it is over. Server.action only. */
+    public void setOffHandAttacker(@Nullable Entity attacker) {
+        offHandAttacker = attacker == null ? null : attacker.getUUID();
+    }
+
+    /** The acting player made a melee attack (Attack action) this turn. */
+    void noteMeleeAttack(Entity e) {
+        if (isActing(e)) attackedThisTurn = true;
+    }
+
+    /** True if {@code e} is acting and took the Attack action (a melee hit) this turn. */
+    public boolean hasAttackedThisTurn(Entity e) {
+        return isActing(e) && attackedThisTurn;
+    }
+
+    /** True if {@code e} is acting and already made its off-hand attack this turn. */
+    public boolean offHandAttackUsed(Entity e) {
+        return isActing(e) && offHandAttackUsed;
+    }
+
+    /** Dodge (SRD 5.2.1): spends the action; the creature is Dodging until the start of its next turn. */
+    public SpendResult dodge(ServerPlayer player) {
+        if (!isActing(player)) return SpendResult.NOT_YOUR_TURN;
+        TurnBudget budget = rules.currentBudget().orElse(null);
+        if (budget == null || !budget.dodge(TurnBudget.Slot.ACTION)) return SpendResult.NO_ACTION_LEFT;
+        postActionSpent(player, "dodge");
+        return SpendResult.SPENT;
+    }
+
+    /**
+     * Pays for the off-hand attack: only after the Attack action this turn, once per turn, with the Bonus Action
+     * (granted here if nothing granted one yet this turn; TurnBudget allows one grant per turn).
+     */
+    public SpendResult spendOffHandAttack(ServerPlayer player) {
+        if (!isActing(player)) return SpendResult.NOT_YOUR_TURN;
+        if (!attackedThisTurn) return SpendResult.ATTACK_FIRST;
+        if (offHandAttackUsed) return SpendResult.ALREADY_USED;
+        TurnBudget budget = rules.currentBudget().orElse(null);
+        if (budget == null) return SpendResult.NOT_YOUR_TURN;
+        if (!budget.hasBonusAction()) budget.grantBonusAction();
+        if (!budget.spendBonusAction()) return SpendResult.NO_BONUS_ACTION;
+        offHandAttackUsed = true;
+        return SpendResult.SPENT;
+    }
+
+    /** A Use (eat, drink) finished on the player's turn: spends the action. */
+    SpendResult spendUse(ServerPlayer player) {
+        if (!isActing(player)) return SpendResult.NOT_YOUR_TURN;
+        TurnBudget budget = rules.currentBudget().orElse(null);
+        if (budget == null || !budget.spendAction()) return SpendResult.NO_ACTION_LEFT;
+        postActionSpent(player, "use");
+        return SpendResult.SPENT;
+    }
+
+    /** True if {@code e} is acting and still has its action. */
+    public boolean hasActionLeft(Entity e) {
+        return isActing(e) && rules.currentBudget().map(TurnBudget::hasAction).orElse(false);
     }
 
         /** Whether this creature was surprised when the encounter started (always false for later joiners). */
@@ -617,6 +710,10 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         turnStartTick = now;
         mobDone = false;
         attackObserved = false;
+        attackedThisTurn = false;
+        offHandAttackUsed = false;
+        offHandAttacker = null;
+        lastShotOwner = null;
         if (actor == null) return;
         boolean surprisedTurn = budget.isSurprised(); // CLASSIC surprise rule: the first turn is lost
         if (surprisedTurn) {
