@@ -44,7 +44,9 @@ public final class AutoAim {
             return Ballistics.arc(3.15, 0.05);
         }
         if (stack.is(Items.TRIDENT)) return Ballistics.arc(2.5, 0.05);           // TridentItem L92, ThrownTrident drag 0.99
-        if (stack.is(Items.SNOWBALL) || stack.is(Items.EGG)) return Ballistics.arc(1.5, 0.03); // SnowballItem L39, EggItem L39
+        if (stack.is(Items.SNOWBALL) || stack.is(Items.EGG) || stack.is(Items.ENDER_PEARL)) {
+            return Ballistics.arc(1.5, 0.03);                                     // SnowballItem L39, EggItem L39, EnderpearlItem L39
+        }
         if (stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)) {
             return new Ballistics(0.5, 0.05, 0.99, -20.0F, false);                // ThrowablePotionItem L27, ThrownPotion L57
         }

@@ -77,6 +77,12 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **Group initiative (SRD 5.2.1):** a group of identical creatures (same entity type) shares one Initiative roll.
 - **Projectiles land in their shooter's turn:** the turn waits until the projectile hits or stops; then the next
   turn starts. (Frozen state only applies between turns.)
+- **Effects count per round (user decision 2026-12-19, `server/effect/RoundClock`):** inside an encounter, potion effects,
+  burning and hunger healing are paused for everyone; 120 ticks (6 s) of them are played at the start of each own turn.
+  Levitation stays in real time (it moves the target all the time), and so do contact hazards (lava, fire blocks,
+  drowning). This needs the mod's first two mixins (`LivingEntity.tickEffects`, `Player.tick` → food): no event exists
+  before an effect ticks. Speed / Slowness scale the movement per turn (+20% / -15% per level, on top of
+  `CombatantStatsEvent`), at once when gained on your own turn.
 - Initiative ties (engine acts as GM, which SRD 5.2.1 allows): higher DEX modifier, then players before
   non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.
   Ready action: v2.

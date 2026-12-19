@@ -56,9 +56,15 @@ public final class MovementEvents {
         }
     }
 
-    @SubscribeEvent
+    /** On your turn a pearl teleports you (the throw cost the action, not movement); off-turn you stay where you are. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onEnderPearl(EntityTeleportEvent.EnderPearl event) {
-        if (gate().isGated(event.getPlayer())) event.setCanceled(true);
+        acceptOnOwnTurn(event, event.getPlayer());
+    }
+
+    private static void acceptOnOwnTurn(EntityTeleportEvent event, ServerPlayer player) {
+        if (gate().isLocked(player)) event.setCanceled(true);
+        else gate().onExemptTeleport(player);
     }
 
     /** Wind charges are blocked in combat until the actions system makes them an action (user decision 2026-12-16). */
@@ -70,9 +76,10 @@ public final class MovementEvents {
         }
     }
 
-    @SubscribeEvent
+    /** Chorus fruit: as an ender pearl (eating it cost the action). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onChorusFruit(EntityTeleportEvent.ChorusFruit event) {
-        if (event.getEntityLiving() instanceof ServerPlayer player && gate().isGated(player)) event.setCanceled(true);
+        if (event.getEntityLiving() instanceof ServerPlayer player) acceptOnOwnTurn(event, player);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

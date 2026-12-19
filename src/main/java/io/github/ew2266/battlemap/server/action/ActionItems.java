@@ -27,16 +27,16 @@ public final class ActionItems {
         return stack.getItem() instanceof ProjectileWeaponItem;
     }
 
-    /** Trident, snowball, egg, wind charge, splash or lingering potion (THROW). */
+    /** Trident, snowball, egg, wind charge, ender pearl, splash or lingering potion (THROW). */
     public static boolean isThrowable(ItemStack stack) {
         return stack.is(Items.TRIDENT) || stack.is(Items.SNOWBALL) || stack.is(Items.EGG) || stack.is(Items.WIND_CHARGE)
+            || stack.is(Items.ENDER_PEARL)
             || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
     }
 
     /**
      * Food or a drink (USE): vanilla items whose use animation is eating or drinking (food, potions, milk, honey,
-     * ominous bottle). Ender pearls are not offered: the movement gate cancels pearl teleports in combat
-     * (server.movement.MovementEvents#onEnderPearl).
+     * ominous bottle, chorus fruit).
      */
     public static boolean isUsable(ItemStack stack) {
         if (stack.isEmpty()) return false;

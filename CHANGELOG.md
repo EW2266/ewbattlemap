@@ -64,9 +64,14 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - Shooting and throwing now use your action (first-person shots too); a Multishot crossbow uses it once.
 - Firework rockets with stars can be aimed at a block as well as a creature. The tactical view shows the 5-block blast and
   marks everyone in it, you and your allies included. Damage is vanilla's.
+- Ender pearls (Throw) and chorus fruit (Use) work on your turn: they cost the action, teleport you, and use no movement.
+- Effects count per round in a fight. Potion effects, burning and hunger healing stand still while others take their turns;
+  6 seconds of them pass at once when your turn starts, for mobs as well. Levitation stays in real time.
+- Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).
 
 ### Known limitations
 - The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.
 - No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
 - Reactions, opportunity attacks, Dodge and Disengage are not implemented.
-- Players in a fight cannot use wind charges, ender pearls or chorus fruit, or mount anything.
+- Players in a fight cannot mount anything or glide with an elytra; wind charges only work from the action bar.
+- Standing in lava or fire and drowning still hurt in real time while you wait for your turn.

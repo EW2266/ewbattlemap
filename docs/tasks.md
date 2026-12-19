@@ -113,6 +113,9 @@ Release 0.1 (alpha):
 - [ ] Action bar follow-ups: mace leap charged as straight-line distance (MovementGate has no direct spend); ender
       pearl and totem not offered; first-person wind charges still blocked in combat; ranged shots don't unlock the
       off-hand attack (SRD: Attack action only, fine)
+- [x] Vanilla item check, batch 1 (2026-12-19): pearls and chorus fruit teleport, effects per round, Speed / Slowness
+- [ ] Vanilla item check, batch 2 (needs user rulings): lava bucket / flint and steel / TNT / end crystal / block placing
+      and the fishing rod cost nothing and ignore turns; lava, fire blocks and drowning hurt in real time off-turn
 - [x] Firework rockets: block targets + blast preview (2026-12-19, docs/proposals/action-bar.md). Preview needs a playtest
 - [x] Flaky `vexFliesOnlyItsFlySpeed` (2026-12-19): the vex sometimes wandered past its 16-block follow range and forgot
       the player, so the fight rightly ended. Test only: the vex no longer wanders (93 stress runs, no failure)

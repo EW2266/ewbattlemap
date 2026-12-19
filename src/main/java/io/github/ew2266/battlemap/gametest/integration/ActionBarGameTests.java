@@ -24,6 +24,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -298,7 +300,164 @@ public final class ActionBarGameTests {
         });
     }
 
+    /** An ender pearl thrown from the bar costs the action and really teleports; it costs no movement. */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    public static void enderPearlTeleportsOnYourTurn(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "pearl", new BlockPos(3, 2, 16));
+        Zombie zombie = zombie(helper, "pearl", new BlockPos(17, 2, 16), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ENDER_PEARL, 4));
+        BlockPos ground = helper.absolutePos(new BlockPos(13, 1, 16));
+        Vec3 goal = Vec3.atBottomCenterOf(ground.above());
+        long[] landed = {-1};
+        boolean[] thrown = {false};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) {
+                helper.assertFalse(thrown[0], "the turn goes on after the pearl");
+                return false;
+            }
+            if (!thrown[0]) {
+                helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.THROW, false,
+                    UseActionPayload.NO_ENTITY, Optional.of(ground))), "throw the pearl");
+                thrown[0] = true;
+                helper.assertFalse(enc.hasActionLeft(player), "the throw spends the action");
+                helper.assertValueEqual(player.getMainHandItem().getCount(), 3, "one pearl used");
+                return false;
+            }
+            if (enc.pendingCount() > 0) return false;
+            if (landed[0] < 0) landed[0] = helper.getTick();
+            if (helper.getTick() - landed[0] < 5) return false; // the movement gate must not pull the player back
+            helper.assertTrue(player.position().distanceTo(goal) < 2.5, "teleported to " + player.position() + ", aimed at " + goal);
+            helper.assertTrue(Math.abs(movementLeft(player) - 6.0) < 0.01, "no movement charged, left " + movementLeft(player));
+            return true;
+        });
+    }
+
+    /** Chorus fruit costs the action and teleports without using movement. */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    public static void chorusFruitTeleportsOnYourTurn(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "chorus", new BlockPos(16, 2, 16));
+        Zombie zombie = zombie(helper, "chorus", new BlockPos(20, 2, 16), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHORUS_FRUIT, 4));
+        Vec3[] after = {null};
+        long[] eaten = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            if (after[0] == null) {
+                Vec3 before = player.position();
+                helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.USE, false,
+                    UseActionPayload.NO_ENTITY, Optional.empty())), "eat the fruit");
+                helper.assertFalse(enc.hasActionLeft(player), "eating spends the action");
+                after[0] = player.position();
+                eaten[0] = helper.getTick();
+                helper.assertTrue(after[0].distanceTo(before) > 0.05, "teleported");
+                return false;
+            }
+            if (helper.getTick() - eaten[0] < 5) return false;
+            helper.assertTrue(player.position().distanceTo(after[0]) < 0.01, "not pulled back");
+            helper.assertTrue(Math.abs(movementLeft(player) - 6.0) < 0.01, "no movement charged, left " + movementLeft(player));
+            return true;
+        });
+    }
+
+    /** Effects, burning: one round (120 ticks) per own turn for players and mobs, however much real time passes. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void effectsCountPerRound(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "rounds", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "rounds", new BlockPos(6, 2, 4), player);
+        player.getFoodData().setFoodLevel(10); // no hunger healing here
+        long[] start = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (turn == 0) return false;
+            if (turn == 1 && first) {
+                start[0] = helper.getTick();
+                player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+                zombie.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600));
+                zombie.setRemainingFireTicks(200);
+                return false;
+            }
+            if (turn == 1 && acting) {
+                if (helper.getTick() - start[0] < 30) return false; // real time on my turn changes nothing
+                helper.assertTrue(player.getHealth() == 20.0F, "no poison damage while the turn runs");
+                helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 200, "poison time paused");
+                helper.assertValueEqual(zombie.getEffect(MobEffects.GLOWING).getDuration(), 600, "frozen zombie paused");
+                helper.assertTrue(enc.requestEndTurn(player) == CombatEncounter.EndTurnResult.ENDED, "end turn");
+                return false;
+            }
+            if (turn == 1) return false;
+            // Poison I hurts every 25 ticks: at 200, 175, 150, 125 and 100 ticks left.
+            helper.assertTrue(player.getHealth() == 15.0F, "one round of poison is 5 damage, health " + player.getHealth());
+            helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 80, "poison left");
+            helper.assertValueEqual(zombie.getEffect(MobEffects.GLOWING).getDuration(), 480, "the zombie had one round");
+            helper.assertTrue(zombie.getHealth() == 14.0F, "one round of burning is 6 damage, health " + zombie.getHealth());
+            helper.assertValueEqual(zombie.getRemainingFireTicks(), 80, "fire left");
+            return true;
+        });
+    }
+
+    /** The player's real tick: effects and fire stand still inside an encounter (mock players don't tick by themselves). */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void playerTicksDoNotAgeEffects(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "pause", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "pause", new BlockPos(6, 2, 4), player);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            player.getFoodData().setFoodLevel(20);
+            player.getFoodData().setSaturation(5.0F);
+            player.setHealth(10.0F);
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+            player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200));
+            player.setRemainingFireTicks(100);
+            for (int i = 0; i < 40; i++) player.doTick();
+            helper.assertTrue(player.getHealth() == 10.0F, "no poison, fire or hunger healing, health " + player.getHealth());
+            helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 200, "poison paused");
+            helper.assertValueEqual(player.getRemainingFireTicks(), 100, "fire paused");
+            helper.assertValueEqual(player.getEffect(MobEffects.LEVITATION).getDuration(), 160, "levitation runs in real time");
+            return true;
+        });
+    }
+
+    /** Speed and Slowness change the movement per turn, at once when gained on your own turn. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void speedAndSlownessChangeMovement(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "speed", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "speed", new BlockPos(6, 2, 4), player);
+        int[] step = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            double left = movementLeft(player);
+            switch (step[0]++) {
+                case 0 -> {
+                    helper.assertTrue(Math.abs(left - 6.0) < 0.01, "6 blocks without effects, got " + left);
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 3600, 1));
+                }
+                case 1 -> { } // the encounter notices it on its next tick
+                case 2 -> {
+                    helper.assertTrue(Math.abs(left - 8.4) < 0.01, "Speed II: 6 + 40%, got " + left);
+                    helper.assertTrue(enc.requestDash(player) == CombatEncounter.DashResult.DASHED, "dash");
+                    helper.assertTrue(Math.abs(movementLeft(player) - 16.8) < 0.01, "dash doubles it, got " + movementLeft(player));
+                    player.removeAllEffects();
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3600, 0));
+                }
+                case 3 -> { }
+                case 4 -> {
+                    helper.assertTrue(Math.abs(left - 10.2) < 0.01, "Slowness I: 12 - 15%, got " + left);
+                    enc.requestEndTurn(player);
+                }
+                default -> {
+                    if (turn < 2) return false;
+                    helper.assertTrue(Math.abs(left - 5.1) < 0.01, "next turn with Slowness I: 5.1, got " + left);
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    private static double movementLeft(ServerPlayer player) {
+        return io.github.ew2266.battlemap.server.service.BattleMapServices.movement().remaining(player);
+    }
 
     private static List<Float> hitsOf(Entity e) {
         return HITS.computeIfAbsent(e.getUUID(), k -> new ArrayList<>());

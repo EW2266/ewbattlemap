@@ -12,6 +12,7 @@ import net.neoforged.bus.api.Event;
  * speeds from config ({@code mobFlySpeedFeet}, {@code mobSwimSpeedFeet}); surprised / initiative advantage as the engine
  * detected them when the encounter started (always false for creatures joining later; see design.md "Surprise").
  * The event is also posted at the start of each mob turn to read its speeds.
+ * Speeds are without the Speed and Slowness effects: the engine applies those on top.
  */
 public final class CombatantStatsEvent extends Event {
     private final LivingEntity entity;

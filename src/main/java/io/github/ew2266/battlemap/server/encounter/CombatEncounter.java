@@ -13,6 +13,7 @@ import io.github.ew2266.battlemap.rules.turn.InitiativeOrder;
 import io.github.ew2266.battlemap.rules.turn.Participant;
 import io.github.ew2266.battlemap.rules.turn.SurpriseRule;
 import io.github.ew2266.battlemap.rules.turn.TurnBudget;
+import io.github.ew2266.battlemap.server.effect.RoundClock;
 import io.github.ew2266.battlemap.server.service.BattleMapServices;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,6 +31,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,6 +106,9 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     private Vec3 mobAnchor;
     /** The anchor holds all three axes (flying / swimming stop), not only the horizontal ones. */
     private boolean mobAnchorFree;
+    /** The acting player's movement allowances this turn (1, +1 per Dash) and the Speed / Slowness factor they were given with. */
+    private int speedShares;
+    private double speedFactor;
     private boolean ended;
     /** The acting player took the Attack action (a melee hit) this turn: unlocks the off-hand attack. */
     private boolean attackedThisTurn;
@@ -258,6 +264,29 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         return Math.max(5, Math.min(60, feet));
     }
 
+    /**
+     * Speed and Slowness change the movement per turn as much as vanilla changes walking speed: +20% per Speed level,
+     * -15% per Slowness level (MobEffects L31-43), never below 0. Applied on top of {@link CombatantStatsEvent}.
+     */
+    public static double speedFactor(Entity e) {
+        if (!(e instanceof LivingEntity living)) return 1;
+        MobEffectInstance fast = living.getEffect(MobEffects.MOVEMENT_SPEED);
+        MobEffectInstance slow = living.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        double factor = 1;
+        if (fast != null) factor *= 1 + 0.2 * (fast.getAmplifier() + 1);
+        if (slow != null) factor *= Math.max(0, 1 - 0.15 * (slow.getAmplifier() + 1));
+        return factor;
+    }
+
+    /** Speed or Slowness gained or lost during the player's own turn (a potion, milk) counts at once. */
+    private void updateSpeedFactor(ServerPlayer player) {
+        double factor = speedFactor(player);
+        if (factor == speedFactor) return;
+        double blocks = rules.currentTurnOwner().map(Participant::speedBlocks).orElse(0.0);
+        BattleMapServices.movement().adjustBudget(player, speedShares * blocks * (factor - speedFactor));
+        speedFactor = factor;
+    }
+
     // ---------------------------------------------------------------- membership
 
     /**
@@ -351,6 +380,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             return;
         }
         if (actor instanceof ServerPlayer sp) {
+            updateSpeedFactor(sp);
             if (elapsed >= EncounterSettings.playerTurnTimeoutTicks && rules.canEndTurn()) {
                 sp.sendSystemMessage(Component.literal("Turn time is up.").withStyle(ChatFormatting.GRAY));
                 rules.endTurn();
@@ -682,7 +712,9 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (budget.isEmpty()) return DashResult.NOT_YOUR_TURN;
         Participant p = rules.currentTurnOwner().orElse(null);
         if (p == null || !budget.get().dash(TurnBudget.Slot.ACTION)) return DashResult.NO_ACTION_LEFT;
-        BattleMapServices.movement().addBudget(player, p.speedBlocks());
+        updateSpeedFactor(player);
+        BattleMapServices.movement().addBudget(player, p.speedBlocks() * speedFactor);
+        speedShares++;
         postActionSpent(player, "dash");
         return DashResult.DASHED;
     }
@@ -718,23 +750,27 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         lastShotOwner = null;
         if (actor == null) return;
         boolean surprisedTurn = budget.isSurprised(); // CLASSIC surprise rule: the first turn is lost
+        // One round passes for its effects, burning and hunger healing (user decision 2026-12-19).
+        if (actor instanceof LivingEntity living) RoundClock.advanceRound(living);
+        speedFactor = speedFactor(actor);
         if (surprisedTurn) {
             announce(Component.empty().append(actor.getDisplayName()).append(" is surprised and loses this turn")
                 .withStyle(ChatFormatting.GRAY));
         }
         if (actor instanceof ServerPlayer sp) {
-            BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks());
+            BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks() * speedFactor);
+            speedShares = surprisedTurn ? 0 : 1;
             sp.sendSystemMessage(Component.literal("Your turn! Press the End turn key (default R) or use /ewbattlemap endturn.")
                 .withStyle(ChatFormatting.GREEN));
             announceExcept(sp, Component.empty().append(sp.getDisplayName()).append("'s turn"));
         } else {
             prevSwinging = actor instanceof LivingEntity l && l.swinging;
             mobSpent = 0;
-            mobBudget = participant.speedBlocks();
+            mobBudget = participant.speedBlocks() * speedFactor;
             if (actor instanceof LivingEntity living) {
                 CombatantStatsEvent stats = statsOf(living, false, false);
-                mobFlyBudget = stats.getFlySpeedFeet() / 5.0;
-                mobSwimBudget = stats.getSwimSpeedFeet() / 5.0;
+                mobFlyBudget = stats.getFlySpeedFeet() / 5.0 * speedFactor;
+                mobSwimBudget = stats.getSwimSpeedFeet() / 5.0 * speedFactor;
             }
             mobLastX = actor.getX();
             mobLastY = actor.getY();

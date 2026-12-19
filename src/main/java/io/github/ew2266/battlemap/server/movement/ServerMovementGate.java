@@ -76,6 +76,14 @@ public final class ServerMovementGate implements MovementGate {
     }
 
     @Override
+    public void adjustBudget(ServerPlayer player, double delta) {
+        PlayerState s = states.get(player.getUUID());
+        if (s == null || s.mode != Mode.TURN) return;
+        s.ledger.adjustBudget(delta);
+        sync(player, s, now(player));
+    }
+
+    @Override
     public void lock(ServerPlayer player) {
         PlayerState s = new PlayerState(Mode.LOCKED);
         s.anchor = player.position();
@@ -101,7 +109,7 @@ public final class ServerMovementGate implements MovementGate {
 
     // ---------------------------------------------------------------- queries used by listeners / commands / tests
 
-    /** True if the player is in a turn or locked (mounting, elytra, pearls, chorus are forbidden). */
+    /** True if the player is in a turn or locked (mounting and elytra are forbidden). */
     public boolean isGated(ServerPlayer player) {
         return states.containsKey(player.getUUID());
     }

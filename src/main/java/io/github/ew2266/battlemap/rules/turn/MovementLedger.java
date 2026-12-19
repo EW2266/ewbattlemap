@@ -84,6 +84,12 @@ public final class MovementLedger {
         budget += requireNonNegative(blocks, "blocks");
     }
 
+    /** Raises or lowers the budget (never below 0); distance already spent stays spent. */
+    public void adjustBudget(double delta) {
+        if (!Double.isFinite(delta)) throw new IllegalArgumentException("delta must be finite");
+        budget = Math.max(0, budget + delta);
+    }
+
     public double budget() {
         return budget;
     }

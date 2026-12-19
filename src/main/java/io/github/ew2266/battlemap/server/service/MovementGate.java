@@ -12,6 +12,9 @@ public interface MovementGate {
     /** Add budget during the turn (e.g. Dash). */
     void addBudget(ServerPlayer player, double blocks);
 
+    /** Change the budget during the turn, up or down (Speed or Slowness gained or lost). */
+    void adjustBudget(ServerPlayer player, double delta);
+
     /** Off-turn: the player must stay where they are. */
     void lock(ServerPlayer player);
 
@@ -24,6 +27,7 @@ public interface MovementGate {
     MovementGate NO_OP = new MovementGate() {
         @Override public void startTurn(ServerPlayer player, double budgetBlocks) { }
         @Override public void addBudget(ServerPlayer player, double blocks) { }
+        @Override public void adjustBudget(ServerPlayer player, double delta) { }
         @Override public void lock(ServerPlayer player) { }
         @Override public void release(ServerPlayer player) { }
         @Override public double remaining(ServerPlayer player) { return Double.POSITIVE_INFINITY; }
