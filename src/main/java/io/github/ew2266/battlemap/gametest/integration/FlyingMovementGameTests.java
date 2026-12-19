@@ -55,6 +55,11 @@ public final class FlyingMovementGameTests {
         player.moveTo(p.x, p.y, p.z, -90, 0);
         Vex vex = helper.spawn(EntityType.VEX, new BlockPos(17, 3, 16));
         vex.addTag(group);
+        // Only charge, never wander (Vex.VexRandomMoveGoal): a vex that drifts beyond its 16-block follow range forgets
+        // the player (TargetGoal.canContinueToUse) and the fight rightly ends, which made this test flaky.
+        vex.goalSelector.removeAllGoals(goal -> goal.getClass().getSimpleName().equals("VexRandomMoveGoal"));
+        helper.assertTrue(vex.goalSelector.getAvailableGoals().stream()
+            .noneMatch(g -> g.getGoal().getClass().getSimpleName().equals("VexRandomMoveGoal")), "no wandering");
         vex.setTarget(player);
         double budget = EncounterSettings.mobFlySpeedFeet / 5.0;
 
@@ -64,10 +69,7 @@ public final class FlyingMovementGameTests {
             if (done[0]) return;
             try {
                 Optional<CombatEncounter> found = EncounterManager.find(player);
-                if (found.isEmpty()) {
-                    if (helper.getTick() < 40) return; // the vex may need a few ticks to pick its target
-                    throw new IllegalStateException("survival player should be in an encounter");
-                }
+                if (found.isEmpty()) throw new IllegalStateException("survival player should be in an encounter");
                 CombatEncounter enc = found.get();
                 if (enc.isActing(player)) {
                     if (start[0] != null) {

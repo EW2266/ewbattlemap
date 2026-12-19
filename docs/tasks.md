@@ -112,7 +112,9 @@ Release 0.1 (alpha):
       engine 69 GameTests, D20 51. Playtest pending (W2's checklist in the plan).
 - [ ] Action bar follow-ups: mace leap charged as straight-line distance (MovementGate has no direct spend); ender
       pearl and totem not offered; first-person wind charges still blocked in combat; ranged shots don't unlock the
-      off-hand attack (SRD: Attack action only, fine); flaky `vexFliesOnlyItsFlySpeed` (1 in ~4 runs)
+      off-hand attack (SRD: Attack action only, fine)
+- [x] Flaky `vexFliesOnlyItsFlySpeed` (2026-12-19): the vex sometimes wandered past its 16-block follow range and forgot
+      the player, so the fight rightly ended. Test only: the vex no longer wanders (93 stress runs, no failure)
 Later:
 - Jump cost; deterministic roll mode; group initiative by type + bonus
 - Public API: movement-spent event, Action registry (design.md feature 3), KubeJS plugin; turn hooks for legendary
