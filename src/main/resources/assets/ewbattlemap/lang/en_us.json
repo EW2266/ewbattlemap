@@ -28,7 +28,7 @@
   "ewbattlemap.actionbar.attack": "Attack",
   "ewbattlemap.actionbar.attack.desc": "Melee attack with your main hand. Walks into reach first.",
   "ewbattlemap.actionbar.shoot": "Shoot",
-  "ewbattlemap.actionbar.shoot.desc": "Aim at a creature and fire a full-strength shot.",
+  "ewbattlemap.actionbar.shoot.desc": "Aim at a creature and fire a full-strength shot. Firework rockets with stars can also target a block; the blast hurts you and your allies too.",
   "ewbattlemap.actionbar.throw": "Throw",
   "ewbattlemap.actionbar.throw.desc": "Throw the item at a creature or a block.",
   "ewbattlemap.actionbar.use": "Use",

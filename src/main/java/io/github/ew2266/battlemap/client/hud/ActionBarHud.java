@@ -224,7 +224,7 @@ public final class ActionBarHud {
     static Component targetingHint() {
         ActionSelection.Selected s = ActionSelection.selected();
         if (s == null) return null;
-        String what = s.kind().target() == ActionKind.Target.CREATURE_OR_BLOCK
+        String what = s.takesBlock()
             ? "ewbattlemap.actionbar.target.creature_or_block" : "ewbattlemap.actionbar.target.creature";
         return Component.translatable("ewbattlemap.actionbar.targeting", name(s.kind()), Component.translatable(what));
     }

@@ -113,6 +113,7 @@ Release 0.1 (alpha):
 - [ ] Action bar follow-ups: mace leap charged as straight-line distance (MovementGate has no direct spend); ender
       pearl and totem not offered; first-person wind charges still blocked in combat; ranged shots don't unlock the
       off-hand attack (SRD: Attack action only, fine)
+- [x] Firework rockets: block targets + blast preview (2026-12-19, docs/proposals/action-bar.md). Preview needs a playtest
 - [x] Flaky `vexFliesOnlyItsFlySpeed` (2026-12-19): the vex sometimes wandered past its 16-block follow range and forgot
       the player, so the fight rightly ended. Test only: the vex no longer wanders (93 stress runs, no failure)
 Later:

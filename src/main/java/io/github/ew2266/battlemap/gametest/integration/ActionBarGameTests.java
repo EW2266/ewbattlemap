@@ -149,6 +149,46 @@ public final class ActionBarGameTests {
         });
     }
 
+    /** A rocket with a star aimed at the ground spends one action, holds the turn until it explodes, and hurts in a radius. */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    public static void rocketAimedAtTheGroundExplodes(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "rocket", new BlockPos(3, 2, 16));
+        Zombie zombie = zombie(helper, "rocket", new BlockPos(15, 2, 16), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW));
+        ItemStack plain = new ItemStack(Items.FIREWORK_ROCKET, 4);
+        BlockPos ground = helper.absolutePos(new BlockPos(13, 1, 16)); // two blocks in front of the zombie
+        UseActionPayload shot = new UseActionPayload(ActionKind.SHOOT, false, UseActionPayload.NO_ENTITY, Optional.of(ground));
+        boolean[] fired = {false};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!fired[0]) {
+                if (!acting) return false;
+                player.setItemInHand(InteractionHand.OFF_HAND, plain);
+                helper.assertFalse(ActionHandler.handle(player, shot), "a rocket without stars can't target a block");
+                helper.assertTrue(enc.hasActionLeft(player), "the refused shot costs nothing");
+                ItemStack star = new ItemStack(Items.FIREWORK_ROCKET, 4);
+                star.set(net.minecraft.core.component.DataComponents.FIREWORKS, new net.minecraft.world.item.component.Fireworks(1,
+                    List.of(net.minecraft.world.item.component.FireworkExplosion.DEFAULT)));
+                player.setItemInHand(InteractionHand.OFF_HAND, star);
+                helper.assertTrue(ActionHandler.handle(player, shot), "rocket at the ground");
+                fired[0] = true;
+                helper.assertFalse(enc.hasActionLeft(player), "the rocket spends the action");
+                helper.assertValueEqual(player.getOffhandItem().getCount(), 3, "one rocket used");
+                helper.assertValueEqual(enc.pendingCount(), 1, "the turn waits for the rocket");
+                helper.assertTrue(hitsOf(zombie).isEmpty(), "no damage before it lands");
+                return false;
+            }
+            if (enc.pendingCount() > 0) return false;
+            List<Float> hits = hitsOf(zombie);
+            if (hits.isEmpty()) {
+                helper.assertTrue(acting, "the blast should hit before the turn ends");
+                return false;
+            }
+            // One star: at most 5 + 2 = 7, less with distance (FireworkRocketEntity L223-254).
+            helper.assertTrue(hits.size() == 1 && hits.get(0) > 0 && hits.get(0) < 7.0F, "one blast hit below 7, got " + hits);
+            return true;
+        });
+    }
+
     @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
     public static void dodgeLastsUntilTheNextTurn(GameTestHelper helper) {
         ServerPlayer player = player(helper, "dodge", new BlockPos(2, 2, 4));

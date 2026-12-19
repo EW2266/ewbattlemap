@@ -153,10 +153,10 @@ public final class ActionHandler {
             LivingEntity target = livingTarget(player, p);
             if (target == null) return Reasons.badTarget();
             if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
-            aimPoint = new Vec3(target.getX(), target.getY(0.5), target.getZ());
-        } else if (!shoot && p.targetBlock().isPresent()) {
+            aimPoint = RocketBlast.aimPoint(target);
+        } else if (p.targetBlock().isPresent() && (!shoot || RocketBlast.explodes(player, stack))) {
             BlockPos block = p.targetBlock().get();
-            aimPoint = new Vec3(block.getX() + 0.5, block.getY() + 1.0, block.getZ() + 0.5); // top face
+            aimPoint = RocketBlast.aimPoint(block);
             BlockHitResult hit = player.level().clip(new ClipContext(eye, aimPoint, ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
             if (hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(block)) return Reasons.noLineOfSight();
@@ -164,6 +164,8 @@ public final class ActionHandler {
             return Reasons.noTarget();
         }
         if (eye.distanceTo(aimPoint) > AutoAim.MAX_RANGE) return Reasons.outOfRange();
+        ItemStack rocket = RocketBlast.rocket(player, stack);
+        if (shoot && !rocket.isEmpty() && eye.distanceTo(aimPoint) > RocketBlast.reach(rocket)) return Reasons.outOfRange();
 
         // Crossbows are loaded first (it is part of the same action), so the flight is known from the loaded ammo.
         if (stack.getItem() instanceof CrossbowItem && !CrossbowItem.isCharged(stack)) {

@@ -33,6 +33,12 @@
   creature is Dodging (D20: attacks against it have Disadvantage; vanilla default: no effect on damage).
 - Later, other mods and KubeJS add actions to the same bar (design.md feature 3, Action registry).
 
+## Firework rockets (user decision 2026-12-19)
+A crossbow that fires a rocket with stars next (loaded, or held in the other hand) can target a block too
+(`server/action/RocketBlast`). The client draws the 5-block circle and boxes everyone the blast would hurt (players red,
+others orange). Vanilla damage; one action; the turn waits for the explosion; refused beyond the rocket's flight range.
+Creatures outside the fight are hurt as well and join if they turn on a player. EW's D20 turns the blast into a DEX save.
+
 ## Mace fall attack (proposal, needs the user's OK)
 Vanilla's smash needs a fall. In a turn: **Mace smash** appears when you hold a mace and a creature is 2+ blocks
 below you within jump distance (e.g. you stand on a ledge). Selecting it and clicking the creature makes you leap

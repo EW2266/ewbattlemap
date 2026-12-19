@@ -6,6 +6,7 @@ import io.github.ew2266.battlemap.client.camera.TacticalCameraEvents;
 import io.github.ew2266.battlemap.client.hud.ActionBarHud;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.RocketBlast;
 import io.github.ew2266.battlemap.server.action.SyncedActionBar;
 import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
@@ -19,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,6 +49,18 @@ public final class ActionSelection {
     public record Selected(ActionKind kind, boolean offHand) {
         boolean matches(ActionBarPayload.Entry e) {
             return e.kind() == kind && e.offHand() == offHand;
+        }
+
+        /** Shoot with a firework rocket that explodes: it has a blast preview. */
+        public boolean rocketBlast() {
+            LocalPlayer player = Minecraft.getInstance().player;
+            return kind == ActionKind.SHOOT && player != null && RocketBlast.explodes(player,
+                player.getItemInHand(offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND));
+        }
+
+        /** A block is a valid target too. */
+        public boolean takesBlock() {
+            return kind.target() == ActionKind.Target.CREATURE_OR_BLOCK || rocketBlast();
         }
     }
 

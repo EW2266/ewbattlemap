@@ -6,6 +6,7 @@ import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.config.BattleMapClientConfig;
 import io.github.ew2266.battlemap.rules.path.Cell;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.RocketBlast;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -65,7 +67,7 @@ public final class TacticalRenderer {
         HoverTarget target = TacticalHover.current();
         ActionSelection.Selected selected = ActionSelection.selected();
         if (mc.level == null || mc.player == null) return;
-        if (target == null && (selected == null || selected.kind().target() != ActionKind.Target.CREATURE_OR_BLOCK)) return;
+        if (target == null && (selected == null || !selected.takesBlock())) return;
         try {
             Vec3 cam = event.getCamera().getPosition();
             camX = cam.x;
@@ -132,12 +134,33 @@ public final class TacticalRenderer {
         if (target != null && target.kind() == HoverTarget.Kind.ENTITY) {
             AABB box = target.entity().getBoundingBox().inflate(0.08);
             LevelRenderer.renderLineBox(pose, lines, box.move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
+            if (selected.rocketBlast()) drawBlast(mc, pose, lines, RocketBlast.aimPoint(target.entity()), target.entity());
             return;
         }
-        if (selected.kind().target() != ActionKind.Target.CREATURE_OR_BLOCK) return;
+        if (!selected.takesBlock()) return;
         BlockPos pos = TacticalHover.blockUnderCursor(mc);
         if (pos == null) return;
         LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.01).move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
+        if (selected.rocketBlast()) drawBlast(mc, pose, lines, RocketBlast.aimPoint(pos), null);
+    }
+
+    /**
+     * Firework rocket blast around the aim point: the circle, and a box on everyone it would hurt — red for the player
+     * and other players, orange for the rest. A preview: the real rocket is slightly inaccurate.
+     */
+    private static void drawBlast(Minecraft mc, PoseStack pose, VertexConsumer lines, Vec3 center, LivingEntity target) {
+        double y = center.y + SQUARE_LIFT;
+        int steps = 48;
+        for (int i = 0; i < steps; i++) {
+            double a = 2 * Math.PI * i / steps, b = 2 * Math.PI * (i + 1) / steps;
+            segment(pose, lines, center.x + RocketBlast.RADIUS * Math.cos(a), y, center.z + RocketBlast.RADIUS * Math.sin(a),
+                center.x + RocketBlast.RADIUS * Math.cos(b), y, center.z + RocketBlast.RADIUS * Math.sin(b), Colors.ORANGE);
+        }
+        for (LivingEntity e : RocketBlast.affected(mc.level, center, mc.player)) {
+            if (e == target) continue; // already has the target box
+            float[] c = e instanceof Player ? Colors.RED : Colors.ORANGE;
+            LevelRenderer.renderLineBox(pose, lines, e.getBoundingBox().inflate(0.05).move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
+        }
     }
 
     private static void drawSquare(PoseStack pose, VertexConsumer lines, Cell cell, double floor, float[] c) {

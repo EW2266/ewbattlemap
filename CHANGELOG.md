@@ -62,6 +62,8 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   the tactical view, then click a target; shots and throws are aimed for you. Click a hotbar slot to swap items.
   API: `EncounterView#isDodging`, `#isOffHandAttack`, `OffHandAttackEvent`.
 - Shooting and throwing now use your action (first-person shots too); a Multishot crossbow uses it once.
+- Firework rockets with stars can be aimed at a block as well as a creature. The tactical view shows the 5-block blast and
+  marks everyone in it, you and your allies included. Damage is vanilla's.
 
 ### Known limitations
 - The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.

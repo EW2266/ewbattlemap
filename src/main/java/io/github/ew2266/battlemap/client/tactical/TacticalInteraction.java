@@ -119,7 +119,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
 
     /**
      * A left click while a bar action waits for its target. ATTACK uses the walk-then-vanilla-attack path (plan
-     * decision 1); the others send {@link UseActionPayload} with the creature (or, for CREATURE_OR_BLOCK, the block
+     * decision 1); the others send {@link UseActionPayload} with the creature (or, if it takes one, the block
      * under the cursor). The server checks range, line of sight, hands and cost again.
      */
     private static void targetClick(Minecraft mc, LocalPlayer player, ActionSelection.Selected selected, HoverTarget target) {
@@ -134,7 +134,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
             TacticalHover.invalidate();
             return;
         }
-        if (selected.kind().target() == ActionKind.Target.CREATURE_OR_BLOCK) {
+        if (selected.takesBlock()) {
             BlockPos pos = TacticalHover.blockUnderCursor(mc);
             if (pos != null) {
                 ActionSelection.cancel();

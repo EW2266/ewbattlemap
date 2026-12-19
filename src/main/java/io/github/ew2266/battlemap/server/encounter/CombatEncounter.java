@@ -421,8 +421,10 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
                 }
                 lastShotOwner = owner.getUUID();
                 lastShotTick = tick;
-                postActionSpent(sp, projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow
-                    && !(projectile instanceof net.minecraft.world.entity.projectile.ThrownTrident) ? "shoot" : "throw");
+                boolean shot = projectile instanceof net.minecraft.world.entity.projectile.FireworkRocketEntity
+                    || (projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow
+                        && !(projectile instanceof net.minecraft.world.entity.projectile.ThrownTrident));
+                postActionSpent(sp, shot ? "shoot" : "throw");
             }
         }
         PendingShot shot = new PendingShot(rules.registerPendingResolution(), projectile, now);
