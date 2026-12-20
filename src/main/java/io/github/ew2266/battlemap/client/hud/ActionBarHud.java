@@ -20,16 +20,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The action bar row(s) inside the your-turn panel (docs/proposals/action-bar.md). One button per synced entry:
- * item icon, short name, cost strip (gold = action, aqua = bonus action), number key (tactical view only), greyed
+ * The action buttons inside the turn panel on the right (docs/proposals/action-bar.md), top to bottom. One per synced
+ * entry: cost strip (gold = action, aqua = bonus action), key (tactical view only), item icon, short name; greyed
  * with the reason as tooltip when disabled. Last frame's button rectangles are kept for click hit-testing.
  * Client thread only.
  */
 public final class ActionBarHud {
     static final int ICON = 16;
-    static final int MIN_W = 28;
-    static final int BTN_H = 32;
-    static final int GAP = 2;
+    static final int BTN_H = 18;
+    static final int GAP = 1;
+    private static final int KEY_X = 4;
+    private static final int KEY_W = 13;
+    private static final int ICON_X = KEY_X + KEY_W + 1;
+    private static final int NAME_X = ICON_X + ICON + 3;
     static final int COST_ACTION = 0xFFFFAA00;
     static final int COST_BONUS = 0xFF55FFFF;
     private static final int BTN_BG = 0xA0202020;
@@ -85,7 +88,7 @@ public final class ActionBarHud {
      */
     public static int hotbarSlotAt(double guiX, double guiY) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || TacticalHudLayers.hotbarHidden()) return -1;
+        if (mc.options.hideGui) return -1;
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         int left = w / 2 - 91;
@@ -121,41 +124,18 @@ public final class ActionBarHud {
 
     // ---- layout and drawing -----------------------------------------------------------------------------------
 
-    /** Lays the entries out in rows no wider than {@code maxWidth}, centred. */
-    static Layout layout(Font font, List<ActionBarPayload.Entry> entries, int maxWidth) {
+    /** Lays the entries out top to bottom, at least {@code minWidth} wide; more columns if they don't fit {@code maxHeight}. */
+    static Layout layout(Font font, List<ActionBarPayload.Entry> entries, int minWidth, int maxHeight) {
         if (entries.isEmpty()) return Layout.EMPTY;
-        List<List<int[]>> rows = new ArrayList<>(); // per row: {index, width}
-        List<int[]> row = new ArrayList<>();
-        int rowW = 0;
-        int widest = 0;
-        for (int i = 0; i < entries.size(); i++) {
-            int w = Math.max(MIN_W, font.width(name(entries.get(i).kind())) + 6);
-            int add = row.isEmpty() ? w : w + GAP;
-            if (!row.isEmpty() && rowW + add > maxWidth) {
-                rows.add(row);
-                widest = Math.max(widest, rowW);
-                row = new ArrayList<>();
-                rowW = 0;
-                add = w;
-            }
-            row.add(new int[] {i, w});
-            rowW += add;
-        }
-        rows.add(row);
-        widest = Math.max(widest, rowW);
+        int rows = Math.clamp((maxHeight + GAP) / (BTN_H + GAP), 1, entries.size());
+        int columns = (entries.size() + rows - 1) / rows;
+        int w = (minWidth - GAP * (columns - 1) + columns - 1) / columns;
+        for (ActionBarPayload.Entry e : entries) w = Math.max(w, NAME_X + font.width(name(e.kind())) + 4);
         List<Button> buttons = new ArrayList<>();
-        int y = 0;
-        for (List<int[]> r : rows) {
-            int total = -GAP;
-            for (int[] b : r) total += b[1] + GAP;
-            int x = (widest - total) / 2;
-            for (int[] b : r) {
-                buttons.add(new Button(b[0], x, y, b[1], BTN_H));
-                x += b[1] + GAP;
-            }
-            y += BTN_H + GAP;
+        for (int i = 0; i < entries.size(); i++) {
+            buttons.add(new Button(i, i / rows * (w + GAP), i % rows * (BTN_H + GAP), w, BTN_H));
         }
-        return new Layout(buttons, entries, widest, y - GAP);
+        return new Layout(buttons, entries, columns * (w + GAP) - GAP, rows * (BTN_H + GAP) - GAP);
     }
 
     /** Draws the bar with its top-left at (ox, oy); returns the index of the hovered button, or -1. */
@@ -176,8 +156,8 @@ public final class ActionBarHud {
             if (selected) g.renderOutline(b.x() - 1, b.y() - 1, b.w() + 2, b.h() + 2, WHITE);
 
             ItemStack icon = icon(e);
-            int ix = b.x() + (b.w() - ICON) / 2;
-            int iy = b.y() + 2;
+            int ix = b.x() + ICON_X;
+            int iy = b.y() + 1;
             if (!icon.isEmpty()) g.renderItem(icon, ix, iy);
             // renderItem draws at z 150+ (GuiGraphics.java L1255): overlays go above it.
             g.pose().pushPose();
@@ -186,10 +166,10 @@ public final class ActionBarHud {
             KeyMapping key = keysLive ? ActionKeys.of(b.index(), e.kind() == ActionKind.END_TURN) : null;
             if (key != null) drawKey(g, font, key.getTranslatedKeyMessage(), b, e.enabled() ? KEY : GRAY);
             Component name = name(e.kind());
-            g.drawString(font, name, b.x() + (b.w() - font.width(name)) / 2, b.y() + ICON + 4,
+            g.drawString(font, name, b.x() + NAME_X, b.y() + 5,
                 e.enabled() ? WHITE : GRAY);
             int cost = costColor(e.cost());
-            if (cost != 0) g.fill(b.x() + 1, b.y() + b.h() - 2, b.x() + b.w() - 1, b.y() + b.h(), cost);
+            if (cost != 0) g.fill(b.x(), b.y(), b.x() + 2, b.y() + b.h(), cost);
             g.pose().popPose();
         }
         lastButtons = List.copyOf(absolute);
@@ -273,12 +253,11 @@ public final class ActionBarHud {
         };
     }
 
-    /** Top-left corner of the button; long names (Space) are shrunk to fit beside the icon. */
+    /** Left of the icon; long names (Space) are shrunk to fit. */
     private static void drawKey(GuiGraphics g, Font font, Component key, Button b, int color) {
-        float room = (b.w() - ICON) / 2.0F - 2;
-        float scale = Math.clamp(room / Math.max(1, font.width(key)), 0.5F, 1.0F);
+        float scale = Math.clamp((float) KEY_W / Math.max(1, font.width(key)), 0.4F, 1.0F);
         g.pose().pushPose();
-        g.pose().translate(b.x() + 2, b.y() + 2, 0.0F);
+        g.pose().translate(b.x() + KEY_X, b.y() + (b.h() - 8 * scale) / 2, 0.0F);
         g.pose().scale(scale, scale, 1.0F);
         g.drawString(font, key, 0, 0, color);
         g.pose().popPose();

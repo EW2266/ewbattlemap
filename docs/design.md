@@ -100,8 +100,9 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   free arc, launched slower so it stays low and accurate; arrows get their speed back on impact, so damage is unchanged. Battle Map
   alone can hit hidden targets that way. D20 refuses a fully hidden target (SRD Total Cover, "can't be targeted directly"; user
   decision 2026-12-20) through `RangedActionEvent.isTargetHidden`.
-- **Vanilla HUD in the tactical view (user decision 2026-12-19, `client/hud/TacticalHudLayers`):** in a fight hotbar, hearts, armor, food
-  and experience are hidden and the panel is at the bottom; vanilla messages go above it. Outside fights the hotbar stays.
+- **Turn panel on the right (user decision 2026-12-20, replaces the bottom panel and hidden hotbar):** time, budget and one button
+  per action from top to bottom, in the bottom right corner; vanilla's hotbar and status rows are untouched. A targeting hint is
+  added on top so that the buttons don't move; the fight feed moves left when the panel reaches it.
 - **Actions outside encounters (user decision 2026-12-19, `server/action/FreeActions`):** the tactical view shows the bar and takes
   the action keys (so no WASD) without a fight too. No costs; a wait after each (bow draw, eating time; lead default, not a user decision)
   keeps instant actions from being faster than vanilla. Dash, Dodge, off-hand and Smash need a fight. A leap there always counts as running.

@@ -2,7 +2,6 @@ package io.github.ew2266.battlemap.client.hud;
 
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.tactical.ActionSelection;
-import io.github.ew2266.battlemap.client.tactical.TacticalState;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.SyncedActionBar;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
@@ -16,22 +15,28 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
- * Turn HUD: turn list ({@link TurnListHud}, left), fight feed ({@link FightFeedHud}, right) and the turn panel (bottom-centre;
- * in first person above the hotbar, health/armor rows and the action bar message). Plain text on translucent rectangles; every string comes from the lang file.
+ * Turn HUD: turn list ({@link TurnListHud}, left), fight feed ({@link FightFeedHud}, right) and the turn panel (right side,
+ * under the feed: time, budget and the action buttons from top to bottom). Plain text on translucent rectangles; every string comes from the lang file.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TurnHudLayer {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(BattleMapMod.MODID, "turn_hud");
     private static final int PAD = 3;
+    private static final int MARGIN = 2;
+    /** Half the hotbar and a little space. */
+    private static final int HOTBAR_HALF = 95;
+    private static final int CHAT_INPUT = 14;
     private static final int LINE = 10;
     private static final int BG = 0x90000000;
     private static final int WHITE = 0xFFFFFFFF;
@@ -43,6 +48,8 @@ public final class TurnHudLayer {
     private static int seenVersion = -1;
     private static long seenGameTime;
     private static boolean loggedError;
+    /** Space the fight feed leaves on the right for our panel. Kept for the whole fight so that it doesn't jump around. */
+    private static int feedRight;
 
     private TurnHudLayer() { }
 
@@ -53,14 +60,14 @@ public final class TurnHudLayer {
     }
 
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
-        TacticalHudLayers.setPanelHeight(0); // until drawn below
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
             ActionBarHud.forget();
             return;
         }
-        FightFeedHud.render(graphics, mc); // also after the fight: "Combat is over"
         TurnHudPayload state = SyncedTurnState.current();
+        if (!state.inCombat()) feedRight = 0;
+        FightFeedHud.render(graphics, mc, feedRight); // also after the fight: "Combat is over"
         if (!state.inCombat()) {
             ActionBarHud.setTurnList(null);
             if (!ActionSelection.barLive()) { // only in the tactical view
@@ -78,16 +85,14 @@ public final class TurnHudLayer {
         }
     }
 
-    // ---------------------------------------------------------------- bottom-centre: turn panel
+    // ---------------------------------------------------------------- right side: turn panel
 
     private static void renderTurnPanel(GuiGraphics g, Minecraft mc, TurnHudPayload state) {
         Font font = mc.font;
         List<Line> lines = new ArrayList<>();
-        ActionBarHud.Layout bar = ActionBarHud.Layout.EMPTY;
+        List<ActionBarPayload.Entry> entries = List.of();
         if (!state.inCombat()) {
-            bar = ActionBarHud.layout(font, SyncedActionBar.current().entries(), g.guiWidth() - 2 * (PAD + 4));
-            Component hint = ActionBarHud.targetingHint();
-            if (hint != null) lines.add(new Line(hint, YELLOW));
+            entries = SyncedActionBar.current().entries();
         } else if (state.myTurn()) {
             MutableComponent title = Component.translatable("ewbattlemap.hud.your_turn").withStyle(ChatFormatting.GREEN);
             int seconds = secondsLeft(mc, state);
@@ -104,20 +109,15 @@ public final class TurnHudLayer {
                 move = Math.max(0, move);
                 budget.append(Component.translatable("ewbattlemap.hud.move",
                     String.format(Locale.ROOT, "%.1f", move), Math.round(move * FEET_PER_BLOCK)));
-                budget.append("   ");
+                lines.add(new Line(budget, WHITE));
             }
-            budget.append(slot("ewbattlemap.hud.action", state.actionAvailable())).append("   ")
-                .append(slot("ewbattlemap.hud.bonus_action", state.bonusActionAvailable()));
-            lines.add(new Line(budget, WHITE));
+            lines.add(new Line(Component.empty().append(slot("ewbattlemap.hud.action", state.actionAvailable())).append("  ")
+                .append(slot("ewbattlemap.hud.bonus_action", state.bonusActionAvailable())), WHITE));
 
-            List<ActionBarPayload.Entry> entries = SyncedActionBar.current().entries();
+            entries = SyncedActionBar.current().entries();
             if (entries.isEmpty()) {
                 lines.add(new Line(Component.translatable("ewbattlemap.hud.keys",
                     TurnKeyBindings.END_TURN.getTranslatedKeyMessage(), TurnKeyBindings.DASH.getTranslatedKeyMessage()), GRAY));
-            } else {
-                bar = ActionBarHud.layout(font, entries, g.guiWidth() - 2 * (PAD + 4));
-                Component hint = ActionBarHud.targetingHint();
-                if (hint != null) lines.add(new Line(hint, YELLOW));
             }
         } else {
             TurnHudPayload.Entry current = null;
@@ -128,32 +128,56 @@ public final class TurnHudLayer {
             lines.add(new Line(text, GRAY));
         }
 
-        int width = bar.width();
+        int width = 0;
         for (Line l : lines) width = Math.max(width, font.width(l.text()));
-        int barH = bar.height() > 0 ? bar.height() + PAD : 0;
-        // Tactical view: at the bottom, vanilla's messages move above us (TacticalHudLayers). Otherwise above them:
-        // vanilla's action bar message sits at guiHeight - max(68, max(left, right) + 9), text from -4 to +5
-        // (Gui.renderOverlayMessage). Stay above it so failure replies remain readable.
-        int barsTop = Math.max(mc.gui.leftHeight, mc.gui.rightHeight);
-        int actionBarY = g.guiHeight() - Math.max(68, barsTop + 9);
-        boolean tactical = TacticalState.cameraActive;
-        int bottom = tactical ? g.guiHeight() - TacticalHudLayers.panelBottom() - PAD + 2 : actionBarY - 4 - 4;
-        int top = bottom - lines.size() * LINE - 1 - barH;
-        TacticalHudLayers.setPanelHeight(bottom + PAD - 2 - (top - PAD));
-        int cx = g.guiWidth() / 2;
-        g.fill(cx - width / 2 - PAD, top - PAD, cx + (width + 1) / 2 + PAD, bottom + PAD - 2, BG);
+        int bottom = g.guiHeight() - MARGIN - PAD - (mc.screen instanceof ChatScreen ? CHAT_INPUT : 0);
+        int right = g.guiWidth() - MARGIN - PAD;
+        ActionBarHud.Layout bar = layout(font, entries, width, bottom, lines.size());
+        // Small window: beside the hotbar only the buttons have to fit, the text above them may be wider. If even they
+        // don't fit, everything goes above the hotbar and status rows.
+        int hotbar = g.guiWidth() / 2 + HOTBAR_HALF;
+        if (right - Math.max(width, bar.width()) - PAD < hotbar) {
+            bar = layout(font, entries, 0, bottom, lines.size());
+            if (bar.height() == 0 || right - bar.width() - PAD < hotbar) {
+                bottom = Math.min(bottom, g.guiHeight() - Math.max(mc.gui.leftHeight, mc.gui.rightHeight) - PAD);
+                bar = layout(font, entries, width, bottom, lines.size());
+            }
+        }
+        width = Math.max(width, bar.width());
+        int left = right - width;
+        int headTop = bottom - bar.height() - (bar.height() > 0 ? PAD : 0) - lines.size() * LINE;
+        if (state.inCombat() && bar.height() > 0) feedRight = headTop < FightFeedHud.BOTTOM ? width + 2 * PAD + MARGIN : 0;
+
+        // The hint goes on top, so that the buttons stay where they are when one is picked.
+        Component hint = bar.height() > 0 ? ActionBarHud.targetingHint() : null;
+        List<FormattedCharSequence> hintLines = hint == null ? List.of() : font.split(hint, width);
+        int top = headTop - hintLines.size() * LINE;
+        int barTop = bottom - bar.height();
+        int barLeft = right - bar.width();
+        int textBottom = bar.height() > 0 ? barTop - 1 : bottom + PAD;
+        g.fill(left - PAD, top - PAD, right + PAD, textBottom, BG);
+        if (bar.height() > 0) g.fill(barLeft - PAD, textBottom, right + PAD, bottom + PAD, BG);
         int y = top;
+        for (FormattedCharSequence l : hintLines) {
+            g.drawString(font, l, left, y, YELLOW);
+            y += LINE;
+        }
         for (Line l : lines) {
-            g.drawString(font, l.text(), cx - font.width(l.text()) / 2, y, l.color());
+            g.drawString(font, l.text(), left, y, l.color());
             y += LINE;
         }
         if (bar.height() > 0) {
-            ActionBarHud.setPanel(cx - width / 2 - PAD, top - PAD, cx + (width + 1) / 2 + PAD, bottom + PAD - 2);
-            int hovered = ActionBarHud.render(g, mc, bar, cx - bar.width() / 2, y + PAD - 1);
+            ActionBarHud.setPanel(left - PAD, top - PAD, right + PAD, bottom + PAD);
+            int hovered = ActionBarHud.render(g, mc, bar, barLeft, barTop);
             ActionBarHud.renderTooltip(g, mc, bar, hovered);
         } else {
             ActionBarHud.forget();
         }
+    }
+
+    /** The buttons, with room for the {@code lines} above them and a hint of up to 3 lines. */
+    private static ActionBarHud.Layout layout(Font font, List<ActionBarPayload.Entry> entries, int width, int bottom, int lines) {
+        return ActionBarHud.layout(font, entries, width, bottom - PAD - (lines + 3) * LINE);
     }
 
     private static Component slot(String key, boolean available) {
