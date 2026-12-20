@@ -4,6 +4,7 @@ import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.rules.turn.MovementLedger;
 import io.github.ew2266.battlemap.server.movement.ServerMovementGate;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
+import io.github.ew2266.battlemap.tactical.LevelGridWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
@@ -87,7 +88,7 @@ public final class ClientMovementEvents {
         }
         double delta = Math.hypot(player.getX() - lastX, player.getZ() - lastZ);
         if (delta >= MovementLedger.MIN_STEP) {
-            SyncedMovementState.spend(delta);
+            SyncedMovementState.spend(delta * (LevelGridWorld.isSwimming(player) ? SyncedMovementState.swimCost() : 1));
             lastX = player.getX();
             lastZ = player.getZ();
         }

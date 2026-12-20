@@ -9,6 +9,9 @@ public interface MovementGate {
     /** The player's turn starts with this movement budget in blocks (1 block = 5 ft). */
     void startTurn(ServerPlayer player, double budgetBlocks);
 
+    /** Like {@link #startTurn(ServerPlayer, double)}; each block swum costs {@code swimCost} blocks. */
+    void startTurn(ServerPlayer player, double budgetBlocks, double swimCost);
+
     /** Add budget during the turn (e.g. Dash). */
     void addBudget(ServerPlayer player, double blocks);
 
@@ -32,6 +35,7 @@ public interface MovementGate {
 
     MovementGate NO_OP = new MovementGate() {
         @Override public void startTurn(ServerPlayer player, double budgetBlocks) { }
+        @Override public void startTurn(ServerPlayer player, double budgetBlocks, double swimCost) { }
         @Override public void addBudget(ServerPlayer player, double blocks) { }
         @Override public void adjustBudget(ServerPlayer player, double delta) { }
         @Override public void lock(ServerPlayer player) { }

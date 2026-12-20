@@ -3,6 +3,7 @@ package io.github.ew2266.battlemap.server.movement;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.rules.turn.MovementLedger;
 import io.github.ew2266.battlemap.server.service.MovementGate;
+import io.github.ew2266.battlemap.tactical.LevelGridWorld;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
@@ -57,7 +58,13 @@ public final class ServerMovementGate implements MovementGate {
 
     @Override
     public void startTurn(ServerPlayer player, double budgetBlocks) {
+        startTurn(player, budgetBlocks, 1);
+    }
+
+    @Override
+    public void startTurn(ServerPlayer player, double budgetBlocks, double swimCost) {
         PlayerState s = new PlayerState(Mode.TURN);
+        s.swimCost = swimCost;
         s.ledger = new MovementLedger(budgetBlocks, JUMP_COST);
         s.ledger.start(player.getX(), player.getZ());
         s.lastValid = player.position();
@@ -97,7 +104,7 @@ public final class ServerMovementGate implements MovementGate {
     public void release(ServerPlayer player) {
         states.remove(player.getUUID());
         removeModifiers(player);
-        send(player, new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, JUMP_COST));
+        send(player, new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, JUMP_COST, 1));
     }
 
     @Override
@@ -186,7 +193,7 @@ public final class ServerMovementGate implements MovementGate {
     void forget(ServerPlayer player) {
         states.remove(player.getUUID());
         removeModifiers(player);
-        send(player, new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, JUMP_COST));
+        send(player, new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, JUMP_COST, 1));
     }
 
     /** Remove leftover modifiers on login (they are transient, but be safe). */
@@ -254,11 +261,12 @@ public final class ServerMovementGate implements MovementGate {
             return;
         }
         double delta = horizontal(pos, s.lastValid);
+        double factor = LevelGridWorld.isSwimming(player) ? s.swimCost : 1;
         if (delta < MovementLedger.MIN_STEP) {
             // Vertical-only change (falling, stepping in place): keep x/z (ledger baseline), follow y.
             s.lastValid = new Vec3(s.lastValid.x, pos.y, s.lastValid.z);
-        } else if (s.ledger.spent() + delta <= s.ledger.budget() + TOLERANCE) {
-            s.ledger.moveTo(pos.x, pos.z);
+        } else if (s.ledger.spent() + delta * factor <= s.ledger.budget() + TOLERANCE) {
+            s.ledger.moveTo(pos.x, pos.z, factor);
             s.lastValid = pos;
         } else {
             correct(player, s, s.lastValid, t);
@@ -332,7 +340,7 @@ public final class ServerMovementGate implements MovementGate {
         s.lastSentMode = mode;
         s.lastSentRemaining = remaining;
         s.lastSentTick = t;
-        send(player, new MovementSyncPayload(mode, remaining, JUMP_COST));
+        send(player, new MovementSyncPayload(mode, remaining, JUMP_COST, s.swimCost));
     }
 
     private static void send(ServerPlayer player, MovementSyncPayload payload) {
@@ -357,6 +365,7 @@ public final class ServerMovementGate implements MovementGate {
         boolean rebaseline;
         boolean exemptActive;
         long exemptFrom;
+        double swimCost = 1;   // TURN
         boolean forceSync = true;
         int lastSentMode = -1;
         double lastSentRemaining = Double.NaN;

@@ -219,7 +219,7 @@ public final class TacticalRenderer {
         for (int i = 1; i < cells.size(); i++) {
             Cell a = cells.get(i - 1), b = cells.get(i);
             double hx = b.x() - a.x(), hz = b.z() - a.z();
-            spent += Math.sqrt(hx * hx + hz * hz) + (b.y() > a.y() ? jumpCost * (b.y() - a.y()) : PathFinder.isHop(a, b) ? jumpCost : 0);
+            spent += Math.sqrt(hx * hx + hz * hz) * PathFinder.swimFactor(world, a, b, SyncedMovementState.swimCost()) + (b.y() > a.y() ? jumpCost * (b.y() - a.y()) : PathFinder.isHop(a, b) ? jumpCost : 0);
             float[] c = waiting ? Colors.GREY : spent > budget + 1.0E-6 ? Colors.ORANGE : Colors.GREEN;
             Vec3 p = centre(world, a), q = centre(world, b);
             if (PathFinder.isHop(a, b)) {

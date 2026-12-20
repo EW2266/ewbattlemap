@@ -335,7 +335,7 @@ final class TacticalHover {
     static PathOptions options() {
         double budget = budget();
         double max = Double.isInfinite(budget) ? FREE_ROAM_CAP : Math.min(FREE_ROAM_CAP, budget + OVERSHOOT_EXTRA);
-        return new PathOptions(max, MAX_NODES, SyncedMovementState.jumpCost(), MAX_DROP);
+        return new PathOptions(max, MAX_NODES, SyncedMovementState.jumpCost(), MAX_DROP, SyncedMovementState.swimCost());
     }
 
     /** The player's feet cell (dropping down a little while airborne; under water: the surface above). */

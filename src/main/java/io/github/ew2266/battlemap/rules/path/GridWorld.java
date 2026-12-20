@@ -14,4 +14,7 @@ public interface GridWorld {
 
     /** The feet are in water here (standing in it, or swimming at its surface): no running jumps from or onto it. */
     default boolean isWater(int x, int y, int z) { return false; }
+
+    /** Water too deep to wade through: crossing this cell is swimming. */
+    default boolean isSwimming(int x, int y, int z) { return false; }
 }

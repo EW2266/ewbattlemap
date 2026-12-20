@@ -14,8 +14,9 @@ import net.minecraft.resources.ResourceLocation;
  * @param mode {@link #MODE_FREE}, {@link #MODE_TURN} or {@link #MODE_LOCKED}
  * @param remaining remaining budget in blocks (0 when locked, ignored when free)
  * @param jumpCost flat jump cost in blocks
+ * @param swimCost what swimming one block costs, in blocks
  */
-public record MovementSyncPayload(int mode, double remaining, double jumpCost) implements CustomPacketPayload {
+public record MovementSyncPayload(int mode, double remaining, double jumpCost, double swimCost) implements CustomPacketPayload {
     public static final int MODE_FREE = 0;
     public static final int MODE_TURN = 1;
     public static final int MODE_LOCKED = 2;
@@ -27,6 +28,7 @@ public record MovementSyncPayload(int mode, double remaining, double jumpCost) i
             ByteBufCodecs.VAR_INT, MovementSyncPayload::mode,
             ByteBufCodecs.DOUBLE, MovementSyncPayload::remaining,
             ByteBufCodecs.DOUBLE, MovementSyncPayload::jumpCost,
+            ByteBufCodecs.DOUBLE, MovementSyncPayload::swimCost,
             MovementSyncPayload::new);
 
     @Override

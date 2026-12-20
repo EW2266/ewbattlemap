@@ -74,6 +74,11 @@ final class TestWorld implements GridWorld {
     }
 
     @Override
+    public boolean isSwimming(int x, int y, int z) {
+        return isWater(x, y, z) && !isSolid(x, y - 1, z);
+    }
+
+    @Override
     public boolean isWater(int x, int y, int z) {
         return water.contains(key(x, y, z));
     }

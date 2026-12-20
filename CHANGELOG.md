@@ -84,7 +84,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - **Turn panel on the right.** The actions are listed from top to bottom at the right edge, out of the way of the hotbar.
 - API: `RangedActionEvent`, `JumpDistanceEvent` and `RodPullEvent` are no longer `EncounterEvent`s (they are asked outside fights too).
 - Click-to-walk goes through water: you wade, or swim at the surface, and climb out at a bank 1 block high. In the tactical view you
-  stay afloat by yourself, also between turns.
+  stay afloat by yourself, also between turns. API: `CombatantStatsEvent.setSwimCost` makes swimming cost more movement.
 - **Jump.** A new button on the bar: click it, then a landing spot, and you leap there, over holes, water, lava and blocks 1 high,
   up 1 block or down 3. It costs your Bonus Action and 2 blocks of movement however far you go (4 blocks at most; EW's D20
   uses your Strength). API: `JumpDistanceEvent`.

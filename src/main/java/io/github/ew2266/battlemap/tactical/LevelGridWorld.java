@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -71,6 +72,16 @@ public final class LevelGridWorld implements GridWorld {
     @Override
     public boolean isWater(int x, int y, int z) {
         return state(x, y, z).getFluidState().is(FluidTags.WATER);
+    }
+
+    @Override
+    public boolean isSwimming(int x, int y, int z) {
+        return isWater(x, y, z) && (isWater(x, y + 1, z) || footprintTop(x, y, z) <= 0 && footprintTop(x, y - 1, z) <= 0);
+    }
+
+    /** The entity is in water too deep to wade through. Same on the client and the server. */
+    public static boolean isSwimming(Entity entity) {
+        return entity.isInWater() && new LevelGridWorld(entity.level()).isSwimming(entity.getBlockX(), entity.getBlockY(), entity.getBlockZ());
     }
 
     /** Where to draw a mark on this cell: its floor, or the water's surface. */

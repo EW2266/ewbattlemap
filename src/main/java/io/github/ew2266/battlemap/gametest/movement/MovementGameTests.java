@@ -87,6 +87,30 @@ public final class MovementGameTests {
         });
     }
 
+    /** Swimming at a cost of 2: deep water counts double, wading and land don't. */
+    @GameTest(template = ARENA)
+    public static void swimmingCostsItsFactor(GameTestHelper helper) {
+        withPlayer(helper, player -> {
+            var level = helper.getLevel();
+            var feet = player.blockPosition();
+            var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+            for (int x = 1; x <= 2; x++) level.setBlock(feet.offset(x, 0, 0), water, 2);
+            level.setBlock(feet.offset(2, 1, 0), water, 2);
+            gate().startTurn(player, 6, 2);
+            moveBy(player, 1, 0);
+            player.baseTick(); // notices the water
+            gate().checkPlayer(player);
+            assertNear(helper, 5, gate().remaining(player), "wading 1 block");
+            player.setPos(player.getX() + 1, player.getY(), player.getZ());
+            player.baseTick();
+            gate().checkPlayer(player);
+            assertNear(helper, 3, gate().remaining(player), "swimming 1 block costs 2");
+            for (int x = 1; x <= 2; x++) for (int y = 0; y <= 1; y++) {
+                level.setBlock(feet.offset(x, y, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        });
+    }
+
     @GameTest(template = ARENA)
     public static void jumpCostsBudget(GameTestHelper helper) {
         withPlayer(helper, player -> {

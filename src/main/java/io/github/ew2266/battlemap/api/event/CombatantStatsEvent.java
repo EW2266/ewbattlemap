@@ -11,7 +11,7 @@ import net.neoforged.bus.api.Event;
  * and for mobs derived from the base {@code movement_speed} attribute (see {@code EncounterSettings}); fly and swim
  * speeds from config ({@code mobFlySpeedFeet}, {@code mobSwimSpeedFeet}); surprised / initiative advantage as the engine
  * detected them when the encounter started (always false for creatures joining later; see design.md "Surprise").
- * The event is also posted at the start of each mob turn to read its speeds.
+ * The event is also posted at the start of each turn to read the speeds and the swim cost.
  * Speeds are without the Speed and Slowness effects: the engine applies those on top.
  */
 public final class CombatantStatsEvent extends Event {
@@ -21,6 +21,7 @@ public final class CombatantStatsEvent extends Event {
     private int speedFeet;
     private int flySpeedFeet;
     private int swimSpeedFeet;
+    private double swimCost = 1;
     private boolean surprised;
     private boolean initiativeAdvantage;
 
@@ -61,6 +62,13 @@ public final class CombatantStatsEvent extends Event {
     /** Swimming movement per turn in feet, used while the mob swims (players: unused). Clamped to at least 0. */
     public int getSwimSpeedFeet() { return swimSpeedFeet; }
     public void setSwimSpeedFeet(int feet) { this.swimSpeedFeet = Math.max(0, feet); }
+
+    /**
+     * Blocks of walking movement that swimming one block costs a creature without a swim speed. Default 1. Players always pay
+     * it; a mob with a cost above 1 swims with its walking speed instead of {@link #getSwimSpeedFeet()}. Wading is walking.
+     */
+    public double getSwimCost() { return swimCost; }
+    public void setSwimCost(double cost) { this.swimCost = Double.isFinite(cost) ? Math.max(1, cost) : 1; }
 
     /** Surprised when the encounter started: Disadvantage on initiative (SRD 5.2.1), or a lost first turn (CLASSIC). */
     public boolean isSurprised() { return surprised; }

@@ -43,6 +43,12 @@ public final class MovementLedger {
      * ever recorded only sets the baseline. Returns the amount charged.
      */
     public double moveTo(double x, double z) {
+        return moveTo(x, z, 1);
+    }
+
+    /** Like {@link #moveTo(double, double)}, at {@code factor} times the distance (swimming). */
+    public double moveTo(double x, double z, double factor) {
+        requireNonNegative(factor, "factor");
         requireFinite(x, "x");
         requireFinite(z, "z");
         if (!hasPosition) {
@@ -51,11 +57,11 @@ public final class MovementLedger {
         }
         double delta = Math.hypot(x - lastX, z - lastZ);
         if (delta < MIN_STEP) return 0;
-        spent += delta;
+        spent += delta * factor;
         runUp += delta;
         lastX = x;
         lastZ = z;
-        return delta;
+        return delta * factor;
     }
 
     /** Records a movement that costs nothing (knockback, teleport, command) and re-baselines to it. */

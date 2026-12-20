@@ -8,7 +8,7 @@ import java.util.List;
  * @param cells          the cells to walk through, in order
  * @param horizontalBlocks horizontal length (sum of step lengths; diagonal = sqrt 2)
  * @param jumps          number of steps up
- * @param cost           horizontalBlocks + jumps * jumpCost: what the movement budget will be charged
+ * @param cost           horizontalBlocks (swimming counted at its cost) + jumps * jumpCost: what the movement budget will be charged
  */
 public record PathResult(List<Cell> cells, double horizontalBlocks, int jumps, double cost) {
     public PathResult {

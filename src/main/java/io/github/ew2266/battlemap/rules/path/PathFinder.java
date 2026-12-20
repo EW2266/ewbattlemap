@@ -46,6 +46,16 @@ public final class PathFinder {
         return Math.abs(a.x() - b.x()) + Math.abs(a.z() - b.z()) == 2 && (a.x() == b.x() || a.z() == b.z());
     }
 
+    /** What a step costs per block: half of it is in the first cell, half in the second. */
+    public static double swimFactor(GridWorld world, Cell a, Cell b, double swimCost) {
+        return swimFactor(world, a.x(), a.y(), a.z(), b.x(), b.y(), b.z(), swimCost);
+    }
+
+    private static double swimFactor(GridWorld world, int ax, int ay, int az, int bx, int by, int bz, double swimCost) {
+        if (swimCost == 1) return 1;
+        return ((world.isSwimming(ax, ay, az) ? swimCost : 1) + (world.isSwimming(bx, by, bz) ? swimCost : 1)) / 2;
+    }
+
     /** One search's state: primitive node arrays, a long-keyed index map and a binary heap with lazy deletion. */
     private static final class Search {
         private final GridWorld world;
@@ -57,6 +67,7 @@ public final class PathFinder {
         private final int maxNodes;
         private final double jumpCost;
         private final int maxDrop;
+        private final double swimCost;
 
         // nodes
         private int nodeCount;
@@ -90,6 +101,7 @@ public final class PathFinder {
             this.maxNodes = o.maxNodes();
             this.jumpCost = o.jumpCost();
             this.maxDrop = o.maxDrop();
+            this.swimCost = o.swimCost();
         }
 
         Optional<PathResult> run() {
@@ -131,7 +143,7 @@ public final class PathFinder {
                 }
                 if (world.isPassable(tx, y, tz)) {
                     if (world.canStandAt(tx, y, tz)) {
-                        relax(n, tx, y, tz, base + step);
+                        relax(n, tx, y, tz, base + step * swimFactor(world, x, y, z, tx, y, tz, swimCost));
                     } else {
                         // drop: fall straight down to the first standable cell within maxDrop
                         for (int dy = 1; dy <= maxDrop; dy++) {
@@ -140,7 +152,7 @@ public final class PathFinder {
                                 break;
                             }
                             if (world.canStandAt(tx, ty, tz)) {
-                                relax(n, tx, ty, tz, base + step);
+                                relax(n, tx, ty, tz, base + step * swimFactor(world, x, y, z, tx, ty, tz, swimCost));
                                 break;
                             }
                         }
@@ -149,7 +161,7 @@ public final class PathFinder {
                         }
                     }
                 } else if (!diagonal && headroom && world.canStandAt(tx, y + 1, tz)) {
-                    relax(n, tx, y + 1, tz, base + 1.0 + jumpCost); // step up: one jump
+                    relax(n, tx, y + 1, tz, base + swimFactor(world, x, y, z, tx, y + 1, tz, swimCost) + jumpCost); // step up: one jump
                 }
             }
         }
@@ -200,18 +212,21 @@ public final class PathFinder {
             }
             Collections.reverse(cells);
             double horizontal = 0.0;
+            double cost = 0.0;
             int jumps = 0;
             for (int i = 1; i < cells.size(); i++) {
                 Cell a = cells.get(i - 1);
                 Cell b = cells.get(i);
                 boolean diagonal = a.x() != b.x() && a.z() != b.z();
                 boolean hop = isHop(a, b);
-                horizontal += diagonal ? SQRT2 : hop ? 2.0 : 1.0;
+                double length = diagonal ? SQRT2 : hop ? 2.0 : 1.0;
+                horizontal += length;
+                cost += length * swimFactor(world, a, b, swimCost);
                 if (b.y() > a.y() || hop) {
                     jumps++;
                 }
             }
-            return new PathResult(cells, horizontal, jumps, horizontal + jumps * jumpCost);
+            return new PathResult(cells, horizontal, jumps, cost + jumps * jumpCost);
         }
 
         // ---- nodes ----

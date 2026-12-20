@@ -25,7 +25,7 @@ class PathFinderTest {
         PathResult p = r.get();
         assertEquals(s, p.cells().get(0));
         assertEquals(g, p.cells().get(p.cells().size() - 1));
-        assertEquals(p.horizontalBlocks() + p.jumps() * o.jumpCost(), p.cost(), E);
+        if (o.swimCost() == 1) assertEquals(p.horizontalBlocks() + p.jumps() * o.jumpCost(), p.cost(), E);
         for (Cell cell : p.cells()) {
             assertTrue(w.canStandAt(cell.x(), cell.y(), cell.z()), "path cell not standable: " + cell);
         }
@@ -256,6 +256,16 @@ class PathFinderTest {
         // One block of water: straight over it. No hop from water over a hole.
         assertEquals(List.of(c(0, 1, 0), c(2, 1, 0)), path(TestWorld.ascii(".w."), c(0, 1, 0), c(2, 1, 0), OPTS).cells());
         assertFalse(PathFinder.find(TestWorld.ascii("w w"), c(0, 0, 0), c(2, 0, 0), OPTS).isPresent());
+    }
+
+    @Test
+    void swimmingCostsMoreAndIsAvoided() {
+        PathOptions o = new PathOptions(100.0, 10_000, 1.0, 3, 2.0);
+        PathResult p = path(TestWorld.ascii(".www."), c(0, 1, 0), c(4, 1, 0), o);
+        assertEquals(4.0, p.horizontalBlocks(), E);
+        assertEquals(1.5 + 2 + 2 + 1.5 + 1, p.cost(), E); // half of the first and last step is on land; 1 step up
+        PathResult around = path(TestWorld.ascii(".www.", "....."), c(0, 1, 0), c(4, 1, 0), o);
+        assertTrue(around.cells().stream().allMatch(cell -> cell.y() == 1));
     }
 
     @Test

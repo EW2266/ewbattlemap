@@ -107,6 +107,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     private double mobLastY;
     private double mobFlyBudget;
     private double mobSwimBudget;
+    private double mobSwimCost = 1;
     private Vec3 mobAnchor;
     /** The anchor holds all three axes (flying / swimming stop), not only the horizontal ones. */
     private boolean mobAnchorFree;
@@ -536,7 +537,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             case FLY -> mobFlyBudget;
             case SWIM -> mobSwimBudget;
         };
-        double left = budget - mobSpent;
+        double cost = mode == MoveMode.SWIM ? mobSwimCost : 1;
+        double left = (budget - mobSpent) / cost;
         if (step >= left) {
             // Stop exactly where the budget runs out on this tick's step.
             double f = Math.max(0, left) / step;
@@ -557,7 +559,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
                 mode.name().toLowerCase(java.util.Locale.ROOT), String.format("%.2f", budget));
             return;
         }
-        mobSpent += step;
+        mobSpent += step * cost;
         rememberMobPosition(mob);
     }
 
@@ -779,7 +781,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
                 .withStyle(ChatFormatting.GRAY));
         }
         if (actor instanceof ServerPlayer sp) {
-            BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks() * speedFactor);
+            BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks() * speedFactor,
+                statsOf(sp, false, false).getSwimCost());
             speedShares = surprisedTurn ? 0 : 1;
             FightFeedPayload.send(sp, Component.literal("Your turn!").withStyle(ChatFormatting.GREEN));
         } else {
@@ -789,7 +792,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             if (actor instanceof LivingEntity living) {
                 CombatantStatsEvent stats = statsOf(living, false, false);
                 mobFlyBudget = stats.getFlySpeedFeet() / 5.0 * speedFactor;
-                mobSwimBudget = stats.getSwimSpeedFeet() / 5.0 * speedFactor;
+                mobSwimCost = stats.getSwimCost();
+                mobSwimBudget = mobSwimCost > 1 ? mobBudget : stats.getSwimSpeedFeet() / 5.0 * speedFactor;
             }
             mobLastX = actor.getX();
             mobLastY = actor.getY();

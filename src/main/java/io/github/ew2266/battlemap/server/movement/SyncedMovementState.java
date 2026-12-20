@@ -12,6 +12,7 @@ public final class SyncedMovementState {
     private static volatile int mode = MovementSyncPayload.MODE_FREE;
     private static volatile double predictedRemaining = Double.POSITIVE_INFINITY;
     private static volatile double jumpCost = ServerMovementGate.JUMP_COST;
+    private static volatile double swimCost = 1;
     private static volatile int version;
 
     private SyncedMovementState() { }
@@ -20,6 +21,7 @@ public final class SyncedMovementState {
         mode = payload.mode();
         predictedRemaining = payload.mode() == MovementSyncPayload.MODE_FREE ? Double.POSITIVE_INFINITY : payload.remaining();
         jumpCost = payload.jumpCost();
+        swimCost = payload.swimCost();
         version++;
     }
 
@@ -28,6 +30,8 @@ public final class SyncedMovementState {
     public static boolean isInTurn() { return mode == MovementSyncPayload.MODE_TURN; }
     public static double predictedRemaining() { return predictedRemaining; }
     public static double jumpCost() { return jumpCost; }
+    /** What swimming one block costs; 1 outside my turn. */
+    public static double swimCost() { return isInTurn() ? swimCost : 1; }
     /** Incremented on every server sync, so the client can re-baseline its local prediction. */
     public static int version() { return version; }
 
@@ -38,6 +42,6 @@ public final class SyncedMovementState {
 
     /** Back to the free state (client disconnect). */
     public static void reset() {
-        accept(new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, ServerMovementGate.JUMP_COST));
+        accept(new MovementSyncPayload(MovementSyncPayload.MODE_FREE, 0, ServerMovementGate.JUMP_COST, 1));
     }
 }
