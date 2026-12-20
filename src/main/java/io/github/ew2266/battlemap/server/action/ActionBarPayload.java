@@ -36,8 +36,10 @@ public record ActionBarPayload(List<Entry> entries) implements CustomPacketPaylo
      * @param cost    what it spends (normally the kind's; a rules mod can change what eating and drinking cost)
      * @param enabled usable right now (cost affordable, ammo present, ...)
      * @param reason  why it is disabled (empty when enabled), shown as a tooltip
+     * @param range   Jump: how far the player leaps right now, in blocks; else 0
      */
-    public record Entry(ActionKind kind, boolean offHand, ItemStack icon, ActionKind.Cost cost, boolean enabled, Component reason) {
+    public record Entry(ActionKind kind, boolean offHand, ItemStack icon, ActionKind.Cost cost, boolean enabled, Component reason,
+                        float range) {
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.of(
             (buf, e) -> {
                 ByteBufCodecs.VAR_INT.encode(buf, e.kind().ordinal());
@@ -46,11 +48,12 @@ public record ActionBarPayload(List<Entry> entries) implements CustomPacketPaylo
                 ByteBufCodecs.VAR_INT.encode(buf, e.cost().ordinal());
                 ByteBufCodecs.BOOL.encode(buf, e.enabled());
                 ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, e.reason());
+                buf.writeFloat(e.range());
             },
             buf -> new Entry(ActionKind.byId(ByteBufCodecs.VAR_INT.decode(buf)), ByteBufCodecs.BOOL.decode(buf),
                 ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
                 ActionKind.Cost.values()[ByteBufCodecs.VAR_INT.decode(buf)], ByteBufCodecs.BOOL.decode(buf),
-                ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf)));
+                ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readFloat()));
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ActionBarPayload> STREAM_CODEC = StreamCodec.of(

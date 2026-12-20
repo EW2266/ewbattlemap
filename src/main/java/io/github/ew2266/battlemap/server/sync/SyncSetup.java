@@ -26,6 +26,9 @@ public final class SyncSetup {
         registrar.playToClient(io.github.ew2266.battlemap.server.action.ActionBarPayload.TYPE,
                 io.github.ew2266.battlemap.server.action.ActionBarPayload.STREAM_CODEC,
                 (payload, context) -> io.github.ew2266.battlemap.server.action.SyncedActionBar.accept(payload));
+        registrar.playToClient(io.github.ew2266.battlemap.server.action.LeapPayload.TYPE,
+                io.github.ew2266.battlemap.server.action.LeapPayload.STREAM_CODEC,
+                (payload, context) -> io.github.ew2266.battlemap.server.action.SyncedLeaps.accept(payload));
         registrar.playToServer(io.github.ew2266.battlemap.server.action.UseActionPayload.TYPE,
                 io.github.ew2266.battlemap.server.action.UseActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer sp) io.github.ew2266.battlemap.server.action.ActionHandler.handle(sp, payload);

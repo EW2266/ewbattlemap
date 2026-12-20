@@ -1,6 +1,7 @@
 package io.github.ew2266.battlemap.mixin.client;
 
 import io.github.ew2266.battlemap.client.camera.TacticalCamera;
+import io.github.ew2266.battlemap.client.tactical.LeapAnimation;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -26,6 +27,8 @@ public abstract class CameraMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void ewbattlemap$pan(BlockGetter level, Entity entity, boolean detached, boolean reverse, float partialTick, CallbackInfo ci) {
-        if (detached && TacticalCamera.isActive()) this.setPosition(this.position.add(TacticalCamera.pan()));
+        Vec3 shift = entity == null ? Vec3.ZERO : LeapAnimation.offset(entity, partialTick); // follow a leap's arc
+        if (detached && TacticalCamera.isActive()) shift = shift.add(TacticalCamera.pan());
+        if (shift != Vec3.ZERO) this.setPosition(this.position.add(shift));
     }
 }

@@ -11,6 +11,7 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import javax.annotation.Nullable;
+import io.github.ew2266.battlemap.server.movement.ServerMovementGate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -91,6 +92,7 @@ public final class ActionHandler {
             case DODGE -> dodge(enc, player, stack);
             case OFFHAND_ATTACK -> offHandAttack(enc, player, p);
             case MACE_SMASH -> maceSmash(enc, player, p);
+            case JUMP -> jump(enc, player, p);
             case DASH, END_TURN -> null; // handled above
         };
     }
@@ -341,6 +343,18 @@ public final class ActionHandler {
         player.level().playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0F, 1.0F);
         stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(hand)); // FishingHook.retrieve: 5 for a creature
         RodPull.pull(enc, player, target);
+        return null;
+    }
+
+    @Nullable
+    private static Component jump(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+        if (p.targetBlock().isEmpty()) return Reasons.noTarget();
+        ServerMovementGate.INSTANCE.checkPlayer(player); // charge what was walked before the leap
+        Component refusal = ActionBar.jumpRefusal(enc, player);
+        if (refusal != null) return refusal;
+        LeapAction.Plan plan = LeapAction.plan(player.level(), player, p.targetBlock().get(), LeapAction.range(enc, player));
+        if (!plan.ok()) return plan.failure();
+        LeapAction.leap(enc, player, plan);
         return null;
     }
 

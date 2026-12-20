@@ -58,7 +58,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - SRD 5.2.1 attribution (CC-BY-4.0) for the adapted turn rules.
 - **Action bar.** On your turn the turn panel shows the actions your two hands allow: Attack, Shoot (bow, crossbow),
   Throw (trident, snowball, egg, wind charge, splash potion), Use (eat, drink), Dodge (shield), Off-hand attack
-  (Bonus Action after Attack), Mace smash (leap down from a ledge), Dash and End turn. Click a button or press 1-9 in
+  (Bonus Action after Attack), Mace smash (leap down from a ledge), Jump, Dash and End turn. Click a button or press 1-9 in
   the tactical view, then click a target; shots and throws are aimed for you. Click a hotbar slot to swap items.
   API: `EncounterView#isDodging`, `#isOffHandAttack`, `OffHandAttackEvent`.
 - Shooting and throwing now use your action (first-person shots too); a Multishot crossbow uses it once.
@@ -76,6 +76,9 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   API: `ItemCostEvent`, `RodPullEvent`.
 - Fixed: a trident, arrow or dropped item could disappear while a turn went on. Nothing near a fight expires now.
   API: `RangedActionEvent`, so a rules mod can refuse a shot or throw out of range before anything is spent.
+- **Jump.** A new button on the bar: click it, then a landing spot, and you leap there, over holes, water, lava and blocks 1 high,
+  up 1 block or down 3. It costs your Bonus Action and 2 blocks of movement however far you go (4 blocks at most; EW's D20
+  uses your Strength). API: `JumpDistanceEvent`.
 - The tactical camera passes through roofs, cave ceilings and treetops and hides them while they cover you (client config
   `cutaway`). You can click the floor below.
 - Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).

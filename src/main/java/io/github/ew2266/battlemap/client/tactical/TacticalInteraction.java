@@ -3,6 +3,7 @@ package io.github.ew2266.battlemap.client.tactical;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.hud.ActionBarHud;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.LeapAction;
 import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.rules.path.Cell;
 import io.github.ew2266.battlemap.rules.path.PathResult;
@@ -131,6 +132,19 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
                 face(player, target.entity().getBoundingBox().getCenter());
                 ActionSelection.send(selected.kind(), selected.offHand(), target.entity().getId(), Optional.empty());
             }
+            TacticalHover.invalidate();
+            return;
+        }
+        if (selected.takesCell()) {
+            BlockPos cell = TacticalHover.landingCell(mc);
+            if (cell == null) return;
+            LeapAction.Plan plan = LeapAction.plan(mc.level, player, cell, ActionSelection.jumpRange());
+            if (!plan.ok()) { // keep choosing
+                player.displayClientMessage(plan.failure(), true);
+                return;
+            }
+            ActionSelection.cancel();
+            ActionSelection.send(selected.kind(), false, UseActionPayload.NO_ENTITY, Optional.of(cell));
             TacticalHover.invalidate();
             return;
         }

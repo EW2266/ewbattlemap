@@ -18,6 +18,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import io.github.ew2266.battlemap.server.movement.ServerMovementGate;
+import io.github.ew2266.battlemap.server.service.BattleMapServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -96,7 +98,7 @@ public final class ActionBarGameTests {
         drive(helper, player, zombie, (enc, acting, turn, first) -> {
             if (!acting) return false;
             ActionBarPayload bar = ActionBar.build(enc, player);
-            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.SHOOT, ActionKind.DODGE, ActionKind.DASH,
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.SHOOT, ActionKind.DODGE, ActionKind.JUMP, ActionKind.DASH,
                 ActionKind.END_TURN), "bow + shield");
             helper.assertTrue(bar.entries().get(1).enabled() && !bar.entries().get(1).offHand(), "shoot from the main hand");
             helper.assertTrue(bar.entries().get(2).offHand(), "dodge from the off-hand shield");
@@ -104,7 +106,7 @@ public final class ActionBarGameTests {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_AXE));
             bar = ActionBar.build(enc, player);
-            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.OFFHAND_ATTACK, ActionKind.DASH,
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.OFFHAND_ATTACK, ActionKind.JUMP, ActionKind.DASH,
                 ActionKind.END_TURN), "sword + axe");
             helper.assertFalse(bar.entries().get(1).enabled(), "off-hand attack needs the Attack action first");
 
@@ -112,14 +114,14 @@ public final class ActionBarGameTests {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SNOWBALL, 4));
             bar = ActionBar.build(enc, player);
             assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.MACE_SMASH, ActionKind.THROW,
-                ActionKind.DASH, ActionKind.END_TURN), "mace + snowball");
+                ActionKind.JUMP, ActionKind.DASH, ActionKind.END_TURN), "mace + snowball");
             helper.assertFalse(bar.entries().get(1).enabled(), "no creature below: no smash");
             helper.assertTrue(bar.entries().get(2).offHand(), "throw from the off hand");
 
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BREAD));
             bar = ActionBar.build(enc, player);
-            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.USE, ActionKind.DASH, ActionKind.END_TURN),
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.USE, ActionKind.JUMP, ActionKind.DASH, ActionKind.END_TURN),
                 "empty hand + bread");
 
             helper.assertTrue(enc.requestEndTurn(player) == CombatEncounter.EndTurnResult.ENDED, "end turn");
@@ -637,7 +639,7 @@ public final class ActionBarGameTests {
             if (first && turn == 1) {
                 useOn(helper, player, new BlockPos(1, 2, 3));
                 helper.assertTrue(enc.hasActionLeft(player), "pulling a lever with a block in hand is free");
-                assertKinds(helper, ActionBar.build(enc, player), List.of(ActionKind.ATTACK, ActionKind.PLACE, ActionKind.DASH,
+                assertKinds(helper, ActionBar.build(enc, player), List.of(ActionKind.ATTACK, ActionKind.PLACE, ActionKind.JUMP, ActionKind.DASH,
                     ActionKind.END_TURN), "stone");
                 useOn(helper, player, floor);
                 helper.assertBlockPresent(Blocks.STONE, above);
@@ -701,6 +703,59 @@ public final class ActionBarGameTests {
             player.fishing = null;
             return true;
         });
+    }
+
+    /** Jump: over a hole for the Bonus Action and 2 blocks of movement; a refused jump costs nothing. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void jumpLeapsOverAHole(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "jump", new BlockPos(1, 2, 4));
+        Zombie zombie = zombie(helper, "jump", new BlockPos(7, 2, 1), player);
+        for (int x = 2; x <= 3; x++) helper.setBlock(new BlockPos(x, 1, 4), Blocks.AIR);
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.OAK_FENCE);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting || !first) return false;
+            player.setOnGround(true);
+            double left = movementLeft(player);
+            if (turn == 1) {
+                ActionBarPayload.Entry entry = ActionBar.build(enc, player).entries().stream()
+                    .filter(e -> e.kind() == ActionKind.JUMP).findFirst().orElseThrow();
+                helper.assertTrue(entry.enabled() && entry.range() == 4, "Jump is offered, 4 blocks");
+                helper.assertFalse(jump(helper, player, new BlockPos(6, 2, 4)), "5 blocks is too far");
+                helper.assertFalse(jump(helper, player, new BlockPos(3, 2, 4)), "no landing in mid-air");
+                helper.assertFalse(jump(helper, player, new BlockPos(1, 2, 1)), "a fence is in the way");
+                Zombie blocker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
+                helper.assertFalse(jump(helper, player, new BlockPos(4, 2, 4)), "someone stands there");
+                blocker.discard();
+                player.setOnGround(false);
+                helper.assertFalse(jump(helper, player, new BlockPos(4, 2, 4)), "not from the air");
+                player.setOnGround(true);
+                helper.assertTrue(enc.hasBonusActionLeft(player) && movementLeft(player) == left, "refusals are free");
+
+                helper.assertTrue(jump(helper, player, new BlockPos(5, 2, 4)), "4 blocks");
+                ServerMovementGate.INSTANCE.checkPlayer(player);
+                Vec3 landed = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 2, 4)));
+                helper.assertTrue(player.position().distanceTo(landed) < 0.01, "landed at " + player.position());
+                helper.assertTrue(Math.abs(left - movementLeft(player) - 2) < 0.01, "2 blocks, spent " + (left - movementLeft(player)));
+                helper.assertTrue(enc.hasActionLeft(player) && !enc.hasBonusActionLeft(player), "Bonus Action spent, action kept");
+                helper.assertFalse(jump(helper, player, new BlockPos(1, 2, 4)), "only once");
+                enc.requestEndTurn(player);
+                return false;
+            }
+            // A short leap costs the same; walking first is charged as usual and gives a running start.
+            player.teleportTo(player.getX(), player.getY(), player.getZ() + 2);
+            ServerMovementGate.INSTANCE.checkPlayer(player);
+            helper.assertTrue(BattleMapServices.movement().runUp(player) > 1.99, "running start");
+            helper.assertTrue(jump(helper, player, new BlockPos(5, 2, 7)), "1 block");
+            ServerMovementGate.INSTANCE.checkPlayer(player);
+            helper.assertTrue(Math.abs(left - movementLeft(player) - 4) < 0.01, "2 walked + 2, spent " + (left - movementLeft(player)));
+            helper.assertTrue(BattleMapServices.movement().runUp(player) == 0, "the run-up starts again");
+            return true;
+        });
+    }
+
+    private static boolean jump(GameTestHelper helper, ServerPlayer player, BlockPos feet) {
+        return ActionHandler.handle(player, new UseActionPayload(ActionKind.JUMP, false, UseActionPayload.NO_ENTITY,
+            Optional.of(helper.absolutePos(feet))));
     }
 
     /** A 5 long channel along x at z (stone all around) with a fluid source at x = 1. */

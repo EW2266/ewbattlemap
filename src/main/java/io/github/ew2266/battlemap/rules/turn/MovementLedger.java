@@ -19,6 +19,7 @@ public final class MovementLedger {
     private final double jumpCost;
     private double budget;
     private double spent;
+    private double runUp;
     private boolean hasPosition;
     private double lastX;
     private double lastZ;
@@ -51,6 +52,7 @@ public final class MovementLedger {
         double delta = Math.hypot(x - lastX, z - lastZ);
         if (delta < MIN_STEP) return 0;
         spent += delta;
+        runUp += delta;
         lastX = x;
         lastZ = z;
         return delta;
@@ -77,6 +79,15 @@ public final class MovementLedger {
         if (blocks > remaining()) return false;
         spent += blocks;
         return true;
+    }
+
+    /** Blocks walked since the start or the last {@link #resetRunUp()}; flat charges and exempt moves don't count. */
+    public double runUp() {
+        return runUp;
+    }
+
+    public void resetRunUp() {
+        runUp = 0;
     }
 
     /** Raises the budget (e.g. Dash). */

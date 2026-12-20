@@ -5,7 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.config.BattleMapClientConfig;
 import io.github.ew2266.battlemap.rules.path.Cell;
+import io.github.ew2266.battlemap.rules.path.Leap;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.LeapAction;
 import io.github.ew2266.battlemap.server.action.RocketBlast;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
@@ -67,7 +69,7 @@ public final class TacticalRenderer {
         HoverTarget target = TacticalHover.current();
         ActionSelection.Selected selected = ActionSelection.selected();
         if (mc.level == null || mc.player == null) return;
-        if (target == null && (selected == null || !selected.takesBlock())) return;
+        if (target == null && (selected == null || !(selected.takesBlock() || selected.takesCell()))) return;
         try {
             Vec3 cam = event.getCamera().getPosition();
             camX = cam.x;
@@ -130,6 +132,10 @@ public final class TacticalRenderer {
      */
     private static void drawTargeting(Minecraft mc, PoseStack pose, VertexConsumer lines, HoverTarget target,
                                       ActionSelection.Selected selected) {
+        if (selected.takesCell()) {
+            drawLeap(mc, pose, lines);
+            return;
+        }
         float[] c = Colors.TARGET;
         if (selected.takesCreature() && target != null && target.kind() == HoverTarget.Kind.ENTITY) {
             AABB box = target.entity().getBoundingBox().inflate(0.08);
@@ -142,6 +148,35 @@ public final class TacticalRenderer {
         if (pos == null) return;
         LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.01).move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
         if (selected.rocketBlast()) drawBlast(mc, pose, lines, RocketBlast.aimPoint(pos), null);
+    }
+
+    /** Jump: a circle for the range, and an arc to a green landing square, or a red square when I can't land there. */
+    private static void drawLeap(Minecraft mc, PoseStack pose, VertexConsumer lines) {
+        Vec3 feet = mc.player.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(true));
+        double range = ActionSelection.jumpRange();
+        int steps = 48;
+        for (int i = 0; i < steps; i++) {
+            double a = 2 * Math.PI * i / steps, b = 2 * Math.PI * (i + 1) / steps;
+            segment(pose, lines, feet.x + range * Math.cos(a), feet.y + SQUARE_LIFT, feet.z + range * Math.sin(a),
+                feet.x + range * Math.cos(b), feet.y + SQUARE_LIFT, feet.z + range * Math.sin(b), Colors.TARGET);
+        }
+        BlockPos pos = TacticalHover.landingCell(mc);
+        if (pos == null) return;
+        LeapAction.Plan plan = LeapAction.plan(mc.level, mc.player, pos, range);
+        Cell cell = new Cell(pos.getX(), pos.getY(), pos.getZ());
+        drawSquare(pose, lines, cell, plan.ok() ? plan.landing().y - pos.getY() : 0, plan.ok() ? Colors.GREEN : Colors.RED);
+        if (plan.ok()) drawArc(pose, lines, feet, plan.landing(), Leap.arcHeight(plan.rise()), Colors.GREEN);
+    }
+
+    private static void drawArc(PoseStack pose, VertexConsumer lines, Vec3 from, Vec3 to, double height, float[] c) {
+        int steps = 16;
+        Vec3 last = from;
+        for (int i = 1; i <= steps; i++) {
+            double t = (double) i / steps;
+            Vec3 next = from.lerp(to, t).add(0, Leap.arcLift(t, height), 0);
+            segment(pose, lines, last.x, last.y + PATH_LIFT, last.z, next.x, next.y + PATH_LIFT, next.z, c);
+            last = next;
+        }
     }
 
     /**

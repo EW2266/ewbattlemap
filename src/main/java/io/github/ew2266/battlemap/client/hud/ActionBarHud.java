@@ -4,6 +4,7 @@ import io.github.ew2266.battlemap.client.tactical.ActionSelection;
 import io.github.ew2266.battlemap.client.tactical.TacticalState;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.LeapAction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +39,7 @@ public final class ActionBarHud {
     private static final int GRAY = 0xFF808080;
     private static final int KEY = 0xFFFFFF55;
     /** Shown for entries without an item (client-side icons only). */
+    private static final ItemStack JUMP_ICON = new ItemStack(Items.RABBIT_FOOT);
     private static final ItemStack DASH_ICON = new ItemStack(Items.FEATHER);
     private static final ItemStack END_TURN_ICON = new ItemStack(Items.CLOCK);
 
@@ -206,6 +208,9 @@ public final class ActionBarHud {
             case BONUS_ACTION -> lines.add(Component.translatable("ewbattlemap.actionbar.cost.bonus_action").withStyle(ChatFormatting.AQUA));
             case NONE -> lines.add(Component.translatable("ewbattlemap.actionbar.cost.none").withStyle(ChatFormatting.GRAY));
         }
+        if (e.kind() == ActionKind.JUMP) {
+            lines.add(Component.translatable("ewbattlemap.actionbar.jump.range", LeapAction.blocks(e.range())).withStyle(ChatFormatting.GRAY));
+        }
         if (!e.enabled()) {
             Component reason = e.reason() == null || e.reason().getString().isEmpty()
                 ? Component.translatable("ewbattlemap.actionbar.unavailable") : e.reason();
@@ -224,7 +229,7 @@ public final class ActionBarHud {
     static Component targetingHint() {
         ActionSelection.Selected s = ActionSelection.selected();
         if (s == null) return null;
-        String what = !s.takesCreature() ? "ewbattlemap.actionbar.target.block" : s.takesBlock()
+        String what = s.takesCell() ? "ewbattlemap.actionbar.target.cell" : !s.takesCreature() ? "ewbattlemap.actionbar.target.block" : s.takesBlock()
             ? "ewbattlemap.actionbar.target.creature_or_block" : "ewbattlemap.actionbar.target.creature";
         return Component.translatable("ewbattlemap.actionbar.targeting", name(s.kind()), Component.translatable(what));
     }
@@ -252,6 +257,7 @@ public final class ActionBarHud {
     private static ItemStack icon(ActionBarPayload.Entry e) {
         if (e.icon() != null && !e.icon().isEmpty()) return e.icon();
         return switch (e.kind()) {
+            case JUMP -> JUMP_ICON;
             case DASH -> DASH_ICON;
             case END_TURN -> END_TURN_ICON;
             default -> ItemStack.EMPTY;

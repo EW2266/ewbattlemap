@@ -167,6 +167,13 @@ final class TacticalHover {
         return hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
     }
 
+    /** The feet cell a Jump would land in: the block under the cursor if it can be stood in (slab, carpet), else above it. */
+    static BlockPos landingCell(Minecraft mc) {
+        BlockPos pos = blockUnderCursor(mc);
+        if (pos == null) return null;
+        return new LevelGridWorld(mc.level).canStandAt(pos.getX(), pos.getY(), pos.getZ()) ? pos : pos.above();
+    }
+
     // ---- picking ----------------------------------------------------------------------------------------------
 
     private static HoverTarget pick(ClientLevel level, LocalPlayer player, Vec3 origin, Vec3 dir) {

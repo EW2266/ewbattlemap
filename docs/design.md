@@ -92,6 +92,12 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **Cutaway (user decision 2026-12-19, `client/camera/Cutaway`):** the tactical camera has no collision. When something covers
   the player, blocks from 4 above their floor (or the ceiling) up are left out of the chunk meshes within 32 blocks, so cut
   walls get a top. Client mixins: `Camera`, `RenderChunkRegion` (vanilla renderer only). Middle drag pans up to 32 blocks.
+- **Jump action (user decision 2026-12-19, `server/action/LeapAction`, geometry in `rules/path/Leap`):** a leap to a chosen cell
+  for a Bonus Action + 2 blocks of movement, however far. This departs from SRD 5.2.1 Long Jump (L33777-33795: no action,
+  1 ft of movement per foot jumped) on purpose. Distance: 4 blocks; EW's D20 answers `JumpDistanceEvent` with the SRD's (STR
+  score in feet, half without a 10 ft run-up). Lead choices: the run-up is any 2 blocks walked this turn since the last leap
+  ("immediately before" is a GM call); 1 block up, 3 down; not over fences; distance is cell centre to cell centre. The server
+  puts the player on the landing cell at once; clients draw the arc (`LeapAnimation`).
 - **Item costs (user decision 2026-12-19, `server/action/ItemCosts`):** placing a block, emptying or filling a bucket, flint
   and steel, fire charge, TNT and end crystals take the action, on your own turn only, paid only if it worked. Pulling a
   creature with a fishing rod takes the action and moves it up to 2 blocks towards you (vanilla's push does nothing to a

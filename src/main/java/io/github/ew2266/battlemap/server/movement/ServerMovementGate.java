@@ -107,6 +107,21 @@ public final class ServerMovementGate implements MovementGate {
         return s.mode == Mode.LOCKED ? 0 : s.ledger.remaining();
     }
 
+    @Override
+    public double runUp(ServerPlayer player) {
+        PlayerState s = states.get(player.getUUID());
+        return s == null || s.mode != Mode.TURN ? 0 : s.ledger.runUp();
+    }
+
+    @Override
+    public void chargeLeap(ServerPlayer player, double blocks) {
+        PlayerState s = states.get(player.getUUID());
+        if (s == null || s.mode != Mode.TURN) return;
+        s.ledger.charge(blocks);
+        s.ledger.resetRunUp();
+        s.forceSync = true; // sent by the re-baselining check, after the teleport: the client re-baselines too
+    }
+
     // ---------------------------------------------------------------- queries used by listeners / commands / tests
 
     /** True if the player is in a turn or locked (mounting and elytra are forbidden). */

@@ -24,12 +24,20 @@ public interface MovementGate {
     /** Remaining movement this turn in blocks; 0 when locked, +infinity when not in an encounter. */
     double remaining(ServerPlayer player);
 
+    /** Blocks the player walked this turn since their last leap (a running start). */
+    double runUp(ServerPlayer player);
+
+    /** Charges a leap's flat movement cost and starts the run-up again; the move itself must be exempt. */
+    void chargeLeap(ServerPlayer player, double blocks);
+
     MovementGate NO_OP = new MovementGate() {
         @Override public void startTurn(ServerPlayer player, double budgetBlocks) { }
         @Override public void addBudget(ServerPlayer player, double blocks) { }
         @Override public void adjustBudget(ServerPlayer player, double delta) { }
         @Override public void lock(ServerPlayer player) { }
         @Override public void release(ServerPlayer player) { }
+        @Override public double runUp(ServerPlayer player) { return 0; }
+        @Override public void chargeLeap(ServerPlayer player, double blocks) { }
         @Override public double remaining(ServerPlayer player) { return Double.POSITIVE_INFINITY; }
     };
 }

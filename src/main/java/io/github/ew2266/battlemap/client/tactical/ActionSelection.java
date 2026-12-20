@@ -64,7 +64,12 @@ public final class ActionSelection {
         }
 
         public boolean takesCreature() {
-            return kind.target() != ActionKind.Target.BLOCK;
+            return kind.target() != ActionKind.Target.BLOCK && !takesCell();
+        }
+
+        /** A cell to stand on (Jump). */
+        public boolean takesCell() {
+            return kind.target() == ActionKind.Target.CELL;
         }
     }
 
@@ -116,7 +121,7 @@ public final class ActionSelection {
                 selected = null;
                 send(e.kind(), e.offHand(), UseActionPayload.NO_ENTITY, Optional.empty());
             }
-            case CREATURE, CREATURE_OR_BLOCK, BLOCK -> {
+            case CREATURE, CREATURE_OR_BLOCK, BLOCK, CELL -> {
                 if (!TacticalState.cameraActive) {
                     // Only reachable with chat open in first person: no target picking there.
                     player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.need_tactical",
@@ -127,6 +132,14 @@ public final class ActionSelection {
                 selected = new Selected(e.kind(), e.offHand());
             }
         }
+    }
+
+    /** How far the synced bar says I can jump, in blocks. */
+    static double jumpRange() {
+        for (ActionBarPayload.Entry e : SyncedActionBar.current().entries()) {
+            if (e.kind() == ActionKind.JUMP) return e.range();
+        }
+        return 0;
     }
 
     /** Sends the action to the server (it checks everything again). */

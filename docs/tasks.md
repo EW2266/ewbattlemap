@@ -32,7 +32,8 @@ Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split:
 - [x] Group initiative: identical creatures share one roll (CombatEncounter groups by entity type; checked 2026-12-16)
 - [x] Encounter RNG: fresh secure seed per encounter, logged (EncounterManager SEEDS; checked 2026-12-16)
 - [ ] Optional deterministic roll mode (world seed + encounter counter) for testing/tournaments
-- [ ] Jump cost value (placeholder 1.0 block) — decide in playtest
+- [x] Jump action (2026-12-19, design.md "Jump action"). Arc, camera and preview need a playtest
+- [ ] Cost of an ordinary hop while walking (placeholder 1.0 block) — decide in playtest
 
 ## M2c — Standard data (needs user decisions on HP scale + mob mapping)
 - [x] SRD 5.2.1 weapon + armor tables (drafts, awaiting user approval: docs/proposals/M2c-equipment.md) → data JSON (damage, properties, mastery, AC/Str/Stealth), cited to PDF lines

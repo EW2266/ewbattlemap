@@ -26,13 +26,15 @@ public enum ActionKind {
     /** Block, bucket, flint and steel, fire charge or end crystal in a hand: place it on / empty it onto a block. Action. */
     PLACE(Cost.ACTION, Target.BLOCK),
     /** Fishing rod in a hand: pull a creature 2 blocks towards you. Action. */
-    PULL(Cost.ACTION, Target.CREATURE);
+    PULL(Cost.ACTION, Target.CREATURE),
+    /** Big leap to a chosen cell ({@link LeapAction}). Bonus Action + movement. Target: the feet cell to land in. */
+    JUMP(Cost.BONUS_ACTION, Target.CELL);
 
     /** What the action spends. */
     public enum Cost { ACTION, BONUS_ACTION, NONE }
 
     /** What the player picks after selecting the action. SELF/NONE run at once. */
-    public enum Target { CREATURE, CREATURE_OR_BLOCK, BLOCK, SELF, NONE }
+    public enum Target { CREATURE, CREATURE_OR_BLOCK, BLOCK, CELL, SELF, NONE }
 
     private final Cost cost;
     private final Target target;
