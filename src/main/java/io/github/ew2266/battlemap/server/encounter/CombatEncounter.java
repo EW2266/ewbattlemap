@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import io.github.ew2266.battlemap.api.EncounterView;
 import io.github.ew2266.battlemap.api.event.CombatantStatsEvent;
 import io.github.ew2266.battlemap.api.event.EncounterEvent;
+import io.github.ew2266.battlemap.api.event.ItemCostEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import io.github.ew2266.battlemap.rules.dice.SeededRng;
 import io.github.ew2266.battlemap.rules.turn.Encounter;
@@ -668,19 +669,27 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (offHandAttackUsed) return SpendResult.ALREADY_USED;
         TurnBudget budget = rules.currentBudget().orElse(null);
         if (budget == null) return SpendResult.NOT_YOUR_TURN;
-        if (!budget.hasBonusAction()) budget.grantBonusAction();
-        if (!budget.spendBonusAction()) return SpendResult.NO_BONUS_ACTION;
+        if (!budget.takeBonusAction()) return SpendResult.NO_BONUS_ACTION;
         offHandAttackUsed = true;
         return SpendResult.SPENT;
     }
 
-    /** A Use (eat, drink) finished on the player's turn: spends the action. */
-    SpendResult spendUse(ServerPlayer player) {
+    /** Pays an item's cost (server.action.ItemCosts) on the player's own turn; {@code kind} names an action spent. */
+    public SpendResult spend(ServerPlayer player, ItemCostEvent.Cost cost, String kind) {
+        if (cost == ItemCostEvent.Cost.NONE) return SpendResult.SPENT;
         if (!isActing(player)) return SpendResult.NOT_YOUR_TURN;
         TurnBudget budget = rules.currentBudget().orElse(null);
+        if (cost == ItemCostEvent.Cost.BONUS_ACTION) {
+            return budget != null && budget.takeBonusAction() ? SpendResult.SPENT : SpendResult.NO_BONUS_ACTION;
+        }
         if (budget == null || !budget.spendAction()) return SpendResult.NO_ACTION_LEFT;
-        postActionSpent(player, "use");
+        postActionSpent(player, kind);
         return SpendResult.SPENT;
+    }
+
+    /** True if {@code e} is acting and can still take a Bonus Action. */
+    public boolean hasBonusActionLeft(Entity e) {
+        return isActing(e) && rules.currentBudget().map(TurnBudget::canTakeBonusAction).orElse(false);
     }
 
     /** True if {@code e} is acting and still has its action. */

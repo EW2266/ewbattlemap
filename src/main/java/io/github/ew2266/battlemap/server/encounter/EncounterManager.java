@@ -2,6 +2,7 @@ package io.github.ew2266.battlemap.server.encounter;
 
 import io.github.ew2266.battlemap.api.BattleMapApi;
 import io.github.ew2266.battlemap.api.event.EncounterAttackEvent;
+import io.github.ew2266.battlemap.api.event.ItemCostEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import io.github.ew2266.battlemap.server.action.ActionItems;
+import io.github.ew2266.battlemap.server.action.ItemCosts;
 
 /**
  * Server-wide registry of running encounters and the entry points the event listeners call. Several independent
@@ -358,27 +360,24 @@ public final class EncounterManager {
 
     /**
      * A living entity starts using an item (LivingEntityUseItemEvent.Start). Eating and drinking (the action bar's Use)
-     * cost the action: refused off the player's turn and when the action is spent. Returns true to cancel.
+     * cost the action (or what {@link ItemCostEvent} says): refused off the player's turn and when it can't be paid. Returns true to cancel.
      */
     static boolean onItemUseStart(LivingEntity entity, ItemStack stack) {
         if (!(entity instanceof ServerPlayer player) || !ActionItems.isUsable(stack)) return false;
         CombatEncounter enc = find(player).orElse(null);
         if (enc == null) return false;
-        if (!enc.isActing(player)) {
-            refuse(player, "ewbattlemap.turn.not_your_turn", "It is not your turn.");
-            return true;
-        }
-        if (!enc.hasActionLeft(player)) {
-            refuse(player, "ewbattlemap.turn.no_action", "You have already used your action this turn.");
-            return true;
-        }
-        return false;
+        Component reason = ItemCosts.refusal(enc, player, ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME),
+            ItemCostEvent.Use.CONSUME);
+        if (reason == null) return false;
+        player.displayClientMessage(reason.copy().withStyle(ChatFormatting.RED), true);
+        return true;
     }
 
-    /** An item use completed (LivingEntityUseItemEvent.Finish): a finished Use (eat, drink) spends the action. */
+    /** An item use completed (LivingEntityUseItemEvent.Finish): a finished Use (eat, drink) is paid. */
     static void onItemUseFinish(LivingEntity entity, ItemStack stack) {
         if (!(entity instanceof ServerPlayer player) || !ActionItems.isUsable(stack)) return;
-        find(player).ifPresent(enc -> enc.spendUse(player));
+        find(player).ifPresent(enc ->
+            enc.spend(player, ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME), "use"));
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.github.ew2266.battlemap.server.action;
 
+import io.github.ew2266.battlemap.api.event.ItemCostEvent;
 import io.github.ew2266.battlemap.server.action.ActionBar.Reasons;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
@@ -15,12 +16,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -80,6 +84,8 @@ public final class ActionHandler {
             case ATTACK -> attack(enc, player, p);
             case SHOOT, THROW -> shootOrThrow(enc, player, p, hand, stack);
             case USE -> use(enc, player, hand, stack);
+            case PLACE -> place(enc, player, p, hand, stack);
+            case PULL -> pull(enc, player, p, hand, stack);
             case DODGE -> dodge(enc, player, stack);
             case OFFHAND_ATTACK -> offHandAttack(enc, player, p);
             case MACE_SMASH -> maceSmash(enc, player, p);
@@ -250,7 +256,9 @@ public final class ActionHandler {
     @Nullable
     private static Component use(CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack) {
         if (!ActionItems.isUsable(stack)) return Reasons.wrongItem();
-        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        ItemCostEvent.Cost cost = ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
+        Component refusal = ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
+        if (refusal != null) return refusal;
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
         if (ActionItems.cannotEat(player, stack)) return Reasons.notHungry();
         if (player.isUsingItem()) player.stopUsingItem();
@@ -258,7 +266,79 @@ public final class ActionHandler {
         if (!player.isUsingItem()) return Reasons.nothingHappened();
         completeUse(player);
         if (player.isUsingItem()) player.stopUsingItem();
-        return enc.hasActionLeft(player) ? Reasons.nothingHappened() : null;
+        boolean paid = switch (cost) {
+            case ACTION -> !enc.hasActionLeft(player);
+            case BONUS_ACTION -> !enc.hasBonusActionLeft(player);
+            default -> true;
+        };
+        return paid ? null : Reasons.nothingHappened();
+    }
+
+    // ---------------------------------------------------------------- place / pull
+
+    /**
+     * Uses the held block, bucket, fire starter or end crystal on the target block, on the side the player sees (the top
+     * if possible). Vanilla's use-item-on-block, sneaking so that a chest or lever is built on instead of used; the cost
+     * is paid in there (ItemCosts). Buckets aim with the player's view (BucketItem.use).
+     */
+    @Nullable
+    private static Component place(CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+        if (!ItemCosts.isPlaceAction(stack)) return Reasons.wrongItem();
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (p.targetBlock().isEmpty()) return Reasons.noTarget();
+        BlockPos pos = p.targetBlock().get();
+        if (!player.canInteractWithBlock(pos, 0)) return Reasons.outOfReach();
+        BlockHitResult hit = sightOf(player, pos);
+        if (hit == null) return Reasons.noLineOfSight();
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, hit.getLocation());
+        ServerLevel level = player.serverLevel();
+        boolean sneaking = player.isShiftKeyDown();
+        player.setShiftKeyDown(!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TNT));
+        try {
+            if (!player.gameMode.useItemOn(player, level, stack, hand, hit).consumesAction()) {
+                player.gameMode.useItem(player, level, player.getItemInHand(hand), hand);
+            }
+        } finally {
+            player.setShiftKeyDown(sneaking);
+        }
+        player.inventoryMenu.sendAllDataToRemote();
+        return enc.hasActionLeft(player) ? Reasons.cannotPlace() : null;
+    }
+
+    /** Where the player sees the block: the middle of its top, else its centre, else any side; null if hidden. */
+    @Nullable
+    private static BlockHitResult sightOf(ServerPlayer player, BlockPos pos) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 center = Vec3.atCenterOf(pos);
+        java.util.List<Vec3> points = new java.util.ArrayList<>(java.util.List.of(center.add(0, 0.49, 0), center));
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            points.add(center.add(Vec3.atLowerCornerOf(side.getNormal()).scale(0.49)));
+        }
+        for (Vec3 point : points) {
+            Vec3 end = point.add(point.subtract(eye).normalize().scale(0.1));
+            BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.NONE, player));
+            if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)) return hit;
+        }
+        return null;
+    }
+
+    /** The whole cast at once: the hook would need several ticks, and the creature can't move meanwhile anyway. */
+    @Nullable
+    private static Component pull(CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+        if (!(stack.getItem() instanceof FishingRodItem)) return Reasons.wrongItem();
+        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        LivingEntity target = livingTarget(player, p);
+        if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
+        if (player.distanceTo(target) > RodPull.RANGE) return Reasons.outOfRange();
+        if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+        enc.spend(player, ItemCostEvent.Cost.ACTION, "pull");
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target, EntityAnchorArgument.Anchor.EYES);
+        player.swing(hand, true);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        stack.hurtAndBreak(5, player, LivingEntity.getSlotForHand(hand)); // FishingHook.retrieve: 5 for a creature
+        RodPull.pull(enc, player, target);
+        return null;
     }
 
     @SuppressWarnings("removal")

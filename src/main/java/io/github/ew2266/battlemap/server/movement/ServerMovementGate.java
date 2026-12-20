@@ -162,7 +162,7 @@ public final class ServerMovementGate implements MovementGate {
     }
 
     /** A teleport we accept (command, spreadplayers): re-baseline at the next check. */
-    void onExemptTeleport(ServerPlayer player) {
+    public void onExemptTeleport(ServerPlayer player) {
         PlayerState s = states.get(player.getUUID());
         if (s != null) s.rebaseline = true;
     }

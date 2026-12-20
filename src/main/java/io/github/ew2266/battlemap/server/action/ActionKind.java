@@ -22,13 +22,17 @@ public enum ActionKind {
     /** Extra movement equal to your speed. Action. */
     DASH(Cost.ACTION, Target.NONE),
     /** End your turn. */
-    END_TURN(Cost.NONE, Target.NONE);
+    END_TURN(Cost.NONE, Target.NONE),
+    /** Block, bucket, flint and steel, fire charge or end crystal in a hand: place it on / empty it onto a block. Action. */
+    PLACE(Cost.ACTION, Target.BLOCK),
+    /** Fishing rod in a hand: pull a creature 2 blocks towards you. Action. */
+    PULL(Cost.ACTION, Target.CREATURE);
 
     /** What the action spends. */
     public enum Cost { ACTION, BONUS_ACTION, NONE }
 
     /** What the player picks after selecting the action. SELF/NONE run at once. */
-    public enum Target { CREATURE, CREATURE_OR_BLOCK, SELF, NONE }
+    public enum Target { CREATURE, CREATURE_OR_BLOCK, BLOCK, SELF, NONE }
 
     private final Cost cost;
     private final Target target;

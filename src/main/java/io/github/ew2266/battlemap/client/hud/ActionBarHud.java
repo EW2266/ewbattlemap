@@ -178,7 +178,7 @@ public final class ActionBarHud {
             Component name = name(e.kind());
             g.drawString(font, name, b.x() + (b.w() - font.width(name)) / 2, b.y() + ICON + 4,
                 e.enabled() ? WHITE : GRAY);
-            int cost = costColor(e.kind());
+            int cost = costColor(e.cost());
             if (cost != 0) g.fill(b.x() + 1, b.y() + b.h() - 2, b.x() + b.w() - 1, b.y() + b.h(), cost);
             g.pose().popPose();
         }
@@ -201,7 +201,7 @@ public final class ActionBarHud {
             lines.add(Component.translatable("ewbattlemap.actionbar.unarmed").withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable(descKey(e.kind())).withStyle(ChatFormatting.GRAY));
-        switch (e.kind().cost()) {
+        switch (e.cost()) {
             case ACTION -> lines.add(Component.translatable("ewbattlemap.actionbar.cost.action").withStyle(ChatFormatting.GOLD));
             case BONUS_ACTION -> lines.add(Component.translatable("ewbattlemap.actionbar.cost.bonus_action").withStyle(ChatFormatting.AQUA));
             case NONE -> lines.add(Component.translatable("ewbattlemap.actionbar.cost.none").withStyle(ChatFormatting.GRAY));
@@ -224,7 +224,7 @@ public final class ActionBarHud {
     static Component targetingHint() {
         ActionSelection.Selected s = ActionSelection.selected();
         if (s == null) return null;
-        String what = s.takesBlock()
+        String what = !s.takesCreature() ? "ewbattlemap.actionbar.target.block" : s.takesBlock()
             ? "ewbattlemap.actionbar.target.creature_or_block" : "ewbattlemap.actionbar.target.creature";
         return Component.translatable("ewbattlemap.actionbar.targeting", name(s.kind()), Component.translatable(what));
     }
@@ -241,8 +241,8 @@ public final class ActionBarHud {
         return "ewbattlemap.actionbar." + kind.name().toLowerCase(Locale.ROOT) + ".desc";
     }
 
-    private static int costColor(ActionKind kind) {
-        return switch (kind.cost()) {
+    private static int costColor(ActionKind.Cost cost) {
+        return switch (cost) {
             case ACTION -> COST_ACTION;
             case BONUS_ACTION -> COST_BONUS;
             case NONE -> 0;

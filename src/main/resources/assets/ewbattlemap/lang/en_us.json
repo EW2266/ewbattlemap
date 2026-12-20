@@ -33,6 +33,10 @@
   "ewbattlemap.actionbar.throw.desc": "Throw the item at a creature or a block.",
   "ewbattlemap.actionbar.use": "Use",
   "ewbattlemap.actionbar.use.desc": "Use the item (eat, drink, ...).",
+  "ewbattlemap.actionbar.place": "Place",
+  "ewbattlemap.actionbar.place.desc": "Place, pour or light it on a block within reach.",
+  "ewbattlemap.actionbar.pull": "Pull",
+  "ewbattlemap.actionbar.pull.desc": "Hook a creature within 10 blocks and pull it 2 blocks towards you.",
   "ewbattlemap.actionbar.dodge": "Dodge",
   "ewbattlemap.actionbar.dodge.desc": "Raise your shield and dodge until your next turn.",
   "ewbattlemap.actionbar.offhand_attack": "Off-hand",
@@ -52,9 +56,11 @@
   "ewbattlemap.actionbar.unavailable": "Not available right now",
   "ewbattlemap.actionbar.targeting": "%s: %s   [Right-click / Esc] cancel",
   "ewbattlemap.actionbar.target.creature": "click a creature",
+  "ewbattlemap.actionbar.target.block": "click a block",
   "ewbattlemap.actionbar.target.creature_or_block": "click a creature or a block",
   "ewbattlemap.actionbar.pick_creature": "Pick a creature",
   "ewbattlemap.actionbar.pick_target": "Pick a creature or a block",
+  "ewbattlemap.actionbar.pick_block": "Pick a block",
   "ewbattlemap.actionbar.need_tactical": "Open the tactical view [%s] to pick a target",
 
   "ewbattlemap.action.attack_first": "Take the Attack action first.",
@@ -75,5 +81,8 @@
   "ewbattlemap.action.out_of_reach": "The target is out of reach.",
   "ewbattlemap.action.nothing_happened": "Nothing happened.",
   "ewbattlemap.action.no_shield": "You need a shield in that hand.",
+  "ewbattlemap.action.armor_in_combat": "You can't change armor during a fight.",
+  "ewbattlemap.action.forbidden": "You can't do that during a fight.",
+  "ewbattlemap.action.cannot_place": "You can't place that there.",
   "ewbattlemap.action.dodging": "Dodge: you are dodging until your next turn."
 }

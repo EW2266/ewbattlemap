@@ -4,13 +4,16 @@
   "package": "io.github.ew2266.battlemap.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractContainerMenuMixin",
     "EntityAccessor",
+    "FishingHookMixin",
     "LevelTicksMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
     "MobEffectInstanceAccessor",
     "PlayerMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

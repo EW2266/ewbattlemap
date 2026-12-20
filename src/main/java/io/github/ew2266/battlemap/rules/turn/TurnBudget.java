@@ -130,6 +130,17 @@ public final class TurnBudget {
         return true;
     }
 
+    /** True if a bonus action option could be taken now: one is granted and unspent, or can still be granted this turn. */
+    public boolean canTakeBonusAction() {
+        return bonusAction || inTurn && !surprisedTurn && !bonusGrantedThisTurn;
+    }
+
+    /** Takes a bonus action option: grants the bonus action if nothing did yet this turn, and spends it. */
+    public boolean takeBonusAction() {
+        if (!bonusAction) grantBonusAction();
+        return spendBonusAction();
+    }
+
     public boolean hasBonusAction() {
         return bonusAction;
     }

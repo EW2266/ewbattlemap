@@ -555,6 +555,94 @@ public final class ActionBarGameTests {
         });
     }
 
+    /** Placing costs the action, only on your turn, from first person and from the bar; opening things stays free. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void placingCostsTheAction(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "place", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "place", new BlockPos(6, 2, 4), player);
+        BlockPos floor = new BlockPos(2, 1, 6), above = floor.above();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 8));
+        helper.setBlock(new BlockPos(1, 2, 3), Blocks.LEVER.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+        boolean[] refused = {false};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) {
+                if (!refused[0]) {
+                    useOn(helper, player, floor);
+                    helper.assertBlockPresent(Blocks.AIR, above); // not your turn
+                    refused[0] = true;
+                }
+                return false;
+            }
+            if (first && turn == 1) {
+                useOn(helper, player, new BlockPos(1, 2, 3));
+                helper.assertTrue(enc.hasActionLeft(player), "pulling a lever with a block in hand is free");
+                assertKinds(helper, ActionBar.build(enc, player), List.of(ActionKind.ATTACK, ActionKind.PLACE, ActionKind.DASH,
+                    ActionKind.END_TURN), "stone");
+                useOn(helper, player, floor);
+                helper.assertBlockPresent(Blocks.STONE, above);
+                helper.assertFalse(enc.hasActionLeft(player), "placing spent the action");
+                helper.assertValueEqual(player.getMainHandItem().getCount(), 7, "one stone used");
+                useOn(helper, player, floor.east());
+                helper.assertBlockPresent(Blocks.AIR, above.east()); // no action left
+                enc.requestEndTurn(player);
+                return false;
+            }
+            if (turn == 2) { // the bar, with a bucket
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+                helper.assertTrue(place(helper, player, floor.west()), "lava from the bar");
+                helper.assertBlockPresent(Blocks.LAVA, above.west());
+                helper.setBlock(above.west(), Blocks.AIR);
+                helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "the bucket is empty");
+                helper.assertFalse(enc.hasActionLeft(player), "pouring spent the action");
+                enc.requestEndTurn(player);
+                return false;
+            }
+            if (turn < 3) return false;
+            helper.setBlock(above, Blocks.TNT);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FLINT_AND_STEEL));
+            helper.assertTrue(place(helper, player, above), "light TNT from the bar");
+            helper.assertBlockPresent(Blocks.AIR, above);
+            helper.assertFalse(enc.hasActionLeft(player), "lighting TNT spent the action");
+            helper.getEntities(EntityType.TNT).forEach(Entity::discard);
+            return refused[0];
+        });
+    }
+
+    private static void useOn(GameTestHelper helper, ServerPlayer player, BlockPos rel) {
+        BlockPos pos = helper.absolutePos(rel);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), net.minecraft.core.Direction.UP, pos, false));
+    }
+
+    private static boolean place(GameTestHelper helper, ServerPlayer player, BlockPos rel) {
+        return ActionHandler.handle(player, new UseActionPayload(ActionKind.PLACE, false, UseActionPayload.NO_ENTITY,
+            Optional.of(helper.absolutePos(rel))));
+    }
+
+    /** Pulling with a fishing rod: the action, and the frozen creature moves 2 blocks towards the player. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void fishingRodPulls(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "rod", new BlockPos(1, 2, 4));
+        Zombie zombie = zombie(helper, "rod", new BlockPos(7, 2, 4), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            double x = zombie.getX();
+            UseActionPayload pull = new UseActionPayload(ActionKind.PULL, false, zombie.getId(), Optional.empty());
+            helper.assertTrue(ActionHandler.handle(player, pull), "pull");
+            helper.assertTrue(Math.abs(x - zombie.getX() - 2) < 0.01, "2 blocks closer, moved " + (x - zombie.getX()));
+            helper.assertFalse(enc.hasActionLeft(player), "pulling spent the action");
+            helper.assertFalse(ActionHandler.handle(player, pull), "only once");
+            // First person: the cast is free, reeling in a hooked creature is not.
+            player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.fishing != null, "casting is free");
+            player.fishing.discard();
+            player.fishing = null;
+            return true;
+        });
+    }
+
     /** A 5 long channel along x at z (stone all around) with a fluid source at x = 1. */
     private static void trough(GameTestHelper helper, int z, net.minecraft.world.level.block.Block fluid) {
         for (int x = 0; x <= 6; x++) {

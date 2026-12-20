@@ -1,5 +1,6 @@
 package io.github.ew2266.battlemap.server.action;
 
+import io.github.ew2266.battlemap.api.event.ItemCostEvent;
 import io.github.ew2266.battlemap.rules.turn.Encounter;
 import io.github.ew2266.battlemap.rules.turn.TurnBudget;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
@@ -8,11 +9,12 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Builds a player's action bar from the two hands and the turn budget (docs/proposals/action-bar.md "Actions").
- * Order: Attack, Off-hand attack, Mace smash, Shoot, Throw, Use (main hand before off hand), Dodge, Dash, End turn.
+ * Order: Attack, Off-hand attack, Mace smash, Shoot, Throw, Use, Place, Pull (main hand before off hand), Dodge, Dash, End turn.
  * Entries that apply but cannot be used now are sent disabled with the reason. Pure query; server thread.
  */
 public final class ActionBar {
@@ -64,10 +66,25 @@ public final class ActionBar {
         for (boolean offHand : new boolean[] {false, true}) {
             ItemStack stack = offHand ? off : main;
             if (ActionItems.isUsable(stack)) {
-                Component reason = !action ? Reasons.noAction()
-                    : player.getCooldowns().isOnCooldown(stack.getItem()) ? Reasons.cooldown()
-                    : ActionItems.cannotEat(player, stack) ? Reasons.notHungry() : null;
-                list.add(entry(ActionKind.USE, offHand, stack, reason));
+                ItemCostEvent.Cost cost = ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
+                Component reason = ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
+                if (reason == null) {
+                    reason = player.getCooldowns().isOnCooldown(stack.getItem()) ? Reasons.cooldown()
+                        : ActionItems.cannotEat(player, stack) ? Reasons.notHungry() : null;
+                }
+                list.add(entry(ActionKind.USE, offHand, stack, switch (cost) {
+                    case ACTION -> ActionKind.Cost.ACTION;
+                    case BONUS_ACTION -> ActionKind.Cost.BONUS_ACTION;
+                    default -> ActionKind.Cost.NONE;
+                }, reason));
+            }
+        }
+        for (boolean offHand : new boolean[] {false, true}) {
+            ItemStack stack = offHand ? off : main;
+            if (ItemCosts.isPlaceAction(stack)) {
+                list.add(entry(ActionKind.PLACE, offHand, stack, action ? null : Reasons.noAction()));
+            } else if (stack.getItem() instanceof FishingRodItem) {
+                list.add(entry(ActionKind.PULL, offHand, stack, action ? null : Reasons.noAction()));
             }
         }
 
@@ -84,7 +101,12 @@ public final class ActionBar {
     }
 
     private static ActionBarPayload.Entry entry(ActionKind kind, boolean offHand, ItemStack icon, @Nullable Component reason) {
-        return new ActionBarPayload.Entry(kind, offHand, icon.copy(), reason == null, reason == null ? Component.empty() : reason);
+        return entry(kind, offHand, icon, kind.cost(), reason);
+    }
+
+    private static ActionBarPayload.Entry entry(ActionKind kind, boolean offHand, ItemStack icon, ActionKind.Cost cost,
+                                                @Nullable Component reason) {
+        return new ActionBarPayload.Entry(kind, offHand, icon.copy(), cost, reason == null, reason == null ? Component.empty() : reason);
     }
 
     /** Same buttons (ItemStack has no value equality, so icons are compared with ItemStack.matches). */
@@ -92,7 +114,7 @@ public final class ActionBar {
         if (a.entries().size() != b.entries().size()) return false;
         for (int i = 0; i < a.entries().size(); i++) {
             ActionBarPayload.Entry x = a.entries().get(i), y = b.entries().get(i);
-            if (x.kind() != y.kind() || x.offHand() != y.offHand() || x.enabled() != y.enabled()
+            if (x.kind() != y.kind() || x.offHand() != y.offHand() || x.enabled() != y.enabled() || x.cost() != y.cost()
                 || !ItemStack.matches(x.icon(), y.icon()) || !x.reason().equals(y.reason())) {
                 return false;
             }
@@ -126,6 +148,9 @@ public final class ActionBar {
         static Component nothingHappened() { return msg("ewbattlemap.action.nothing_happened", "Nothing happened."); }
         static Component noShield() { return msg("ewbattlemap.action.no_shield", "You need a shield in that hand."); }
         static Component dodging() { return msg("ewbattlemap.action.dodging", "Dodge: you are dodging until your next turn."); }
+        static Component armorInCombat() { return msg("ewbattlemap.action.armor_in_combat", "You can't change armor during a fight."); }
+        static Component forbidden() { return msg("ewbattlemap.action.forbidden", "You can't do that during a fight."); }
+        static Component cannotPlace() { return msg("ewbattlemap.action.cannot_place", "You can't place that there."); }
         static Component cannotSmash() { return msg("ewbattlemap.action.cannot_smash", "You can't leap down onto that creature from here."); }
 
         private static Component msg(String key, String fallback) {

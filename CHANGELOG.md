@@ -71,6 +71,9 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - Lava, fire, campfires, magma, cactus, the void and drowning count per round too. Touching one deals one normal hit; if you
   are still in it when your turn ends, you take the rest of 6 seconds at once.
 - Water, lava and fire near a fight stand still and spread 6 seconds' worth when a new round starts.
+- Placing blocks, buckets, flint and steel, TNT and end crystals cost your action in a fight (new bar button: Place).
+- Fishing rods: Pull moves a creature 2 blocks towards you for your action.
+  API: `ItemCostEvent`, `RodPullEvent`.
 - Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).
 
 ### Known limitations

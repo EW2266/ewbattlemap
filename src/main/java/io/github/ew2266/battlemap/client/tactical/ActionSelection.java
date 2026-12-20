@@ -60,7 +60,11 @@ public final class ActionSelection {
 
         /** A block is a valid target too. */
         public boolean takesBlock() {
-            return kind.target() == ActionKind.Target.CREATURE_OR_BLOCK || rocketBlast();
+            return kind.target() == ActionKind.Target.CREATURE_OR_BLOCK || kind.target() == ActionKind.Target.BLOCK || rocketBlast();
+        }
+
+        public boolean takesCreature() {
+            return kind.target() != ActionKind.Target.BLOCK;
         }
     }
 
@@ -112,7 +116,7 @@ public final class ActionSelection {
                 selected = null;
                 send(e.kind(), e.offHand(), UseActionPayload.NO_ENTITY, Optional.empty());
             }
-            case CREATURE, CREATURE_OR_BLOCK -> {
+            case CREATURE, CREATURE_OR_BLOCK, BLOCK -> {
                 if (!TacticalState.cameraActive) {
                     // Only reachable with chat open in first person: no target picking there.
                     player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.need_tactical",

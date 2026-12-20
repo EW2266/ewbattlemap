@@ -33,20 +33,23 @@ public record ActionBarPayload(List<Entry> entries) implements CustomPacketPaylo
      * @param kind    the action
      * @param offHand the action comes from the off-hand item (false: main hand, or no item for DASH / END_TURN)
      * @param icon    the item shown on the button (empty for DASH / END_TURN / unarmed)
+     * @param cost    what it spends (normally the kind's; a rules mod can change what eating and drinking cost)
      * @param enabled usable right now (cost affordable, ammo present, ...)
      * @param reason  why it is disabled (empty when enabled), shown as a tooltip
      */
-    public record Entry(ActionKind kind, boolean offHand, ItemStack icon, boolean enabled, Component reason) {
+    public record Entry(ActionKind kind, boolean offHand, ItemStack icon, ActionKind.Cost cost, boolean enabled, Component reason) {
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.of(
             (buf, e) -> {
                 ByteBufCodecs.VAR_INT.encode(buf, e.kind().ordinal());
                 ByteBufCodecs.BOOL.encode(buf, e.offHand());
                 ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, e.icon());
+                ByteBufCodecs.VAR_INT.encode(buf, e.cost().ordinal());
                 ByteBufCodecs.BOOL.encode(buf, e.enabled());
                 ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, e.reason());
             },
             buf -> new Entry(ActionKind.byId(ByteBufCodecs.VAR_INT.decode(buf)), ByteBufCodecs.BOOL.decode(buf),
-                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), ByteBufCodecs.BOOL.decode(buf),
+                ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
+                ActionKind.Cost.values()[ByteBufCodecs.VAR_INT.decode(buf)], ByteBufCodecs.BOOL.decode(buf),
                 ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf)));
     }
 

@@ -123,7 +123,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
      * under the cursor). The server checks range, line of sight, hands and cost again.
      */
     private static void targetClick(Minecraft mc, LocalPlayer player, ActionSelection.Selected selected, HoverTarget target) {
-        if (target != null && target.kind() == HoverTarget.Kind.ENTITY) {
+        if (selected.takesCreature() && target != null && target.kind() == HoverTarget.Kind.ENTITY) {
             ActionSelection.cancel();
             if (selected.kind() == ActionKind.ATTACK) {
                 entityClick(mc, player, target);
@@ -142,7 +142,8 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
                 ActionSelection.send(selected.kind(), selected.offHand(), UseActionPayload.NO_ENTITY, Optional.of(pos));
                 return;
             }
-            player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.pick_target"), true);
+            player.displayClientMessage(Component.translatable(selected.takesCreature()
+                ? "ewbattlemap.actionbar.pick_target" : "ewbattlemap.actionbar.pick_block"), true);
             return;
         }
         player.displayClientMessage(Component.translatable("ewbattlemap.actionbar.pick_creature"), true);

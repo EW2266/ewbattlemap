@@ -131,4 +131,16 @@ class TurnBudgetTest {
         assertThrows(IllegalArgumentException.class, () -> b.startTurn(-1, false));
         assertThrows(IllegalArgumentException.class, () -> new TurnBudget(-1, false));
     }
+
+    @org.junit.jupiter.api.Test
+    void takesOneBonusActionPerTurn() {
+        TurnBudget b = new TurnBudget(1, false);
+        org.junit.jupiter.api.Assertions.assertFalse(b.canTakeBonusAction());
+        b.startTurn(6, false);
+        org.junit.jupiter.api.Assertions.assertTrue(b.canTakeBonusAction());
+        org.junit.jupiter.api.Assertions.assertTrue(b.takeBonusAction());
+        org.junit.jupiter.api.Assertions.assertFalse(b.canTakeBonusAction());
+        org.junit.jupiter.api.Assertions.assertFalse(b.takeBonusAction());
+        org.junit.jupiter.api.Assertions.assertTrue(b.hasAction());
+    }
 }

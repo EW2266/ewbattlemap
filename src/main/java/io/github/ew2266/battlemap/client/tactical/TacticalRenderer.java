@@ -131,7 +131,7 @@ public final class TacticalRenderer {
     private static void drawTargeting(Minecraft mc, PoseStack pose, VertexConsumer lines, HoverTarget target,
                                       ActionSelection.Selected selected) {
         float[] c = Colors.TARGET;
-        if (target != null && target.kind() == HoverTarget.Kind.ENTITY) {
+        if (selected.takesCreature() && target != null && target.kind() == HoverTarget.Kind.ENTITY) {
             AABB box = target.entity().getBoundingBox().inflate(0.08);
             LevelRenderer.renderLineBox(pose, lines, box.move(-camX, -camY, -camZ), c[0], c[1], c[2], 1.0F);
             if (selected.rocketBlast()) drawBlast(mc, pose, lines, RocketBlast.aimPoint(target.entity()), target.entity());

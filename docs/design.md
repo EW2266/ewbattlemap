@@ -89,7 +89,12 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **Water, lava and fire spreading (user decision 2026-12-19, `server/effect/SpreadClock`):** within radius + leave
   margin (24 blocks) of a fighter they stand still; 6 seconds of spreading run at once when a new round starts. Held
   ticks stay in the level's own schedule, so they go on after the fight. Lava doesn't ignite things nearby in a fight.
-- Mixins (no events exist for these): `LivingEntity.tickEffects` / `travel` (levitation), `Player.tick` (food),
+- **Item costs (user decision 2026-12-19, `server/action/ItemCosts`):** placing a block, emptying or filling a bucket, flint
+  and steel, fire charge, TNT and end crystals take the action, on your own turn only, paid only if it worked. Pulling a
+  creature with a fishing rod takes the action and moves it up to 2 blocks towards you (vanilla's push does nothing to a
+  frozen creature); casting is free. `ItemCostEvent` lets a rules mod change what eating, armor and shields cost, `RodPullEvent`
+  lets the creature resist. D20: potion = Bonus Action, off-hand shield = action, armor = not in a fight, STR save vs the rod.
+- Mixins (no events exist for these): `ServerPlayerGameMode`, `AbstractContainerMenu.clicked`, `FishingHook.pullEntity`; `LivingEntity.tickEffects` / `travel` (levitation), `Player.tick` (food),
   `ServerLevel.tickFluid` / `tickBlock` / `tickChunk`, `LevelTicks.schedule`.
 - Initiative ties (engine acts as GM, which SRD 5.2.1 allows): higher DEX modifier, then players before
   non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.

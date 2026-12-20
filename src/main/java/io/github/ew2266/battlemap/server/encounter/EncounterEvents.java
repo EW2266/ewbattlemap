@@ -65,6 +65,13 @@ public final class EncounterEvents {
         EncounterManager.onItemUseFinish(event.getEntity(), event.getItem());
     }
 
+    /** The swap-hands key with a shield in either hand (ItemCosts). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onSwapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
+        if (event.getEntity() instanceof ServerPlayer player
+            && io.github.ew2266.battlemap.server.action.ItemCosts.onSwapHands(player)) event.setCanceled(true);
+    }
+
     /** First-person shots and throws in combat need the player's turn and action (before ammo is used). */
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {

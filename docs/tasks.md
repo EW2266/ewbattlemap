@@ -114,8 +114,8 @@ Release 0.1 (alpha):
       pearl and totem not offered; first-person wind charges still blocked in combat; ranged shots don't unlock the
       off-hand attack (SRD: Attack action only, fine)
 - [x] Vanilla item check, batch 1 (2026-12-19): pearls and chorus fruit teleport, effects per round, Speed / Slowness
-- [ ] Vanilla item check, batch 2 (needs user rulings): lava bucket / flint and steel / TNT / end crystal / block placing
-      and the fishing rod cost nothing and ignore turns
+- [x] Vanilla item check, batch 2 (2026-12-19): placing, buckets, fire and TNT, end crystals and pulling with a fishing rod
+      cost the action (bar: Place, Pull); `ItemCostEvent` / `RodPullEvent` for rules mods. Needs a playtest
 - [x] Levitation, hazards (lava, fire, void, drowning) and water / lava / fire spreading per round (2026-12-19).
       Levitation hover and air bubbles on the client need a playtest
 - [x] Firework rockets: block targets + blast preview (2026-12-19, docs/proposals/action-bar.md). Preview needs a playtest
