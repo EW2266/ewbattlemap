@@ -2,6 +2,7 @@ package io.github.ew2266.battlemap.gametest.integration;
 
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.api.event.EncounterAttackEvent;
+import io.github.ew2266.battlemap.api.event.RangedActionEvent;
 import io.github.ew2266.battlemap.gametest.TestPlayers;
 import io.github.ew2266.battlemap.server.action.ActionBar;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
@@ -22,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestServer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +33,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -61,6 +65,19 @@ public final class ActionBarGameTests {
     private static final float EPS = 1.0E-3F;
 
     private ActionBarGameTests() { }
+
+    /** Plays a rules mod that says creatures with the tag are out of range. */
+    @EventBusSubscriber(modid = BattleMapMod.MODID)
+    static final class OutOfRange {
+        static final String TAG = "ewbattlemap.out_of_range";
+
+        private OutOfRange() { }
+
+        @SubscribeEvent
+        static void onRanged(RangedActionEvent event) {
+            if (event.getTarget().getTags().contains(TAG)) event.setCanceled(true);
+        }
+    }
 
     /** Logic run every tick once the encounter is running; returns true when the test passed. */
     private interface TurnLogic {
@@ -328,6 +345,49 @@ public final class ActionBarGameTests {
             if (helper.getTick() - landed[0] < 5) return false; // the movement gate must not pull the player back
             helper.assertTrue(player.position().distanceTo(goal) < 2.5, "teleported to " + player.position() + ", aimed at " + goal);
             helper.assertTrue(Math.abs(movementLeft(player) - 6.0) < 0.01, "no movement charged, left " + movementLeft(player));
+            return true;
+        });
+    }
+
+    /**
+     * A throw a rules mod calls out of range costs nothing, and a trident stuck in the ground or a dropped item doesn't
+     * disappear while the fight goes on.
+     */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
+    public static void tridentIsNotLost(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "trident", new BlockPos(3, 2, 16));
+        Zombie zombie = zombie(helper, "trident", new BlockPos(13, 2, 16), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
+        zombie.addTag(OutOfRange.TAG);
+        ThrownTrident[] thrown = {null};
+        ItemEntity[] item = {null};
+        long[] since = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            if (item[0] == null) {
+                helper.assertFalse(ActionHandler.handle(player, new UseActionPayload(ActionKind.THROW, false, zombie.getId(),
+                    Optional.empty())), "out of range: refused");
+                helper.assertTrue(enc.hasActionLeft(player) && player.getMainHandItem().is(Items.TRIDENT), "nothing spent");
+                helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.THROW, false,
+                    UseActionPayload.NO_ENTITY, Optional.of(helper.absolutePos(new BlockPos(9, 1, 20))))), "throw at the ground");
+                helper.assertTrue(player.getMainHandItem().isEmpty(), "thrown");
+                thrown[0] = helper.getLevel().getEntitiesOfClass(ThrownTrident.class, player.getBoundingBox().inflate(3)).get(0);
+                item[0] = new ItemEntity(helper.getLevel(), player.getX() + 5, player.getY(), player.getZ() + 5,
+                    new ItemStack(Items.DIAMOND));
+                item[0].lifespan = 20;
+                helper.getLevel().addFreshEntity(item[0]);
+                return false;
+            }
+            if (since[0] == 0) {
+                if (enc.pendingCount() > 0) return false;
+                CompoundTag tag = thrown[0].saveWithoutId(new CompoundTag());
+                tag.putShort("life", (short) 1199);
+                thrown[0].load(tag);
+                since[0] = helper.getTick();
+            }
+            if (helper.getTick() - since[0] < 60) return false;
+            helper.assertTrue(thrown[0].isAlive(), "the trident is still there");
+            helper.assertTrue(item[0].isAlive(), "and the dropped item");
             return true;
         });
     }

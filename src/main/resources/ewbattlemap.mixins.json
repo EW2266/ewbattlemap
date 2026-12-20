@@ -4,6 +4,7 @@
   "package": "io.github.ew2266.battlemap.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowMixin",
     "AbstractContainerMenuMixin",
     "EntityAccessor",
     "FishingHookMixin",
@@ -14,6 +15,10 @@
     "PlayerMixin",
     "ServerLevelMixin",
     "ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "client.CameraMixin",
+    "client.RenderChunkRegionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

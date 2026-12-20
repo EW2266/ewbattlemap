@@ -82,6 +82,15 @@ public final class EncounterEvents {
         }
     }
 
+    /** Dropped items near a fight don't disappear; after it they have a minute left. */
+    @SubscribeEvent
+    public static void onItemExpire(net.neoforged.neoforge.event.entity.item.ItemExpireEvent event) {
+        if (event.getEntity().level() instanceof net.minecraft.server.level.ServerLevel level
+            && EncounterManager.nearestTo(level, event.getEntity().blockPosition()) != null) {
+            event.setExtraLife(Math.max(event.getExtraLife(), 1200));
+        }
+    }
+
     /** Pre-hit and cancellable: resolve only if nobody cancelled the impact. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onProjectileImpact(ProjectileImpactEvent event) {

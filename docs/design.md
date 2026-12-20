@@ -89,6 +89,9 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **Water, lava and fire spreading (user decision 2026-12-19, `server/effect/SpreadClock`):** within radius + leave
   margin (24 blocks) of a fighter they stand still; 6 seconds of spreading run at once when a new round starts. Held
   ticks stay in the level's own schedule, so they go on after the fight. Lava doesn't ignite things nearby in a fight.
+- **Cutaway (user decision 2026-12-19, `client/camera/Cutaway`):** the tactical camera has no collision. When something covers
+  the player, blocks from 4 above their floor (or the ceiling) up are left out of the chunk meshes within 32 blocks, so cut
+  walls get a top. Client mixins: `Camera`, `RenderChunkRegion` (vanilla renderer only). Middle drag pans up to 32 blocks.
 - **Item costs (user decision 2026-12-19, `server/action/ItemCosts`):** placing a block, emptying or filling a bucket, flint
   and steel, fire charge, TNT and end crystals take the action, on your own turn only, paid only if it worked. Pulling a
   creature with a fishing rod takes the action and moves it up to 2 blocks towards you (vanilla's push does nothing to a

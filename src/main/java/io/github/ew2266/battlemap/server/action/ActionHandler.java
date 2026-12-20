@@ -1,6 +1,7 @@
 package io.github.ew2266.battlemap.server.action;
 
 import io.github.ew2266.battlemap.api.event.ItemCostEvent;
+import io.github.ew2266.battlemap.api.event.RangedActionEvent;
 import io.github.ew2266.battlemap.server.action.ActionBar.Reasons;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Server side of {@link UseActionPayload} (docs/proposals/action-bar.md, lead decisions in action-bar-plan.md). The
@@ -159,6 +161,7 @@ public final class ActionHandler {
             LivingEntity target = livingTarget(player, p);
             if (target == null) return Reasons.badTarget();
             if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+            if (NeoForge.EVENT_BUS.post(new RangedActionEvent(enc, player, target, stack)).isCanceled()) return Reasons.outOfRange();
             aimPoint = RocketBlast.aimPoint(target);
         } else if (p.targetBlock().isPresent() && (!shoot || RocketBlast.explodes(player, stack))) {
             BlockPos block = p.targetBlock().get();

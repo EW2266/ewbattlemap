@@ -36,7 +36,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   to surprise it; a mob that ambushes you while you look away surprises you. Invisible creatures roll with Advantage.
 - **Dash.** Spends the action and adds your speed to this turn's movement again.
 - **Tactical camera.** A top-down camera that turns on when combat starts (configurable) and can be toggled any
-  time. Scroll to zoom, drag to rotate, free mouse cursor and camera-relative WASD movement. Hover highlights the
+  time. Scroll to zoom, right-drag to rotate, middle-drag to move the view (middle-click: back to you), free mouse cursor and camera-relative WASD movement. Hover highlights the
   floor, mobs and usable blocks; a dotted path preview shows where you can walk with the budget left. Click to walk,
   attack or use a block (with a line-of-sight check).
 - **Turn HUD.** Initiative list with the current round and health, and a your-turn panel with time left, movement
@@ -74,10 +74,14 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - Placing blocks, buckets, flint and steel, TNT and end crystals cost your action in a fight (new bar button: Place).
 - Fishing rods: Pull moves a creature 2 blocks towards you for your action.
   API: `ItemCostEvent`, `RodPullEvent`.
+- Fixed: a trident, arrow or dropped item could disappear while a turn went on. Nothing near a fight expires now.
+  API: `RangedActionEvent`, so a rules mod can refuse a shot or throw out of range before anything is spent.
+- The tactical camera passes through roofs, cave ceilings and treetops and hides them while they cover you (client config
+  `cutaway`). You can click the floor below.
 - Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).
 
 ### Known limitations
-- The tactical camera is pulled in close under roofs and trees (vanilla camera collision); roof hiding comes later.
+- Hiding roofs in the tactical view works with the vanilla renderer only (with Sodium or similar the roof stays).
 - No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
 - Reactions, opportunity attacks, Dodge and Disengage are not implemented.
 - Players in a fight cannot mount anything or glide with an elytra; wind charges only work from the action bar.

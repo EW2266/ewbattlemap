@@ -6,14 +6,15 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * State and logic of the top-down tactical camera, spike S3 "Tier 1: events only" (third-person-back camera driven
- * by NeoForge events, no mixin/AT). Client thread only. Listeners live in {@link TacticalCameraEvents}.
+ * by NeoForge events). Client thread only. Listeners live in {@link TacticalCameraEvents}.
  *
- * <p>The camera orbits the player's eye: our own yaw (free, rotated by right/middle drag), the configured pitch and
- * our own zoom distance. Vanilla's collision clamp (private {@code Camera.getMaxZoom}, Camera.java L83-102) still
- * pulls it in under roofs and trees.
+ * <p>The camera orbits the player's eye: our own yaw (free, rotated by right drag), the configured pitch and our own
+ * zoom distance, moved sideways by middle drag ({@link #pan}). {@code CameraMixin} applies the pan and turns off vanilla's
+ * collision; {@link Cutaway} hides what is in the way.
  */
 public final class TacticalCamera {
     /** Fallbacks if the client config is not loaded yet (same as the spec defaults). */
@@ -37,6 +38,10 @@ public final class TacticalCamera {
     private static double yaw;
     private static double targetDistance = DEFAULT_DISTANCE;
     private static double distance = DEFAULT_DISTANCE;
+    /** How far the view is dragged away from the player, horizontally, in blocks: wanted and smoothed. */
+    private static final double MAX_PAN = 32.0;
+    private static Vec3 targetPan = Vec3.ZERO;
+    private static Vec3 pan = Vec3.ZERO;
     private static long lastFrameNanos;
 
     /** The mouse should be grabbed again as soon as possible (deactivated while the window was unfocused). */
@@ -68,6 +73,7 @@ public final class TacticalCamera {
         double[] range = distanceRange();
         distance = targetDistance = Mth.clamp(configDistance(), range[0], range[1]);
         lastFrameNanos = 0;
+        pan = targetPan = Vec3.ZERO;
 
         // A vanilla mouse key held when we turn on would stay down: we cancel its release. keyUse.isDown() is not
         // gated on a grabbed mouse (Minecraft.java L2043), so a stuck use key would keep using the item.
@@ -90,6 +96,7 @@ public final class TacticalCamera {
         Minecraft mc = Minecraft.getInstance();
         TacticalState.cameraActive = false;
         TacticalState.cursorRayOrigin = null;
+        TacticalState.cameraRayOrigin = null;
         TacticalState.cursorRayDirection = null;
         TacticalCameraMouse.reset();
         if (!active) return;
@@ -160,12 +167,37 @@ public final class TacticalCamera {
         double yawAlpha = 1.0 - Math.exp(-YAW_RATE * dt);
         distance += (targetDistance - distance) * zoomAlpha;
         yaw += Mth.wrapDegrees(targetYaw - yaw) * yawAlpha;
+        pan = pan.add(targetPan.subtract(pan).scale(zoomAlpha));
         yaw = Mth.wrapDegrees(yaw);
         targetYaw = Mth.wrapDegrees(targetYaw);
     }
 
     static void rotateByPixels(double dx) {
         targetYaw += dx * DRAG_DEGREES_PER_PIXEL;
+    }
+
+    /** Moves the view so that the ground stays under the cursor: {@code dx}, {@code dy} in screen pixels, y down. */
+    static void panByPixels(double dx, double dy) {
+        Minecraft mc = Minecraft.getInstance();
+        int height = mc.getWindow().getScreenHeight();
+        if (height <= 0) return;
+        double blocks = 2 * distance * Math.tan(Math.toRadians(mc.options.fov().get()) / 2) / height;
+        double rad = Math.toRadians(yaw);
+        double right = -dx * blocks;
+        double forward = dy * blocks / Math.sin(Math.toRadians(pitch()));
+        Vec3 next = targetPan.add(-Math.cos(rad) * right - Math.sin(rad) * forward, 0,
+            -Math.sin(rad) * right + Math.cos(rad) * forward);
+        targetPan = next.length() > MAX_PAN ? next.normalize().scale(MAX_PAN) : next;
+        pan = targetPan; // no lag behind the hand
+    }
+
+    /** Glides back to the player. */
+    static void recenter() {
+        targetPan = Vec3.ZERO;
+    }
+
+    public static Vec3 pan() {
+        return pan;
     }
 
     /** Scroll up (positive) zooms in. Steps scale with the distance so zoom feels even near and far. */

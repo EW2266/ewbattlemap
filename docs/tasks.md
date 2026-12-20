@@ -52,7 +52,7 @@ Status: todo / doing (agent) / review / done. Tidied 2026-12-16 after the split:
 - [x] Hover highlight (floor / mob / usable block), dashed path preview with movement budget colours, click to walk/attack/use (`client/tactical`, `tactical/LevelGridWorld`)
 - [x] Grid path finder matching the movement ledger (`rules/path`, 23 JUnit)
 - [x] Playtest 2 fixes: path-line freeze, line of sight for click attack/use, combat ends when no mob has aggro
-- [ ] Playtest 2 rest of the checklist (docs/playtest-2.md); camera pulled in under roofs (roof hiding later)
+- [ ] Playtest 2 rest of the checklist (docs/playtest-2.md); cutaway and panning (2026-12-19)
 - [x] ~~Character sheet screen~~ → moved to EW's D20 (2026-12-16, `~/ew-mods/ewd20/docs/tasks.md`)
 
 ## M3 integration (lead)

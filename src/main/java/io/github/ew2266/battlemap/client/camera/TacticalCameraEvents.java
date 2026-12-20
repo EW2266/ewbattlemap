@@ -52,6 +52,7 @@ public final class TacticalCameraEvents {
     @EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
     public static final class GameEvents {
         private static boolean lastInCombat;
+        private static boolean lastMyTurn;
 
         private GameEvents() { }
 
@@ -65,6 +66,7 @@ public final class TacticalCameraEvents {
             if (player == null || mc.level == null) {
                 while (TOGGLE.consumeClick()) { }
                 if (TacticalCamera.isActive()) TacticalCamera.deactivate(false);
+                Cutaway.tick(false);
                 lastInCombat = false;
                 return;
             }
@@ -72,6 +74,7 @@ public final class TacticalCameraEvents {
             if (mc.screen instanceof DeathScreen || player.isDeadOrDying()) {
                 while (TOGGLE.consumeClick()) { }
                 if (TacticalCamera.isActive()) TacticalCamera.deactivate(false);
+                Cutaway.tick(false);
                 lastInCombat = inCombat;
                 return;
             }
@@ -87,6 +90,15 @@ public final class TacticalCameraEvents {
 
             TacticalCamera.reassertCameraType();
             TacticalCamera.payOwedGrab();
+
+            // Back to the player when their turn starts and while they walk.
+            boolean myTurn = inCombat && SyncedTurnState.current().myTurn();
+            Input input = player.input;
+            if (myTurn && !lastMyTurn || TacticalState.followingPath || input.up || input.down || input.left || input.right) {
+                TacticalCamera.recenter();
+            }
+            lastMyTurn = myTurn;
+            Cutaway.tick(TacticalCamera.isActive());
         }
 
         @SubscribeEvent
@@ -190,8 +202,10 @@ public final class TacticalCameraEvents {
             }
             dir.normalize();
             Vec3 cam = event.getCamera().getPosition();
-            TacticalState.cursorRayOrigin = new Vec3(cam.x + origin.x, cam.y + origin.y, cam.z + origin.z);
+            Vec3 from = new Vec3(cam.x + origin.x, cam.y + origin.y, cam.z + origin.z);
             TacticalState.cursorRayDirection = new Vec3(dir.x, dir.y, dir.z);
+            TacticalState.cameraRayOrigin = from;
+            TacticalState.cursorRayOrigin = Cutaway.leave(from, TacticalState.cursorRayDirection);
         }
 
         // ---- camera-relative WASD ----

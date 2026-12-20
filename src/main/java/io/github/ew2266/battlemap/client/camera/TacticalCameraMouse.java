@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
  * Mouse buttons in tactical mode. We cancel {@code InputEvent.MouseButton.Pre}, which returns before MouseHandler
  * records isLeftPressed/isRightPressed/isMiddlePressed (MouseHandler.java L87 vs L119-126), so button state is
  * tracked here. Left press = select (forwarded at once); right press+release without dragging = move click;
- * right or middle drag = rotate the camera.
+ * right drag = rotate the camera; middle drag = move the view, middle click = back to the player.
  */
 final class TacticalCameraMouse {
     /** Screen-coordinate distance a right press may travel and still count as a click. */
@@ -19,7 +19,9 @@ final class TacticalCameraMouse {
     private static boolean rightDragging;
     private static double pressX;
     private static double pressY;
+    private static boolean middleDragging;
     private static double lastX;
+    private static double lastY;
 
     private TacticalCameraMouse() { }
 
@@ -27,6 +29,7 @@ final class TacticalCameraMouse {
         rightDown = false;
         middleDown = false;
         rightDragging = false;
+        middleDragging = false;
     }
 
     /** Re-anchor after the cursor jumped (releaseMouse recentres it, MouseHandler.java L387-394). */
@@ -35,6 +38,7 @@ final class TacticalCameraMouse {
         lastX = mc.mouseHandler.xpos();
         pressX = lastX;
         pressY = mc.mouseHandler.ypos();
+        lastY = pressY;
         // A jump is not a drag: but if the button stays down, further movement still rotates.
     }
 
@@ -69,14 +73,20 @@ final class TacticalCameraMouse {
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
             if (press) {
                 middleDown = true;
+                middleDragging = false;
+                pressX = x;
+                pressY = y;
                 lastX = x;
-            } else if (release) {
+                lastY = y;
+            } else if (release && middleDown) {
+                if (!middleDragging) TacticalCamera.recenter();
                 middleDown = false;
+                middleDragging = false;
             }
         }
     }
 
-    /** Once per frame while active and no screen is open: drag rotation. */
+    /** Once per frame while active and no screen is open: drag rotation and panning. */
     static void frame() {
         Minecraft mc = Minecraft.getInstance();
         double x = mc.mouseHandler.xpos();
@@ -89,9 +99,10 @@ final class TacticalCameraMouse {
                 lastX = pressX; // include the slop so the rotation doesn't lag the hand
             }
         }
-        if (rightDragging || middleDown) {
-            TacticalCamera.rotateByPixels(x - lastX);
-        }
+        if (middleDown && !middleDragging && Math.hypot(x - pressX, y - pressY) > CLICK_SLOP) middleDragging = true;
+        if (middleDragging) TacticalCamera.panByPixels(x - lastX, y - lastY);
+        else if (rightDragging) TacticalCamera.rotateByPixels(x - lastX);
         lastX = x;
+        lastY = y;
     }
 }

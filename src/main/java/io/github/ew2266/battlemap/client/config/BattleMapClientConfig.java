@@ -15,6 +15,7 @@ public final class BattleMapClientConfig {
     public static final ModConfigSpec.DoubleValue CAMERA_DISTANCE;
     public static final ModConfigSpec.DoubleValue CAMERA_MIN_DISTANCE;
     public static final ModConfigSpec.DoubleValue CAMERA_MAX_DISTANCE;
+    public static final ModConfigSpec.BooleanValue CAMERA_CUTAWAY;
     public static final ModConfigSpec.BooleanValue SHOW_PATH_PREVIEW;
 
     static {
@@ -28,6 +29,8 @@ public final class BattleMapClientConfig {
             .defineInRange("distance", 12.0, 2.0, 64.0);
         CAMERA_MIN_DISTANCE = b.defineInRange("minDistance", 4.0, 2.0, 64.0);
         CAMERA_MAX_DISTANCE = b.defineInRange("maxDistance", 24.0, 2.0, 64.0);
+        CAMERA_CUTAWAY = b.comment("Hide roofs, cave ceilings and treetops that cover the player.")
+            .define("cutaway", true);
         SHOW_PATH_PREVIEW = b.comment("Draw the dotted path to the block under the cursor.")
             .define("showPathPreview", true);
         b.pop();

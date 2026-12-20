@@ -175,8 +175,9 @@ final class TacticalHover {
             ClipContext.Fluid.NONE, player));
         boolean hitBlock = blockHit.getType() == HitResult.Type.BLOCK;
         Vec3 entityEnd = hitBlock ? blockHit.getLocation() : end;
-        AABB sweep = new AABB(origin, entityEnd).inflate(1.0);
-        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, player, origin, entityEnd, sweep,
+        Vec3 camera = TacticalState.cameraRayOrigin == null ? origin : TacticalState.cameraRayOrigin;
+        AABB sweep = new AABB(camera, entityEnd).inflate(1.0);
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, player, camera, entityEnd, sweep,
             TacticalHover::isAttackable, 0.1F);
         if (entityHit != null && entityHit.getEntity() instanceof LivingEntity living) {
             return new HoverTarget(HoverTarget.Kind.ENTITY, living, null, null, null, false);
