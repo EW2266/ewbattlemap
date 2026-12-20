@@ -249,6 +249,16 @@ class PathFinderTest {
     }
 
     @Test
+    void swimsAcrossAndClimbsOut() {
+        PathResult p = path(TestWorld.ascii(".www."), c(0, 1, 0), c(4, 1, 0), OPTS);
+        assertEquals(List.of(c(0, 1, 0), c(1, 0, 0), c(2, 0, 0), c(3, 0, 0), c(4, 1, 0)), p.cells());
+        assertEquals(4.0, p.horizontalBlocks(), E);
+        // One block of water: straight over it. No hop from water over a hole.
+        assertEquals(List.of(c(0, 1, 0), c(2, 1, 0)), path(TestWorld.ascii(".w."), c(0, 1, 0), c(2, 1, 0), OPTS).cells());
+        assertFalse(PathFinder.find(TestWorld.ascii("w w"), c(0, 0, 0), c(2, 0, 0), OPTS).isPresent());
+    }
+
+    @Test
     void startEqualsGoal() {
         PathResult p = path(open(3), c(1, 1, 1), c(1, 1, 1), OPTS);
         assertEquals(List.of(c(1, 1, 1)), p.cells());

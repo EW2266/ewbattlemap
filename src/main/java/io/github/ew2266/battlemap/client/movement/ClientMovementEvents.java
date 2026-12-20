@@ -37,19 +37,23 @@ public final class ClientMovementEvents {
 
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
-        if (!(event.getEntity() instanceof LocalPlayer)) return;
+        if (!(event.getEntity() instanceof LocalPlayer player)) return;
         Input input = event.getInput();
+        // Swimming up is no jump and costs nothing: nobody has to sink because it isn't their turn.
+        boolean swimUp = input.jumping && Floating.inDeepWater(player);
         if (SyncedMovementState.isLocked()) {
             stop(input);
+            input.jumping = swimUp;
             return;
         }
         if (!SyncedMovementState.isInTurn()) return;
         double remaining = SyncedMovementState.predictedRemaining();
         if (remaining <= 0) {
             stop(input);
+            input.jumping = swimUp;
             return;
         }
-        if (remaining < SyncedMovementState.jumpCost()) input.jumping = false;
+        if (remaining < SyncedMovementState.jumpCost()) input.jumping = swimUp;
         if (remaining < SOFT_STOP_BLOCKS) {
             float scale = Math.max(MIN_SOFT_SCALE, (float) (remaining / SOFT_STOP_BLOCKS));
             input.forwardImpulse *= scale;

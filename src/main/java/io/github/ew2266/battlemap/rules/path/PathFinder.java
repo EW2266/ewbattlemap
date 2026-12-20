@@ -157,7 +157,7 @@ public final class PathFinder {
         /** The next cell is open with nothing to stand on: is it a hole (not e.g. fire on the floor) with a landing behind it? */
         private boolean canHop(int x, int y, int z, int dx, int dz) {
             int mx = x + dx, mz = z + dz, tx = mx + dx, tz = mz + dz;
-            return world.isPassable(mx, y - 1, mz) && world.isPassable(mx, y + 1, mz)
+            return !world.isWater(x, y, z) && !world.isWater(tx, y, tz) && world.isPassable(mx, y - 1, mz) && world.isPassable(mx, y + 1, mz)
                 && world.canStandAt(tx, y, tz) && world.isPassable(tx, y + 1, tz);
         }
 

@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -24,9 +25,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   <li><b>Passable</b>: the feet block is empty or low, no closed door in the feet/head cell, and a 0.6×1.8 body box
  *       centred in the cell at the floor height hits no collision shape (blocks y-1..y+2). Fences, walls and fence
  *       gates (1.5 high) poke into the cell above them, so that cell is not passable either.</li>
- *   <li><b>Standable</b>: passable, no hazard (fluid, fire, magma, cobweb, powder snow, berry bush, ...) in the feet,
+ *   <li><b>Standable</b>: passable, no hazard (lava, fire, magma, cobweb, powder snow, berry bush, ...) in the feet,
  *       head or support block, and support: a low block in the feet cell, or a block below whose footprint top is
  *       exactly 1.0 (full blocks, top slabs, stairs, chests are close enough: 0.875 counts as 1.0, see below).</li>
+ *   <li><b>Water</b>: the top water block of a column is standable whatever is below it: you wade or swim there.</li>
  * </ul>
  * Results are memoized per instance: create a new one per path search (the world changes).
  */
@@ -64,6 +66,16 @@ public final class LevelGridWorld implements GridWorld {
     @Override
     public boolean canStandAt(int x, int y, int z) {
         return (flags(x, y, z) & STANDABLE) != 0;
+    }
+
+    @Override
+    public boolean isWater(int x, int y, int z) {
+        return state(x, y, z).getFluidState().is(FluidTags.WATER);
+    }
+
+    /** Where to draw a mark on this cell: its floor, or the water's surface. */
+    public double markHeight(int x, int y, int z) {
+        return Math.max(floorHeight(x, y, z), state(x, y, z).getFluidState().getOwnHeight());
     }
 
     /** Height of the floor inside this cell, relative to the cell's bottom (0 = on the block below, 0.5 = on a slab). */
@@ -111,8 +123,9 @@ public final class LevelGridWorld implements GridWorld {
         BlockState feet = state(x, y, z);
         BlockState head = state(x, y + 1, z);
         BlockState below = state(x, y - 1, z);
-        if (!feet.getFluidState().isEmpty() || !head.getFluidState().isEmpty()) return false;
+        if (!head.getFluidState().isEmpty()) return false;
         if (isHazard(feet) || isHazard(head) || isHazard(below)) return false;
+        if (!feet.getFluidState().isEmpty()) return feet.getFluidState().is(FluidTags.WATER);
         double low = footprintTop(x, y, z);
         if (low > 0) return true; // passable already guarantees low <= MAX_LOW_FLOOR
         double belowTop = footprintTop(x, y - 1, z);
@@ -147,7 +160,7 @@ public final class LevelGridWorld implements GridWorld {
         if (state.is(BlockTags.CAMPFIRES) && state.getValue(CampfireBlock.LIT)) return true;
         return state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.COBWEB) || state.is(Blocks.POWDER_SNOW)
             || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE) || state.is(Blocks.CACTUS)
-            || state.is(Blocks.LAVA) || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.SCAFFOLDING)
+            || state.is(Blocks.LAVA) || state.is(Blocks.BUBBLE_COLUMN) || state.is(Blocks.POINTED_DRIPSTONE) || state.is(Blocks.SCAFFOLDING)
             || state.is(Blocks.BIG_DRIPLEAF) || state.is(Blocks.HONEY_BLOCK);
     }
 }

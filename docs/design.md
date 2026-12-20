@@ -96,6 +96,9 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   turn (`client/hud/ActionKeys`), taking those keys from vanilla then; Shift gives them back. 1-9 are the hotbar again. Turn list
   with model heads, health and effects (`TurnListHud`), acting creature on top. Fight messages go to a feed on the right
   (`FightFeedPayload`), not chat; "X's turn" and the opening order are only in the turn list.
+- **Water in click-to-walk (user request 2026-12-20):** the top water block of a column is a walkable cell (`LevelGridWorld`); the
+  tactical view holds the player at the surface (`client/movement/Floating`), because the jump key is taken. Swimming costs
+  movement like walking; SRD "Swimming" (1 extra foot per foot) is not applied in D20 yet.
 - **Arced shots (user decision 2026-12-19, `server/action/Trajectory`, `LobbedShot`):** straight at the target if free, else the lowest
   free arc, launched slower so it stays low and accurate; arrows get their speed back on impact, so damage is unchanged. Battle Map
   alone can hit hidden targets that way. D20 refuses a fully hidden target (SRD Total Cover, "can't be targeted directly"; user

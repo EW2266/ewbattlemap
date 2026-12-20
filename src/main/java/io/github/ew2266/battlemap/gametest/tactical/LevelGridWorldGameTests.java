@@ -168,14 +168,18 @@ public final class LevelGridWorldGameTests {
     }
 
     @GameTest(template = ARENA)
-    public static void waterIsNotStandable(GameTestHelper helper) {
+    public static void waterSurfaceIsStandable(GameTestHelper helper) {
         clearColumn(helper);
         helper.setBlock(FEET, Blocks.WATER);
-        check(helper, passable(helper, FEET), "water should be passable");
-        check(helper, !standable(helper, FEET), "water should not be standable");
+        check(helper, passable(helper, FEET) && standable(helper, FEET), "shallow water can be waded through");
+        helper.setBlock(FEET.above(), Blocks.WATER);
+        check(helper, !standable(helper, FEET), "under water is not a place to stand");
+        check(helper, standable(helper, FEET.above()), "the surface of deep water can be swum in");
         clearColumn(helper);
         helper.setBlock(FLOOR, Blocks.WATER);
         check(helper, !standable(helper, FEET), "air above water should not be standable");
+        helper.setBlock(FLOOR, Blocks.LAVA);
+        check(helper, !standable(helper, FLOOR), "lava is no place to stand");
         helper.setBlock(FLOOR, Blocks.STONE);
         helper.succeed();
     }

@@ -195,6 +195,10 @@ final class TacticalHover {
             return new HoverTarget(HoverTarget.Kind.BLOCK, null, blockHit, null, null, false);
         }
         LevelGridWorld world = new LevelGridWorld(level);
+        BlockPos water = level.clip(new ClipContext(origin, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.WATER, player)).getBlockPos();
+        if (world.isWater(water.getX(), water.getY(), water.getZ()) && world.canStandAt(water.getX(), water.getY(), water.getZ())) {
+            return new HoverTarget(HoverTarget.Kind.CELL, null, null, new Cell(water.getX(), water.getY(), water.getZ()), null, false);
+        }
         if (world.canStandAt(pos.getX(), pos.getY(), pos.getZ())) {
             return new HoverTarget(HoverTarget.Kind.CELL, null, null, new Cell(pos.getX(), pos.getY(), pos.getZ()),
                 null, false);
@@ -334,11 +338,12 @@ final class TacticalHover {
         return new PathOptions(max, MAX_NODES, SyncedMovementState.jumpCost(), MAX_DROP);
     }
 
-    /** The player's feet cell (dropping down a little while airborne). */
+    /** The player's feet cell (dropping down a little while airborne; under water: the surface above). */
     static Cell startCell(LevelGridWorld world, LocalPlayer player) {
         int x = (int) Math.floor(player.getX());
         int z = (int) Math.floor(player.getZ());
         int y = LevelGridWorld.feetCellY(player.getY());
+        for (int up = 0; up < 32 && world.isWater(x, y, z) && world.isWater(x, y + 1, z) && world.isPassable(x, y + 1, z); up++) y++;
         for (int dy = 0; dy <= 2; dy++) {
             if (world.canStandAt(x, y - dy, z)) return new Cell(x, y - dy, z);
         }

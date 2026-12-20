@@ -33,7 +33,7 @@ public final class Leap {
         int up = to.y() - from.y();
         if (up > MAX_RISE) return fail(Status.TOO_HIGH);
         if (up < -MAX_DROP) return fail(Status.TOO_DEEP);
-        if (!world.canStandAt(to.x(), to.y(), to.z())) return fail(Status.NO_FOOTING);
+        if (!world.canStandAt(to.x(), to.y(), to.z()) || world.isWater(to.x(), to.y(), to.z())) return fail(Status.NO_FOOTING);
         for (int rise = MAX_RISE; rise >= Math.max(0, up); rise--) {
             if (clear(world, from, to, rise)) return new Result(Status.OK, rise);
         }

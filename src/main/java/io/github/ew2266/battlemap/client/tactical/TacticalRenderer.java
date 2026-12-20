@@ -114,7 +114,7 @@ public final class TacticalRenderer {
                 if (path == null) return; // unreachable: no highlight
                 float[] c = waiting ? Colors.GREY : path.cost() > budget + 1.0E-6 ? Colors.ORANGE : Colors.WHITE;
                 Cell cell = target.cell();
-                drawSquare(pose, lines, cell, world.floorHeight(cell.x(), cell.y(), cell.z()), c);
+                drawSquare(pose, lines, cell, world.markHeight(cell.x(), cell.y(), cell.z()), c);
             }
         }
         if (showPath && path != null && path.cells().size() > 1) {
@@ -122,7 +122,7 @@ public final class TacticalRenderer {
             if (target.kind() != HoverTarget.Kind.CELL && target.cell() != null) {
                 Cell cell = target.cell();
                 float[] c = waiting ? Colors.GREY : path.cost() > budget + 1.0E-6 ? Colors.ORANGE : Colors.GREEN;
-                drawSquare(pose, lines, cell, world.floorHeight(cell.x(), cell.y(), cell.z()), c);
+                drawSquare(pose, lines, cell, world.markHeight(cell.x(), cell.y(), cell.z()), c);
             }
         }
     }
@@ -242,7 +242,7 @@ public final class TacticalRenderer {
     }
 
     private static Vec3 centre(LevelGridWorld world, Cell c) {
-        return new Vec3(c.x() + 0.5, c.y() + world.floorHeight(c.x(), c.y(), c.z()) + PATH_LIFT, c.z() + 0.5);
+        return new Vec3(c.x() + 0.5, c.y() + world.markHeight(c.x(), c.y(), c.z()) + PATH_LIFT, c.z() + 0.5);
     }
 
     private static void segment(PoseStack pose, VertexConsumer lines, double x0, double y0, double z0,

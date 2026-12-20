@@ -10,6 +10,7 @@ import io.github.ew2266.battlemap.rules.path.PathFinder;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
+import io.github.ew2266.battlemap.client.movement.Floating;
 import io.github.ew2266.battlemap.tactical.LevelGridWorld;
 import io.github.ew2266.battlemap.tactical.TacticalBlocks;
 import java.util.List;
@@ -213,8 +214,12 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onMovementInput(MovementInputUpdateEvent event) {
-        if (path == null || !(event.getEntity() instanceof LocalPlayer player)) return;
+        if (!(event.getEntity() instanceof LocalPlayer player)) return;
         Input input = event.getInput();
+        boolean deep = Floating.inDeepWater(player);
+        // The jump key is an action key in this view: stay afloat without it.
+        if (deep && TacticalState.cameraActive && !input.shiftKeyDown) input.jumping = true;
+        if (path == null) return;
         // KeyboardInput.tick (run just before this event) sets up/down/left/right from the movement keys.
         if (input.up || input.down || input.left || input.right) {
             stop();
@@ -251,7 +256,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         input.leftImpulse = 0;
         input.forwardImpulse = last ? (float) Mth.clamp(dist * 2.0, 0.3, 1.0) : 1.0F;
         input.shiftKeyDown = false;
-        input.jumping = next.y() > feetY && player.onGround() && dist < JUMP_DISTANCE;
+        input.jumping = deep || next.y() > feetY && (player.isInWater() || player.onGround()) && dist < JUMP_DISTANCE;
         if (hopping()) hop(player, input, dx, dz, dist);
     }
 
@@ -301,7 +306,8 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
             return;
         }
         Vec3 pos = player.position();
-        if (progressPos == null || pos.distanceTo(progressPos) >= STUCK_MOVE) {
+        // Bobbing in water is no progress.
+        if (progressPos == null || pos.subtract(progressPos).multiply(1, player.isInWater() ? 0.15 : 1, 1).length() >= STUCK_MOVE) {
             progressPos = pos;
             ticksWithoutProgress = 0;
         } else if (++ticksWithoutProgress >= STUCK_TICKS) {
