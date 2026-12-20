@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
  * Mouse buttons in tactical mode. We cancel {@code InputEvent.MouseButton.Pre}, which returns before MouseHandler
  * records isLeftPressed/isRightPressed/isMiddlePressed (MouseHandler.java L87 vs L119-126), so button state is
  * tracked here. Left press = select (forwarded at once); right press+release without dragging = move click;
- * right drag = rotate the camera; middle drag = move the view, middle click = back to the player.
+ * right drag = turn and tilt the camera; middle drag = move the view, middle click = back to the player.
  */
 final class TacticalCameraMouse {
     /** Screen-coordinate distance a right press may travel and still count as a click. */
@@ -97,11 +97,12 @@ final class TacticalCameraMouse {
             if (dx * dx + dy * dy > CLICK_SLOP * CLICK_SLOP) {
                 rightDragging = true;
                 lastX = pressX; // include the slop so the rotation doesn't lag the hand
+                lastY = pressY;
             }
         }
         if (middleDown && !middleDragging && Math.hypot(x - pressX, y - pressY) > CLICK_SLOP) middleDragging = true;
         if (middleDragging) TacticalCamera.panByPixels(x - lastX, y - lastY);
-        else if (rightDragging) TacticalCamera.rotateByPixels(x - lastX);
+        else if (rightDragging) TacticalCamera.rotateByPixels(x - lastX, y - lastY);
         lastX = x;
         lastY = y;
     }

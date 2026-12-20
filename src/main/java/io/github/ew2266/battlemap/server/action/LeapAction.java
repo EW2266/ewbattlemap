@@ -45,8 +45,9 @@ public final class LeapAction {
     private LeapAction() { }
 
     /** How far the player leaps right now. */
-    public static double range(CombatEncounter enc, ServerPlayer player) {
-        boolean running = BattleMapServices.movement().runUp(player) >= RUN_UP - 0.05;
+    public static double range(@Nullable CombatEncounter enc, ServerPlayer player) {
+        // Outside a fight there is always time for a run-up.
+        boolean running = enc == null || BattleMapServices.movement().runUp(player) >= RUN_UP - 0.05;
         return NeoForge.EVENT_BUS.post(new JumpDistanceEvent(enc, player, running, DEFAULT_RANGE)).getBlocks();
     }
 
@@ -98,11 +99,13 @@ public final class LeapAction {
     }
 
     /** Pays for the leap and moves the player. The caller has checked the plan, the Bonus Action and the movement. */
-    static void leap(CombatEncounter enc, ServerPlayer player, Plan plan) {
+    static void leap(@Nullable CombatEncounter enc, ServerPlayer player, Plan plan) {
         Vec3 from = player.position();
         Vec3 to = plan.landing();
-        enc.spend(player, ItemCostEvent.Cost.BONUS_ACTION, "jump");
-        BattleMapServices.movement().chargeLeap(player, MOVEMENT_COST);
+        if (enc != null) {
+            enc.spend(player, ItemCostEvent.Cost.BONUS_ACTION, "jump");
+            BattleMapServices.movement().chargeLeap(player, MOVEMENT_COST);
+        }
         ServerMovementGate.INSTANCE.onExemptTeleport(player);
         LeapPayload payload = new LeapPayload(player.getId(), from, to, (float) Leap.arcHeight(plan.rise()));
         for (ServerPlayer viewer : player.serverLevel().players()) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.tactical.ActionSelection;
 import io.github.ew2266.battlemap.client.tactical.TacticalState;
+import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -16,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Keys of the action bar (user decision 2026-12-19): Q W E R, then A S D F, and Space for End turn. They only work in the
- * tactical view on my turn, and take the keys from whatever else uses them (drop, walk, inventory, ...) then; holding
+ * tactical view, on my turn or outside a fight, and take the keys from whatever else uses them (drop, walk, inventory, ...) then; holding
  * Shift gives the normal keys back.
  */
 public final class ActionKeys {
@@ -38,7 +39,7 @@ public final class ActionKeys {
         return new KeyMapping("key.ewbattlemap.action_" + number, CONTEXT, InputConstants.Type.KEYSYM, code, TurnKeyBindings.CATEGORY);
     }
 
-    /** Tactical view, my turn, no screen open and Shift not held. */
+    /** Tactical view, my turn or no fight, no screen open and Shift not held. */
     public static boolean live() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.screen != null || mc.getOverlay() != null) return false;
@@ -65,7 +66,7 @@ public final class ActionKeys {
         }
         for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
             if (other == END_TURN || ACTIONS.contains(other)) continue;
-            if (!sameKey(other, END_TURN) && ACTIONS.stream().noneMatch(k -> sameKey(other, k))) continue;
+            if (!(SyncedTurnState.inCombat() && sameKey(other, END_TURN)) && ACTIONS.stream().noneMatch(k -> sameKey(other, k))) continue;
             while (other.consumeClick()) { }
             other.setDown(false);
         }

@@ -1,11 +1,11 @@
 package io.github.ew2266.battlemap.server.action;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalDouble;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ChargedProjectiles;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -30,17 +30,19 @@ public final class AutoAim {
      * @param straight    flies straight (wind charge, firework rocket): aim directly
      */
     public record Ballistics(double speed, double gravity, double drag, float pitchOffset, boolean straight) {
+        /** The same projectile launched with only a part of its speed. */
+        Ballistics slowed(double factor) { return new Ballistics(speed * factor, gravity, drag, pitchOffset, straight); }
+
         static Ballistics arc(double speed, double gravity) { return new Ballistics(speed, gravity, 0.99, 0, false); }
     }
 
     private AutoAim() { }
 
-    /** The flight of what this held item launches, or null if it launches nothing the bar knows. */
-    public static Ballistics of(ItemStack stack) {
+    /** The flight of what this held item launches (a crossbow: {@code rocket} or arrow), or null if nothing the bar knows. */
+    public static Ballistics of(ItemStack stack, boolean rocket) {
         if (stack.is(Items.BOW)) return Ballistics.arc(3.0, 0.05);               // BowItem L40: power 1 * 3.0
         if (stack.getItem() instanceof CrossbowItem) {                           // CrossbowItem L94-96
-            ChargedProjectiles charged = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-            if (charged.contains(Items.FIREWORK_ROCKET)) return new Ballistics(1.6, 0, 1, 0, true);
+            if (rocket) return new Ballistics(1.6, 0, 1, 0, true);
             return Ballistics.arc(3.15, 0.05);
         }
         if (stack.is(Items.TRIDENT)) return Ballistics.arc(2.5, 0.05);           // TridentItem L92, ThrownTrident drag 0.99
@@ -88,6 +90,51 @@ public final class AutoAim {
             prev = x;
         }
         return OptionalDouble.empty();
+    }
+
+    /** Like {@link #pitch}, but the steepest arc: up and down onto the target. Empty if it cannot reach. */
+    static OptionalDouble highPitch(Vec3 from, Vec3 to, Ballistics b) {
+        double dist = Math.hypot(to.x - from.x, to.z - from.z);
+        double rise = to.y - from.y;
+        if (dist > MAX_RANGE || dist < 1.0E-3) return OptionalDouble.empty();
+        for (double x = -88; x <= 0; x += 1.0) {
+            double h = heightAt(dist, x, b);
+            if (Double.isNaN(h) || h < rise) continue;
+            if (x == -88) return OptionalDouble.empty(); // even straight up goes too far
+            double lo = x - 1, hi = x; // heightAt(lo) < rise <= heightAt(hi)
+            for (int i = 0; i < 30; i++) {
+                double mid = (lo + hi) / 2;
+                double hm = heightAt(dist, mid, b);
+                if (!Double.isNaN(hm) && hm >= rise) hi = mid; else lo = mid;
+            }
+            return OptionalDouble.of(hi);
+        }
+        return OptionalDouble.empty();
+    }
+
+    /** The points the projectile passes each tick, from {@code from} until it is level with {@code to}, which it ends at. */
+    static List<Vec3> path(Vec3 from, Vec3 to, double xRot, Ballistics b) {
+        List<Vec3> points = new ArrayList<>();
+        points.add(from);
+        Vec3 way = to.subtract(from).multiply(1, 0, 1);
+        double dist = way.length();
+        if (!b.straight() && dist > 1.0E-3) {
+            way = way.scale(1 / dist);
+            double horiz = Math.cos(Math.toRadians(xRot));
+            double vert = -Math.sin(Math.toRadians(xRot + b.pitchOffset()));
+            double len = Math.sqrt(horiz * horiz + vert * vert);
+            double h = horiz / len * b.speed(), v = vert / len * b.speed();
+            double px = h, py = v;
+            for (int t = 0; t < 600 && px < dist; t++) {
+                points.add(from.add(way.x * px, py, way.z * px));
+                h *= b.drag();
+                v = v * b.drag() - b.gravity();
+                px += h;
+                py += v;
+            }
+        }
+        points.add(to);
+        return points;
     }
 
     /** Height (relative to the launch point) at horizontal distance {@code dist}, or NaN if it never gets there. */

@@ -20,9 +20,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Sends each player in combat their {@link ActionBarPayload} whenever it changes (lead decision 5: a cheap rebuild each
- * tick, send only on change): the bar on their turn, {@link ActionBarPayload#EMPTY} off their turn and once when they
- * leave combat. Runs after the encounter tick (LOWEST on ServerTickEvent.Post), like TurnHudSync. Server thread.
+ * Sends each player their {@link ActionBarPayload} whenever it changes (lead decision 5: a cheap rebuild each
+ * tick, send only on change): the bar on their turn, {@link ActionBarPayload#EMPTY} off their turn, and the
+ * free actions outside combat. Runs after the encounter tick (LOWEST on ServerTickEvent.Post), like TurnHudSync. Server thread.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID)
 public final class ActionBarSync {
@@ -38,11 +38,12 @@ public final class ActionBarSync {
             if (enc.isEnded()) continue;
             for (Entity member : enc.members()) {
                 if (!(member instanceof ServerPlayer sp) || sp.hasDisconnected() || !seen.add(sp.getUUID())) continue;
-                ActionBarPayload payload = ActionBar.build(enc, sp);
-                ActionBarPayload last = SENT.get(sp.getUUID());
-                if (last == null ? !payload.entries().isEmpty() : !ActionBar.same(last, payload)) send(sp, payload);
-                SENT.put(sp.getUUID(), payload);
+                sync(sp, ActionBar.build(enc, sp));
             }
+        }
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) { // outside encounters: the free actions
+            if (sp.hasDisconnected() || !seen.add(sp.getUUID())) continue;
+            sync(sp, ActionBar.build(null, sp));
         }
         var it = SENT.entrySet().iterator();
         while (it.hasNext()) {
@@ -52,6 +53,12 @@ public final class ActionBarSync {
             ServerPlayer sp = server.getPlayerList().getPlayer(e.getKey());
             if (sp != null && !sp.hasDisconnected() && !e.getValue().entries().isEmpty()) send(sp, ActionBarPayload.EMPTY);
         }
+    }
+
+    private static void sync(ServerPlayer sp, ActionBarPayload payload) {
+        ActionBarPayload last = SENT.get(sp.getUUID());
+        if (last == null ? !payload.entries().isEmpty() : !ActionBar.same(last, payload)) send(sp, payload);
+        SENT.put(sp.getUUID(), payload);
     }
 
     private static void send(ServerPlayer player, ActionBarPayload payload) {
@@ -64,6 +71,7 @@ public final class ActionBarSync {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         SENT.remove(event.getEntity().getUUID());
+        FreeActions.forget(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

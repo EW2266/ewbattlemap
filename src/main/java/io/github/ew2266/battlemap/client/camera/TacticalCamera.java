@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  * State and logic of the top-down tactical camera, spike S3 "Tier 1: events only" (third-person-back camera driven
  * by NeoForge events). Client thread only. Listeners live in {@link TacticalCameraEvents}.
  *
- * <p>The camera orbits the player's eye: our own yaw (free, rotated by right drag), the configured pitch and our own
+ * <p>The camera orbits the player's eye: our own yaw and pitch (right drag) and our own
  * zoom distance, moved sideways by middle drag ({@link #pan}). {@code CameraMixin} applies the pan and turns off vanilla's
  * collision; {@link Cutaway} hides what is in the way.
  */
@@ -36,6 +36,11 @@ public final class TacticalCamera {
 
     private static double targetYaw;
     private static double yaw;
+    /** Looking down, degrees. Starts at the configured pitch; a tilt by the player is kept until they leave the game. */
+    private static double targetPitch = Double.NaN;
+    private static double pitch = DEFAULT_PITCH;
+    private static final double MIN_PITCH = 25.0;
+    private static final double MAX_PITCH = 90.0;
     private static double targetDistance = DEFAULT_DISTANCE;
     private static double distance = DEFAULT_DISTANCE;
     /** How far the view is dragged away from the player, horizontally, in blocks: wanted and smoothed. */
@@ -70,6 +75,8 @@ public final class TacticalCamera {
         owedGrab = false;
 
         yaw = targetYaw = Mth.wrapDegrees(mc.player.getYRot());
+        if (Double.isNaN(targetPitch)) targetPitch = configPitch();
+        pitch = targetPitch;
         double[] range = distanceRange();
         distance = targetDistance = Mth.clamp(configDistance(), range[0], range[1]);
         lastFrameNanos = 0;
@@ -167,13 +174,22 @@ public final class TacticalCamera {
         double yawAlpha = 1.0 - Math.exp(-YAW_RATE * dt);
         distance += (targetDistance - distance) * zoomAlpha;
         yaw += Mth.wrapDegrees(targetYaw - yaw) * yawAlpha;
+        pitch += (targetPitch - pitch) * yawAlpha;
         pan = pan.add(targetPan.subtract(pan).scale(zoomAlpha));
         yaw = Mth.wrapDegrees(yaw);
         targetYaw = Mth.wrapDegrees(targetYaw);
     }
 
-    static void rotateByPixels(double dx) {
+    /** Sideways turns the camera, up and down tilts it (down = look more from above), like looking around. */
+    static void rotateByPixels(double dx, double dy) {
         targetYaw += dx * DRAG_DEGREES_PER_PIXEL;
+        if (Minecraft.getInstance().options.invertYMouse().get()) dy = -dy;
+        targetPitch = Mth.clamp(targetPitch + dy * DRAG_DEGREES_PER_PIXEL, MIN_PITCH, MAX_PITCH);
+    }
+
+    /** Back to the configured tilt (logout). */
+    static void forgetTilt() {
+        targetPitch = Double.NaN;
     }
 
     /** Moves the view so that the ground stays under the cursor: {@code dx}, {@code dy} in screen pixels, y down. */
@@ -212,11 +228,16 @@ public final class TacticalCamera {
         return (float) yaw;
     }
 
+    /** Current (smoothed) angle looking down, in degrees. */
     public static float pitch() {
+        return (float) pitch;
+    }
+
+    private static double configPitch() {
         try {
-            return (float) (double) BattleMapClientConfig.CAMERA_PITCH.get();
+            return BattleMapClientConfig.CAMERA_PITCH.get();
         } catch (IllegalStateException notLoaded) {
-            return (float) DEFAULT_PITCH;
+            return DEFAULT_PITCH;
         }
     }
 

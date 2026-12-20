@@ -23,7 +23,7 @@ public final class BattleMapClientConfig {
         b.comment("Top-down tactical camera").push("tactical");
         TACTICAL_AUTO_IN_COMBAT = b.comment("Switch to the tactical camera when combat starts, and back when it ends.")
             .define("autoInCombat", true);
-        CAMERA_PITCH = b.comment("Camera angle looking down, in degrees (90 = straight down).")
+        CAMERA_PITCH = b.comment("Starting camera angle looking down, in degrees (90 = straight down; right-drag tilts it).")
             .defineInRange("pitch", 60.0, 30.0, 90.0);
         CAMERA_DISTANCE = b.comment("Starting camera distance from the player, in blocks (scroll to zoom).")
             .defineInRange("distance", 12.0, 2.0, 64.0);

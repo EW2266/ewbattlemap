@@ -21,19 +21,23 @@ import net.minecraft.world.item.ItemStack;
 public final class ActionBar {
     private ActionBar() { }
 
-    /** The bar for {@code player}: empty unless it is their turn in {@code enc}. Public for GameTests. */
+    /**
+     * The bar for {@code player}: empty unless it is their turn in {@code enc}. Without an encounter ({@code null}) the
+     * actions that make sense in real time, all free (shown in the tactical view only). Public for GameTests.
+     */
     public static ActionBarPayload build(@Nullable CombatEncounter enc, ServerPlayer player) {
-        if (enc == null || enc.isEnded() || !enc.isActing(player)) return ActionBarPayload.EMPTY;
-        TurnBudget budget = enc.currentBudget().orElse(null);
-        if (budget == null) return ActionBarPayload.EMPTY;
-        boolean action = budget.hasAction();
+        boolean free = enc == null;
+        if (free ? player.isSpectator() || !player.isAlive() : enc.isEnded() || !enc.isActing(player)) return ActionBarPayload.EMPTY;
+        TurnBudget budget = free ? null : enc.currentBudget().orElse(null);
+        if (!free && budget == null) return ActionBarPayload.EMPTY;
+        boolean action = free || budget.hasAction();
         ItemStack main = player.getMainHandItem();
         ItemStack off = player.getOffhandItem();
         List<ActionBarPayload.Entry> list = new ArrayList<>();
 
         list.add(entry(ActionKind.ATTACK, false, main, action ? null : Reasons.noAction()));
 
-        if (!off.isEmpty() && ActionItems.offHandAttackAllowed(player)) {
+        if (!free && !off.isEmpty() && ActionItems.offHandAttackAllowed(player)) {
             Component reason = null;
             if (!enc.hasAttackedThisTurn(player)) reason = Reasons.attackFirst();
             else if (enc.offHandAttackUsed(player)) reason = Reasons.offHandUsed();
@@ -41,7 +45,7 @@ public final class ActionBar {
             list.add(entry(ActionKind.OFFHAND_ATTACK, true, off, reason));
         }
 
-        if (ActionItems.isMace(main)) {
+        if (!free && ActionItems.isMace(main)) {
             Component reason = !action ? Reasons.noAction()
                 : MeleeActions.anySmashTarget(enc, player) ? null : Reasons.noSmashTarget();
             list.add(entry(ActionKind.MACE_SMASH, false, main, reason));
@@ -68,8 +72,8 @@ public final class ActionBar {
         for (boolean offHand : new boolean[] {false, true}) {
             ItemStack stack = offHand ? off : main;
             if (ActionItems.isUsable(stack)) {
-                ItemCostEvent.Cost cost = ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
-                Component reason = ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
+                ItemCostEvent.Cost cost = free ? ItemCostEvent.Cost.NONE : ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
+                Component reason = free ? null : ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
                 if (reason == null) {
                     reason = player.getCooldowns().isOnCooldown(stack.getItem()) ? Reasons.cooldown()
                         : ActionItems.cannotEat(player, stack) ? Reasons.notHungry() : null;
@@ -91,15 +95,19 @@ public final class ActionBar {
         }
 
         boolean shieldOff = ActionItems.isShield(off);
-        if (shieldOff || ActionItems.isShield(main)) {
+        if (!free && (shieldOff || ActionItems.isShield(main))) {
             list.add(entry(ActionKind.DODGE, shieldOff, shieldOff ? off : main, action ? null : Reasons.noAction()));
         }
 
         list.add(new ActionBarPayload.Entry(ActionKind.JUMP, false, ItemStack.EMPTY, ActionKind.JUMP.cost(),
             jumpRefusal(enc, player) == null, orEmpty(jumpRefusal(enc, player)), (float) LeapAction.range(enc, player)));
-        list.add(entry(ActionKind.DASH, false, ItemStack.EMPTY, action ? null : Reasons.noAction()));
-        list.add(entry(ActionKind.END_TURN, false, ItemStack.EMPTY,
-            enc.phase() == Encounter.Phase.RESOLVING ? Reasons.pending() : null));
+        if (free) {
+            list.replaceAll(e -> new ActionBarPayload.Entry(e.kind(), e.offHand(), e.icon(), ActionKind.Cost.NONE, e.enabled(), e.reason(), e.range()));
+        } else {
+            list.add(entry(ActionKind.DASH, false, ItemStack.EMPTY, action ? null : Reasons.noAction()));
+            list.add(entry(ActionKind.END_TURN, false, ItemStack.EMPTY,
+                enc.phase() == Encounter.Phase.RESOLVING ? Reasons.pending() : null));
+        }
         if (list.size() > ActionBarPayload.MAX_ENTRIES) list = list.subList(0, ActionBarPayload.MAX_ENTRIES);
         return new ActionBarPayload(list);
     }
@@ -119,8 +127,8 @@ public final class ActionBar {
 
     /** Why the player can't take the Jump action now, or null. */
     @Nullable
-    static Component jumpRefusal(CombatEncounter enc, ServerPlayer player) {
-        return !enc.hasBonusActionLeft(player) ? Reasons.noBonusAction() : !LeapAction.hasMovement(player) ? Reasons.noMovement() : null;
+    static Component jumpRefusal(@Nullable CombatEncounter enc, ServerPlayer player) {
+        return enc == null ? null : !enc.hasBonusActionLeft(player) ? Reasons.noBonusAction() : !LeapAction.hasMovement(player) ? Reasons.noMovement() : null;
     }
 
     /** Same buttons (ItemStack has no value equality, so icons are compared with ItemStack.matches). */
@@ -148,6 +156,7 @@ public final class ActionBar {
         static Component offHandUsed() { return msg("ewbattlemap.action.offhand_used", "You have already made your off-hand attack this turn."); }
         static Component offHandNotAllowed() { return msg("ewbattlemap.action.offhand_not_allowed", "Your off-hand item can't make an off-hand attack."); }
         static Component noBonusAction() { return msg("ewbattlemap.action.no_bonus_action", "You have no bonus action left this turn."); }
+        static Component tooSoon() { return msg("ewbattlemap.action.too_soon", "Wait a moment."); }
         static Component noMovement() { return msg("ewbattlemap.action.no_movement", "You need 2 blocks of movement to jump."); }
         static Component noSmashTarget() { return msg("ewbattlemap.action.no_smash_target", "No creature 2+ blocks below you within a leap."); }
         static Component cooldown() { return msg("ewbattlemap.action.cooldown", "That item is cooling down."); }
@@ -157,6 +166,7 @@ public final class ActionBar {
         static Component wrongItem() { return msg("ewbattlemap.action.wrong_item", "You don't hold the item for that action."); }
         static Component noTarget() { return msg("ewbattlemap.action.no_target", "Pick a target first."); }
         static Component badTarget() { return msg("ewbattlemap.action.bad_target", "That is not a valid target."); }
+        static Component blocked() { return msg("ewbattlemap.action.blocked", "Blocks are in the way."); }
         static Component noLineOfSight() { return msg("ewbattlemap.action.no_line_of_sight", "You can't see the target."); }
         static Component outOfRange() { return msg("ewbattlemap.action.out_of_range", "The target is out of range."); }
         static Component outOfReach() { return msg("ewbattlemap.action.out_of_reach", "The target is out of reach."); }

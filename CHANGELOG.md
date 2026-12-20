@@ -36,13 +36,13 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   to surprise it; a mob that ambushes you while you look away surprises you. Invisible creatures roll with Advantage.
 - **Dash.** Spends the action and adds your speed to this turn's movement again.
 - **Tactical camera.** A top-down camera that turns on when combat starts (configurable) and can be toggled any
-  time. Scroll to zoom, right-drag to rotate, middle-drag to move the view (middle-click: back to you), free mouse cursor and camera-relative WASD movement. Hover highlights the
+  time. Scroll to zoom, right-drag to turn and tilt, middle-drag to move the view (middle-click: back to you), free mouse cursor and camera-relative WASD movement. Hover highlights the
   floor, mobs and usable blocks; a dotted path preview shows where you can walk with the budget left. Click to walk,
   attack or use a block (with a line-of-sight check).
 - **Turn HUD.** On the left a turn list with each creature's head, health and effects, whoever acts now on top (hover a card for
   details); on the right the fight's messages, which fade (open chat to see older ones); and a your-turn panel with time
   left, movement left, action and bonus action.
-- **Keys** (rebindable): `V` tactical camera, `R` end turn, `G` Dash. In the tactical view on your turn: `Q W E R A S D F` for
+- **Keys** (rebindable): `V` tactical camera, `R` end turn, `G` Dash. In the tactical view, on your turn or outside fights: `Q W E R A S D F` for
   the action buttons and `Space` to end the turn; hold Shift for what those keys normally do.
 - **Commands.** `/ewbattlemap endturn`, `/ewbattlemap dash`; for operators `/ewbattlemap encounter status`,
   `/ewbattlemap encounter end [id]` and `/ewbattlemap move ...` (debug).
@@ -78,6 +78,12 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   API: `ItemCostEvent`, `RodPullEvent`.
 - Fixed: a trident, arrow or dropped item could disappear while a turn went on. Nothing near a fight expires now.
   API: `RangedActionEvent`, so a rules mod can refuse a shot or throw out of range before anything is spent.
+- **Actions outside fights.** The tactical view shows the bar there too: Attack, Shoot, Throw, Use, Place, Pull and Jump, free,
+  with a short wait in between.
+- **Shots over blocks.** If a block is in the way, Shoot and Throw arc over it (same damage). Rockets and wind charges fly straight.
+- **Clearer view.** In the tactical view the panel sits at the bottom. In a fight the hotbar, hearts, armor, food and experience are
+  hidden there; the number keys show the hotbar for a moment.
+- API: `RangedActionEvent`, `JumpDistanceEvent` and `RodPullEvent` are no longer `EncounterEvent`s (they are asked outside fights too).
 - **Jump.** A new button on the bar: click it, then a landing spot, and you leap there, over holes, water, lava and blocks 1 high,
   up 1 block or down 3. It costs your Bonus Action and 2 blocks of movement however far you go (4 blocks at most; EW's D20
   uses your Strength). API: `JumpDistanceEvent`.

@@ -96,6 +96,16 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   turn (`client/hud/ActionKeys`), taking those keys from vanilla then; Shift gives them back. 1-9 are the hotbar again. Turn list
   with model heads, health and effects (`TurnListHud`), acting creature on top. Fight messages go to a feed on the right
   (`FightFeedPayload`), not chat; "X's turn" and the opening order are only in the turn list.
+- **Arced shots (user decision 2026-12-19, `server/action/Trajectory`, `LobbedShot`):** straight at the target if free, else the lowest
+  free arc, launched slower so it stays low and accurate; arrows get their speed back on impact, so damage is unchanged. Battle Map
+  alone can hit hidden targets that way. D20 refuses a fully hidden target (SRD Total Cover, "can't be targeted directly"; open
+  question to the user) through `RangedActionEvent.isTargetHidden`.
+- **Vanilla HUD in the tactical view (user decision 2026-12-19, `client/hud/TacticalHudLayers`):** in a fight hotbar, hearts, armor, food
+  and experience are hidden and the panel is at the bottom; vanilla messages go above it. Outside fights the hotbar stays.
+- **Actions outside encounters (user decision 2026-12-19, `server/action/FreeActions`):** the tactical view shows the bar and takes
+  the action keys (so no WASD) without a fight too. No costs; a wait after each (bow draw, eating time; lead default, not a user decision)
+  keeps instant actions from being faster than vanilla. Dash, Dodge, off-hand and Smash need a fight. A leap there always counts as running.
+  `RangedActionEvent`, `JumpDistanceEvent` and `RodPullEvent` are asked there too, with a null encounter.
 - **Jump action (user decision 2026-12-19, `server/action/LeapAction`, geometry in `rules/path/Leap`):** a leap to a chosen cell
   for a Bonus Action + 2 blocks of movement, however far. This departs from SRD 5.2.1 Long Jump (L33777-33795: no action,
   1 ft of movement per foot jumped) on purpose. Distance: 4 blocks; EW's D20 answers `JumpDistanceEvent` with the SRD's (STR

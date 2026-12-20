@@ -104,6 +104,7 @@ public final class TacticalCameraEvents {
         @SubscribeEvent
         public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             TacticalCamera.deactivate(false);
+            TacticalCamera.forgetTilt();
             lastInCombat = false;
         }
 

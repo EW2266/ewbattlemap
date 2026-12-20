@@ -1,6 +1,8 @@
 package io.github.ew2266.battlemap.client.hud;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.client.tactical.ActionSelection;
+import io.github.ew2266.battlemap.client.tactical.TacticalState;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.SyncedActionBar;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
@@ -23,8 +25,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
- * Turn HUD: turn list ({@link TurnListHud}, left), fight feed ({@link FightFeedHud}, right) and the turn panel (bottom-centre, above the hotbar, health/armor rows and
- * the action bar message). Plain text on translucent rectangles; every string comes from the lang file.
+ * Turn HUD: turn list ({@link TurnListHud}, left), fight feed ({@link FightFeedHud}, right) and the turn panel (bottom-centre;
+ * in first person above the hotbar, health/armor rows and the action bar message). Plain text on translucent rectangles; every string comes from the lang file.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TurnHudLayer {
@@ -51,6 +53,7 @@ public final class TurnHudLayer {
     }
 
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+        TacticalHudLayers.setPanelHeight(0); // until drawn below
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) {
             ActionBarHud.forget();
@@ -59,12 +62,14 @@ public final class TurnHudLayer {
         FightFeedHud.render(graphics, mc); // also after the fight: "Combat is over"
         TurnHudPayload state = SyncedTurnState.current();
         if (!state.inCombat()) {
-            ActionBarHud.forget();
             ActionBarHud.setTurnList(null);
-            return;
+            if (!ActionSelection.barLive()) { // only in the tactical view
+                ActionBarHud.forget();
+                return;
+            }
         }
         try {
-            TurnListHud.render(graphics, mc, state);
+            if (state.inCombat()) TurnListHud.render(graphics, mc, state);
             renderTurnPanel(graphics, mc, state);
         } catch (RuntimeException e) {
             // A HUD bug must never take the game down; log it once.
@@ -79,7 +84,11 @@ public final class TurnHudLayer {
         Font font = mc.font;
         List<Line> lines = new ArrayList<>();
         ActionBarHud.Layout bar = ActionBarHud.Layout.EMPTY;
-        if (state.myTurn()) {
+        if (!state.inCombat()) {
+            bar = ActionBarHud.layout(font, SyncedActionBar.current().entries(), g.guiWidth() - 2 * (PAD + 4));
+            Component hint = ActionBarHud.targetingHint();
+            if (hint != null) lines.add(new Line(hint, YELLOW));
+        } else if (state.myTurn()) {
             MutableComponent title = Component.translatable("ewbattlemap.hud.your_turn").withStyle(ChatFormatting.GREEN);
             int seconds = secondsLeft(mc, state);
             if (seconds >= 0) {
@@ -122,12 +131,15 @@ public final class TurnHudLayer {
         int width = bar.width();
         for (Line l : lines) width = Math.max(width, font.width(l.text()));
         int barH = bar.height() > 0 ? bar.height() + PAD : 0;
-        // Vanilla's action bar message sits at guiHeight - max(68, max(left, right) + 9), text from -4 to +5
+        // Tactical view: at the bottom, vanilla's messages move above us (TacticalHudLayers). Otherwise above them:
+        // vanilla's action bar message sits at guiHeight - max(68, max(left, right) + 9), text from -4 to +5
         // (Gui.renderOverlayMessage). Stay above it so failure replies remain readable.
         int barsTop = Math.max(mc.gui.leftHeight, mc.gui.rightHeight);
         int actionBarY = g.guiHeight() - Math.max(68, barsTop + 9);
-        int bottom = actionBarY - 4 - 4;
+        boolean tactical = TacticalState.cameraActive;
+        int bottom = tactical ? g.guiHeight() - TacticalHudLayers.panelBottom() - PAD + 2 : actionBarY - 4 - 4;
         int top = bottom - lines.size() * LINE - 1 - barH;
+        TacticalHudLayers.setPanelHeight(bottom + PAD - 2 - (top - PAD));
         int cx = g.guiWidth() / 2;
         g.fill(cx - width / 2 - PAD, top - PAD, cx + (width + 1) / 2 + PAD, bottom + PAD - 2, BG);
         int y = top;

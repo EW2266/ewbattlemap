@@ -9,7 +9,6 @@ import io.github.ew2266.battlemap.server.sync.TurnActionHandler;
 import io.github.ew2266.battlemap.server.sync.TurnActionPayload;
 import java.lang.reflect.Method;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import javax.annotation.Nullable;
 import io.github.ew2266.battlemap.server.movement.ServerMovementGate;
 import net.minecraft.ChatFormatting;
@@ -63,6 +62,7 @@ public final class ActionHandler {
             case END_TURN -> { return TurnActionHandler.handle(player, TurnActionPayload.Action.END_TURN); }
             default -> { }
         }
+        boolean free = EncounterManager.find(player).isEmpty();
         Component failure;
         try {
             failure = run(player, payload);
@@ -71,7 +71,10 @@ public final class ActionHandler {
                 player.getName().getString(), e);
             failure = Reasons.nothingHappened();
         }
-        if (failure == null) return true;
+        if (failure == null) {
+            if (free) FreeActions.used(player, payload.kind());
+            return true;
+        }
         player.displayClientMessage(failure.copy().withStyle(ChatFormatting.RED), true);
         return false;
     }
@@ -79,8 +82,13 @@ public final class ActionHandler {
     @Nullable
     private static Component run(ServerPlayer player, UseActionPayload p) {
         CombatEncounter enc = EncounterManager.find(player).orElse(null);
-        if (enc == null) return Reasons.notInCombat();
-        if (!enc.isActing(player)) return Reasons.notYourTurn();
+        if (player.isSpectator() || !player.isAlive()) return Reasons.nothingHappened();
+        if (enc == null) {
+            if (!FreeActions.allowed(p.kind())) return Reasons.notInCombat();
+            if (!FreeActions.ready(player)) return Reasons.tooSoon();
+        } else if (!enc.isActing(player)) {
+            return Reasons.notYourTurn();
+        }
         InteractionHand hand = p.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack stack = player.getItemInHand(hand);
         return switch (p.kind()) {
@@ -104,8 +112,8 @@ public final class ActionHandler {
      * this path makes the same vanilla attack for a target already in reach. The action is spent by the attack hook.
      */
     @Nullable
-    private static Component attack(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
-        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+    private static Component attack(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+        if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         LivingEntity target = livingTarget(player, p);
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         if (!player.canInteractWithEntity(target, REACH_SLACK)) return Reasons.outOfReach();
@@ -148,56 +156,58 @@ public final class ActionHandler {
     // ---------------------------------------------------------------- shoot / throw
 
     @Nullable
-    private static Component shootOrThrow(CombatEncounter enc, ServerPlayer player, UseActionPayload p,
+    private static Component shootOrThrow(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p,
                                           InteractionHand hand, ItemStack stack) {
         boolean shoot = p.kind() == ActionKind.SHOOT;
         if (shoot ? !ActionItems.isShooter(stack) : !ActionItems.isThrowable(stack)) return Reasons.wrongItem();
-        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
         if (shoot && !ActionItems.hasAmmo(player, stack)) return Reasons.noAmmo();
         if (ActionItems.isRiptide(player, stack)) return Reasons.riptide();
 
         Vec3 eye = player.getEyePosition();
-        Vec3 aimPoint;
+        java.util.List<Vec3> aims;
+        BlockPos block = null;
         if (p.targetEntity() != UseActionPayload.NO_ENTITY) {
             LivingEntity target = livingTarget(player, p);
             if (target == null) return Reasons.badTarget();
-            if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
-            if (NeoForge.EVENT_BUS.post(new RangedActionEvent(enc, player, target, stack)).isCanceled()) return Reasons.outOfRange();
-            aimPoint = RocketBlast.aimPoint(target);
+            RangedActionEvent event = NeoForge.EVENT_BUS.post(new RangedActionEvent(enc, player, target, stack, Trajectory.hidden(player, target)));
+            if (event.isCanceled()) return event.isTargetHidden() ? Reasons.noLineOfSight() : Reasons.outOfRange();
+            aims = Trajectory.aimPoints(target);
         } else if (p.targetBlock().isPresent() && (!shoot || RocketBlast.explodes(player, stack))) {
-            BlockPos block = p.targetBlock().get();
-            aimPoint = RocketBlast.aimPoint(block);
-            BlockHitResult hit = player.level().clip(new ClipContext(eye, aimPoint, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, player));
-            if (hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(block)) return Reasons.noLineOfSight();
+            block = p.targetBlock().get();
+            aims = java.util.List.of(RocketBlast.aimPoint(block));
         } else {
             return Reasons.noTarget();
         }
+        Vec3 aimPoint = aims.get(0);
         if (eye.distanceTo(aimPoint) > AutoAim.MAX_RANGE) return Reasons.outOfRange();
         ItemStack rocket = RocketBlast.rocket(player, stack);
         if (shoot && !rocket.isEmpty() && eye.distanceTo(aimPoint) > RocketBlast.reach(rocket)) return Reasons.outOfRange();
 
-        // Crossbows are loaded first (it is part of the same action), so the flight is known from the loaded ammo.
+        // Choose the flight before a crossbow is loaded: a refusal must not change anything.
+        AutoAim.Ballistics flight = AutoAim.of(stack, !rocket.isEmpty());
+        if (flight == null) return Reasons.wrongItem();
+        Vec3 launch = new Vec3(player.getX(), player.getEyeY() - 0.1, player.getZ()); // AbstractArrow/Throwable spawn
+        if (AutoAim.pitch(launch, aimPoint, flight).isEmpty()) return Reasons.outOfRange();
+        Trajectory.Shot shot = Trajectory.find(player.level(), player, launch, aims, block, flight);
+        if (shot == null) return Reasons.blocked();
+
+        // Loading the crossbow is part of the same action.
         if (stack.getItem() instanceof CrossbowItem && !CrossbowItem.isCharged(stack)) {
             if (!loadCrossbow(player, hand, stack)) return Reasons.noAmmo();
         }
-        AutoAim.Ballistics flight = AutoAim.of(stack);
-        if (flight == null) return Reasons.wrongItem();
-        Vec3 launch = new Vec3(player.getX(), player.getEyeY() - 0.1, player.getZ()); // AbstractArrow/Throwable spawn
-        OptionalDouble pitch = AutoAim.pitch(launch, aimPoint, flight);
-        if (pitch.isEmpty()) return Reasons.outOfRange();
 
         // Face the target (ServerPlayer.lookAt L1426-1429 also turns the client), then set the ballistic pitch.
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, aimPoint);
-        float yaw = AutoAim.yaw(launch, aimPoint);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, shot.aim());
+        float yaw = AutoAim.yaw(launch, shot.aim());
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
-        player.setXRot((float) pitch.getAsDouble());
+        player.setXRot((float) shot.pitch());
 
-        fire(player, hand, stack);
+        LobbedShot.run(player, shot.speed(), () -> fire(player, hand, stack));
         // The projectile spawn hook spends the action; if it is still there nothing was launched.
-        return enc.hasActionLeft(player) ? Reasons.nothingHappened() : null;
+        return enc != null && enc.hasActionLeft(player) ? Reasons.nothingHappened() : null;
     }
 
     /** Runs the vanilla release / use of the held item at full strength, server-side. */
@@ -259,10 +269,10 @@ public final class ActionHandler {
      * through ServerPlayer.completeUsingItem (L1418), so LivingEntityUseItemEvent.Finish spends the action.
      */
     @Nullable
-    private static Component use(CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack) {
+    private static Component use(@Nullable CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack) {
         if (!ActionItems.isUsable(stack)) return Reasons.wrongItem();
-        ItemCostEvent.Cost cost = ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
-        Component refusal = ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
+        ItemCostEvent.Cost cost = enc == null ? ItemCostEvent.Cost.NONE : ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
+        Component refusal = enc == null ? null : ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
         if (refusal != null) return refusal;
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
         if (ActionItems.cannotEat(player, stack)) return Reasons.notHungry();
@@ -287,9 +297,9 @@ public final class ActionHandler {
      * is paid in there (ItemCosts). Buckets aim with the player's view (BucketItem.use).
      */
     @Nullable
-    private static Component place(CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+    private static Component place(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
         if (!ItemCosts.isPlaceAction(stack)) return Reasons.wrongItem();
-        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         if (p.targetBlock().isEmpty()) return Reasons.noTarget();
         BlockPos pos = p.targetBlock().get();
         if (!player.canInteractWithBlock(pos, 0)) return Reasons.outOfReach();
@@ -298,16 +308,16 @@ public final class ActionHandler {
         player.lookAt(EntityAnchorArgument.Anchor.EYES, hit.getLocation());
         ServerLevel level = player.serverLevel();
         boolean sneaking = player.isShiftKeyDown();
+        boolean worked;
         player.setShiftKeyDown(!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TNT));
         try {
-            if (!player.gameMode.useItemOn(player, level, stack, hand, hit).consumesAction()) {
-                player.gameMode.useItem(player, level, player.getItemInHand(hand), hand);
-            }
+            worked = player.gameMode.useItemOn(player, level, stack, hand, hit).consumesAction()
+                || player.gameMode.useItem(player, level, player.getItemInHand(hand), hand).consumesAction();
         } finally {
             player.setShiftKeyDown(sneaking);
         }
         player.inventoryMenu.sendAllDataToRemote();
-        return enc.hasActionLeft(player) ? Reasons.cannotPlace() : null;
+        return (enc == null ? !worked : enc.hasActionLeft(player)) ? Reasons.cannotPlace() : null;
     }
 
     /** Where the player sees the block: the middle of its top, else its centre, else any side; null if hidden. */
@@ -330,14 +340,14 @@ public final class ActionHandler {
 
     /** The whole cast at once: the hook would need several ticks, and the creature can't move meanwhile anyway. */
     @Nullable
-    private static Component pull(CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+    private static Component pull(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
         if (!(stack.getItem() instanceof FishingRodItem)) return Reasons.wrongItem();
-        if (!enc.hasActionLeft(player)) return Reasons.noAction();
+        if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         LivingEntity target = livingTarget(player, p);
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         if (player.distanceTo(target) > RodPull.RANGE) return Reasons.outOfRange();
         if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
-        enc.spend(player, ItemCostEvent.Cost.ACTION, "pull");
+        if (enc != null) enc.spend(player, ItemCostEvent.Cost.ACTION, "pull");
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target, EntityAnchorArgument.Anchor.EYES);
         player.swing(hand, true);
         player.level().playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -347,7 +357,7 @@ public final class ActionHandler {
     }
 
     @Nullable
-    private static Component jump(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+    private static Component jump(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
         if (p.targetBlock().isEmpty()) return Reasons.noTarget();
         ServerMovementGate.INSTANCE.checkPlayer(player); // charge what was walked before the leap
         Component refusal = ActionBar.jumpRefusal(enc, player);

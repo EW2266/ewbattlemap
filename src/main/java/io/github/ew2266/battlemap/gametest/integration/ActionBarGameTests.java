@@ -758,6 +758,132 @@ public final class ActionBarGameTests {
         });
     }
 
+    /** Outside a fight the actions are free, with a wait in between; fight-only ones are refused. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 200)
+    public static void actionsOutsideAFight(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "free", new BlockPos(1, 2, 4));
+        player.setOnGround(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 8));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SNOWBALL, 8));
+        Runnable done = () -> player.getServer().getPlayerList().remove(player);
+        helper.runAtTickTime(2, () -> guarded(done, () -> {
+            ActionBarPayload bar = ActionBar.build(null, player);
+            assertKinds(helper, bar, List.of(ActionKind.ATTACK, ActionKind.THROW, ActionKind.PLACE, ActionKind.JUMP), "free bar");
+            helper.assertTrue(bar.entries().stream().allMatch(e -> e.enabled() && e.cost() == ActionKind.Cost.NONE), "all free");
+            helper.assertTrue(jump(helper, player, new BlockPos(4, 2, 4)), "jump");
+            helper.assertTrue(player.position().distanceTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)))) < 0.01, "landed");
+            helper.assertFalse(place(helper, player, new BlockPos(4, 1, 6)), "too soon");
+            helper.assertFalse(use(player, ActionKind.DASH) || use(player, ActionKind.END_TURN) || use(player, ActionKind.DODGE), "fight only");
+        }));
+        helper.runAtTickTime(30, () -> guarded(done, () -> {
+            helper.assertTrue(place(helper, player, new BlockPos(4, 1, 6)), "place");
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 2, 6));
+        }));
+        helper.runAtTickTime(40, () -> guarded(done, () -> {
+            helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.THROW, true, UseActionPayload.NO_ENTITY,
+                Optional.of(helper.absolutePos(new BlockPos(7, 1, 4))))), "throw");
+            helper.assertValueEqual(player.getOffhandItem().getCount(), 7, "one snowball thrown");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.POTION));
+        }));
+        helper.runAtTickTime(70, () -> {
+            guarded(done, () -> helper.assertTrue(use(player, ActionKind.USE), "drink"));
+            done.run();
+            helper.succeed();
+        });
+    }
+
+    /** The free bar is built every tick for everyone: no held item may break it. Fight-only actions stay away. */
+    @GameTest(template = "arena_9x5x9")
+    public static void freeBarForEveryItem(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "freebar", new BlockPos(2, 2, 4));
+        player.getInventory().add(new ItemStack(Items.ARROW, 5));
+        guarded(() -> player.getServer().getPlayerList().remove(player), () -> {
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                for (InteractionHand hand : InteractionHand.values()) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                    player.setItemInHand(hand, new ItemStack(item));
+                    for (var e : ActionBar.build(null, player).entries()) {
+                        helper.assertTrue(e.cost() == ActionKind.Cost.NONE && FREE.contains(e.kind()), item + " gives " + e.kind());
+                    }
+                }
+            }
+        });
+        player.getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static final java.util.Set<ActionKind> FREE = java.util.EnumSet.of(ActionKind.ATTACK, ActionKind.SHOOT, ActionKind.THROW,
+        ActionKind.USE, ActionKind.PLACE, ActionKind.PULL, ActionKind.JUMP);
+
+    /** Pull and Shoot work without an encounter too. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 100)
+    public static void pullAndShootOutsideAFight(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "freepull", new BlockPos(1, 2, 4));
+        var pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(6, 2, 4));
+        pig.addTag(EncounterManager.TEST_TAG_PREFIX + "actionbar.freepull");
+        Runnable done = () -> player.getServer().getPlayerList().remove(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW, 5));
+        double[] x = new double[1];
+        helper.runAtTickTime(2, () -> guarded(done, () -> {
+            x[0] = pig.getX();
+            helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.PULL, false, pig.getId(), Optional.empty())), "pull");
+            helper.assertTrue(pig.getX() < x[0] - 1, "the pig is pulled closer");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        }));
+        helper.runAtTickTime(30, () -> {
+            guarded(done, () -> {
+                helper.assertTrue(ActionHandler.handle(player, new UseActionPayload(ActionKind.SHOOT, false, pig.getId(), Optional.empty())), "shoot");
+                helper.assertValueEqual(player.getOffhandItem().getCount(), 4, "one arrow shot");
+            });
+            done.run();
+            helper.succeed();
+        });
+    }
+
+    /** A wall in front: the shot goes over it and hits as hard as a straight one. Walled in completely: refused for free. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 400, skyAccess = true)
+    public static void shootOverAWall(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "wall", new BlockPos(1, 2, 4));
+        Zombie zombie = zombie(helper, "wall", new BlockPos(7, 2, 4), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CROSSBOW));
+        player.getInventory().add(new ItemStack(Items.ARROW, 5));
+        for (int z = 1; z <= 7; z++) for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(3, y, z), Blocks.STONE);
+        boolean[] shot = {false};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (first && !shot[0]) {
+                UseActionPayload payload = new UseActionPayload(ActionKind.SHOOT, false, zombie.getId(), Optional.empty());
+                BlockPos[] shell = BlockPos.betweenClosedStream(new BlockPos(6, 2, 3), new BlockPos(8, 5, 5))
+                    .map(BlockPos::immutable).filter(b -> b.getX() != 7 || b.getZ() != 4 || b.getY() > 3).toArray(BlockPos[]::new);
+                for (BlockPos b : shell) helper.setBlock(b, Blocks.STONE);
+                helper.assertFalse(ActionHandler.handle(player, payload), "walled in");
+                helper.assertTrue(enc.hasActionLeft(player) && !net.minecraft.world.item.CrossbowItem.isCharged(player.getMainHandItem()),
+                    "a refused shot costs nothing and loads nothing");
+                for (BlockPos b : shell) helper.setBlock(b, Blocks.AIR);
+                helper.assertTrue(ActionHandler.handle(player, payload), "over the wall");
+                shot[0] = true;
+            }
+            List<Float> hits = HITS.get(zombie.getUUID());
+            if (hits == null || hits.isEmpty()) return false;
+            helper.assertTrue(hits.get(0) >= 6, "full arrow damage, was " + hits.get(0));
+            return true;
+        });
+    }
+
+    private static boolean use(ServerPlayer player, ActionKind kind) {
+        return ActionHandler.handle(player, new UseActionPayload(kind, false, UseActionPayload.NO_ENTITY, Optional.empty()));
+    }
+
+    private static void guarded(Runnable cleanup, Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException e) {
+            cleanup.run();
+            throw e;
+        }
+    }
+
     private static boolean jump(GameTestHelper helper, ServerPlayer player, BlockPos feet) {
         return ActionHandler.handle(player, new UseActionPayload(ActionKind.JUMP, false, UseActionPayload.NO_ENTITY,
             Optional.of(helper.absolutePos(feet))));

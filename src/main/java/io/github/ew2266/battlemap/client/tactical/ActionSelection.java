@@ -92,9 +92,9 @@ public final class ActionSelection {
         selected = null;
     }
 
-    /** Bar keys and clicks are live: in combat, my turn, bar not empty. */
+    /** Bar keys and clicks are live: bar not empty, and my turn or (outside combat) the tactical view. */
     public static boolean barLive() {
-        return SyncedTurnState.inCombat() && SyncedTurnState.current().myTurn()
+        return (SyncedTurnState.inCombat() ? SyncedTurnState.current().myTurn() : TacticalState.cameraActive)
             && !SyncedActionBar.current().entries().isEmpty();
     }
 

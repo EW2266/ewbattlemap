@@ -3,6 +3,7 @@ package io.github.ew2266.battlemap.server.action;
 import io.github.ew2266.battlemap.api.event.RodPullEvent;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.movement.ServerMovementGate;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -21,7 +22,7 @@ public final class RodPull {
 
     private RodPull() { }
 
-    public static void pull(CombatEncounter enc, ServerPlayer puller, LivingEntity target) {
+    public static void pull(@Nullable CombatEncounter enc, ServerPlayer puller, LivingEntity target) {
         RodPullEvent event = NeoForge.EVENT_BUS.post(new RodPullEvent(enc, puller, target, BLOCKS));
         if (event.isCanceled() || target.isPassenger()) return;
         Vec3 way = puller.position().subtract(target.position()).multiply(1, 0, 1);

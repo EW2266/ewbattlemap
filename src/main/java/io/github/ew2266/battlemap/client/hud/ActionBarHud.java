@@ -85,7 +85,7 @@ public final class ActionBarHud {
      */
     public static int hotbarSlotAt(double guiX, double guiY) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) return -1;
+        if (mc.options.hideGui || TacticalHudLayers.hotbarHidden()) return -1;
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         int left = w / 2 - 91;
