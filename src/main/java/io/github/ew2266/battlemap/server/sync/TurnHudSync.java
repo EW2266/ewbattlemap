@@ -81,7 +81,7 @@ public final class TurnHudSync {
         boolean myTurn = enc.isActing(receiver);
         Optional<TurnBudget> budget = myTurn ? enc.currentBudget() : Optional.empty();
         boolean action = budget.map(TurnBudget::hasAction).orElse(false);
-        boolean bonus = budget.map(TurnBudget::hasBonusAction).orElse(false);
+        boolean bonus = budget.map(TurnBudget::canTakeBonusAction).orElse(false);
         return new TurnHudPayload(enc.id(), enc.round(), entries, myTurn, action, bonus,
             myTurn ? ticksLeft(turnStartTick, now) : TurnHudPayload.NO_TIMEOUT);
     }

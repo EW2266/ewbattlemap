@@ -61,7 +61,7 @@ public final class TurnSyncGameTests {
             TurnBudget budget = enc.currentBudget().orElseThrow();
             helper.assertTrue(p.myTurn(), "myTurn should be true on the player's turn");
             helper.assertTrue(p.actionAvailable() && p.actionAvailable() == budget.hasAction(), "action should be available");
-            helper.assertTrue(p.bonusActionAvailable() == budget.hasBonusAction(), "bonus action flag should match the budget");
+            helper.assertTrue(p.bonusActionAvailable() == budget.canTakeBonusAction(), "bonus action flag should match the budget");
             int timeout = EncounterSettings.playerTurnTimeoutTicks;
             int expected = timeout == Integer.MAX_VALUE ? TurnHudPayload.NO_TIMEOUT : timeout;
             helper.assertTrue(p.ticksLeft() == expected, "ticks left at turn start should be " + expected + ", got " + p.ticksLeft());
