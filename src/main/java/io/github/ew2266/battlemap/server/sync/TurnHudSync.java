@@ -3,6 +3,7 @@ package io.github.ew2266.battlemap.server.sync;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.rules.turn.InitiativeOrder;
 import io.github.ew2266.battlemap.rules.turn.TurnBudget;
+import io.github.ew2266.battlemap.server.effect.RoundClock;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
 import io.github.ew2266.battlemap.server.encounter.EncounterSettings;
@@ -17,6 +18,7 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.scores.PlayerTeam;
@@ -70,13 +72,17 @@ public final class TurnHudSync {
             if (e == null) continue;
             int hp = 0;
             int maxHp = 0;
+            List<TurnHudPayload.Effect> effects = List.of();
             if (e instanceof LivingEntity living) {
                 hp = Math.max(0, Mth.ceil(living.getHealth()));
                 maxHp = Math.max(0, Mth.ceil(living.getMaxHealth()));
+                effects = living.getActiveEffects().stream().filter(MobEffectInstance::showIcon).sorted()
+                    .map(i -> new TurnHudPayload.Effect(i.getEffect(), i.getAmplifier(),
+                        i.isInfiniteDuration() ? -1 : Mth.ceil((float) i.getDuration() / RoundClock.ROUND_TICKS))).toList();
             }
             boolean current = actor.isPresent() && actor.get().getUUID().equals(e.getUUID());
             entries.add(new TurnHudPayload.Entry(e.getId(), PlayerTeam.formatNameForTeam(e.getTeam(), e.getName()),
-                entry.total(), entry.participant().isPlayer(), current, hp, maxHp));
+                entry.total(), entry.participant().isPlayer(), current, hp, maxHp, effects));
         }
         boolean myTurn = enc.isActing(receiver);
         Optional<TurnBudget> budget = myTurn ? enc.currentBudget() : Optional.empty();

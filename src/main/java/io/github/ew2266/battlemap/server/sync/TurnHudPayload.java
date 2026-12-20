@@ -3,6 +3,7 @@ package io.github.ew2266.battlemap.server.sync;
 import io.github.ew2266.battlemap.BattleMapMod;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -10,6 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
 
 /**
  * Server → client: the encounter state as seen by ONE receiving player (turn HUD).
@@ -34,6 +36,26 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
     public static final Type<TurnHudPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(BattleMapMod.MODID, "turn_hud"));
 
+    /** Most effects sent per entry. */
+    public static final int MAX_EFFECTS = 16;
+
+    /**
+     * A potion effect on a participant.
+     *
+     * @param amplifier 0 = level I
+     * @param rounds    rounds left (6 s each, rounded up), or -1 without an end
+     */
+    public record Effect(Holder<MobEffect> effect, int amplifier, int rounds) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Effect> STREAM_CODEC = StreamCodec.composite(
+            MobEffect.STREAM_CODEC, Effect::effect,
+            ByteBufCodecs.VAR_INT, Effect::amplifier,
+            ByteBufCodecs.VAR_INT, Effect::rounds,
+            Effect::new);
+    }
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Effect>> EFFECTS_CODEC =
+        Effect.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_EFFECTS));
+
     /**
      * One initiative line.
      *
@@ -44,8 +66,14 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
      * @param current whether it is this participant's turn
      * @param hp current health, rounded up
      * @param maxHp maximum health, rounded up
+     * @param effects potion effects with an icon, at most {@link #MAX_EFFECTS}
      */
-    public record Entry(int entityId, Component name, int initiative, boolean player, boolean current, int hp, int maxHp) {
+    public record Entry(int entityId, Component name, int initiative, boolean player, boolean current, int hp, int maxHp,
+                        List<Effect> effects) {
+        public Entry {
+            effects = List.copyOf(effects.size() > MAX_EFFECTS ? effects.subList(0, MAX_EFFECTS) : effects);
+        }
+
         static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.of(
             (buf, e) -> {
                 ByteBufCodecs.VAR_INT.encode(buf, e.entityId());
@@ -55,6 +83,7 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
                 ByteBufCodecs.BOOL.encode(buf, e.current());
                 ByteBufCodecs.VAR_INT.encode(buf, e.hp());
                 ByteBufCodecs.VAR_INT.encode(buf, e.maxHp());
+                EFFECTS_CODEC.encode(buf, e.effects());
             },
             buf -> new Entry(
                 ByteBufCodecs.VAR_INT.decode(buf),
@@ -63,7 +92,8 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
                 ByteBufCodecs.BOOL.decode(buf),
                 ByteBufCodecs.BOOL.decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf),
-                ByteBufCodecs.VAR_INT.decode(buf)));
+                ByteBufCodecs.VAR_INT.decode(buf),
+                EFFECTS_CODEC.decode(buf)));
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TurnHudPayload> STREAM_CODEC = StreamCodec.of(

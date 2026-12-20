@@ -6,6 +6,7 @@ import io.github.ew2266.battlemap.api.EncounterView;
 import io.github.ew2266.battlemap.api.event.CombatantStatsEvent;
 import io.github.ew2266.battlemap.api.event.EncounterEvent;
 import io.github.ew2266.battlemap.api.event.ItemCostEvent;
+import io.github.ew2266.battlemap.server.sync.FightFeedPayload;
 import net.neoforged.neoforge.common.NeoForge;
 import io.github.ew2266.battlemap.rules.dice.SeededRng;
 import io.github.ew2266.battlemap.rules.turn.Encounter;
@@ -175,10 +176,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             else mobs.add(e);
         }
         BattleMapServices.freeze().freeze(level, mobs);
-        enc.announce(Component.literal("Combat! Initiative order:").withStyle(ChatFormatting.GOLD));
-        for (InitiativeOrder.Entry entry : enc.rules.initiative()) {
-            enc.announce(Component.literal("  " + entry.total() + "  ").append(enc.nameOf(entry.id())));
-        }
+        enc.announce(Component.literal("Combat!").withStyle(ChatFormatting.GOLD)); // the order is in the turn list
         return enc;
     }
 
@@ -327,7 +325,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor != null && actor.getUUID().equals(e.getUUID())) actorRemoved = true;
         if (e instanceof ServerPlayer sp) {
             BattleMapServices.movement().release(sp);
-            sp.sendSystemMessage(Component.literal("You left the combat (" + reason + ")").withStyle(ChatFormatting.GRAY));
+            FightFeedPayload.send(sp, Component.literal("You left the combat (" + reason + ")").withStyle(ChatFormatting.GRAY));
         } else {
             releaseMobHold(e);
             if (!e.isRemoved()) BattleMapServices.freeze().unfreeze(level, List.of(e));
@@ -386,7 +384,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor instanceof ServerPlayer sp) {
             updateSpeedFactor(sp);
             if (elapsed >= EncounterSettings.playerTurnTimeoutTicks && rules.canEndTurn()) {
-                sp.sendSystemMessage(Component.literal("Turn time is up.").withStyle(ChatFormatting.GRAY));
+                FightFeedPayload.send(sp, Component.literal("Turn time is up.").withStyle(ChatFormatting.GRAY));
                 rules.endTurn();
             }
             return;
@@ -783,9 +781,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor instanceof ServerPlayer sp) {
             BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks() * speedFactor);
             speedShares = surprisedTurn ? 0 : 1;
-            sp.sendSystemMessage(Component.literal("Your turn! Press the End turn key (default R) or use /ewbattlemap endturn.")
-                .withStyle(ChatFormatting.GREEN));
-            announceExcept(sp, Component.empty().append(sp.getDisplayName()).append("'s turn"));
+            FightFeedPayload.send(sp, Component.literal("Your turn!").withStyle(ChatFormatting.GREEN));
         } else {
             prevSwinging = actor instanceof LivingEntity l && l.swinging;
             mobSpent = 0;
@@ -802,7 +798,6 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             mobAnchorFree = false;
             mobDone = surprisedTurn;
             if (!surprisedTurn) BattleMapServices.freeze().unfreeze(level, List.of(actor));
-            announce(Component.empty().append(actor.getDisplayName()).append("'s turn"));
         }
         NeoForge.EVENT_BUS.post(new EncounterEvent.TurnStarted(this, actor));
     }
@@ -887,10 +882,6 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     }
 
     private void announce(Component message) {
-        for (Entity e : members.values()) if (e instanceof ServerPlayer sp) sp.sendSystemMessage(message);
-    }
-
-    private void announceExcept(ServerPlayer skip, Component message) {
-        for (Entity e : members.values()) if (e instanceof ServerPlayer sp && sp != skip) sp.sendSystemMessage(message);
+        for (Entity e : members.values()) if (e instanceof ServerPlayer sp) FightFeedPayload.send(sp, message);
     }
 }

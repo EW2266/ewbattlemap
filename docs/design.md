@@ -92,6 +92,10 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
 - **Cutaway (user decision 2026-12-19, `client/camera/Cutaway`):** the tactical camera has no collision. When something covers
   the player, blocks from 4 above their floor (or the ceiling) up are left out of the chunk meshes within 32 blocks, so cut
   walls get a top. Client mixins: `Camera`, `RenderChunkRegion` (vanilla renderer only). Middle drag pans up to 32 blocks.
+- **Fight HUD and keys (user request 2026-12-19):** action keys Q W E R A S D F and Space (End turn) in the tactical view on your
+  turn (`client/hud/ActionKeys`), taking those keys from vanilla then; Shift gives them back. 1-9 are the hotbar again. Turn list
+  with model heads, health and effects (`TurnListHud`), acting creature on top. Fight messages go to a feed on the right
+  (`FightFeedPayload`), not chat; "X's turn" and the opening order are only in the turn list.
 - **Jump action (user decision 2026-12-19, `server/action/LeapAction`, geometry in `rules/path/Leap`):** a leap to a chosen cell
   for a Bonus Action + 2 blocks of movement, however far. This departs from SRD 5.2.1 Long Jump (L33777-33795: no action,
   1 ft of movement per foot jumped) on purpose. Distance: 4 blocks; EW's D20 answers `JumpDistanceEvent` with the SRD's (STR

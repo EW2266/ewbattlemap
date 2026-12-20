@@ -2,6 +2,7 @@ package io.github.ew2266.battlemap.client.hud;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.server.sync.SyncedFightFeed;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import io.github.ew2266.battlemap.server.sync.TurnActionPayload;
 import net.minecraft.client.KeyMapping;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Turn key bindings: End turn (default R) and Dash (default G); vanilla binds neither key (Options.java key list).
+ * Turn key bindings outside the tactical view ({@link ActionKeys} has the ones in it): End turn (default R) and Dash (default G); vanilla binds neither key (Options.java key list).
  * Presses are only sent while in combat; the server decides and answers failures on the action bar.
  */
 public final class TurnKeyBindings {
@@ -55,6 +56,7 @@ public final class TurnKeyBindings {
         @SubscribeEvent
         public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             SyncedTurnState.reset();
+            SyncedFightFeed.clear();
         }
 
         private static void send(TurnActionPayload.Action action) {

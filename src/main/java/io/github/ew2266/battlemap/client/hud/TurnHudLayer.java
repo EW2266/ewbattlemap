@@ -23,24 +23,18 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
- * Turn HUD: initiative list (top-left) and the turn panel (bottom-centre, above the hotbar, health/armor rows and
+ * Turn HUD: turn list ({@link TurnListHud}, left), fight feed ({@link FightFeedHud}, right) and the turn panel (bottom-centre, above the hotbar, health/armor rows and
  * the action bar message). Plain text on translucent rectangles; every string comes from the lang file.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TurnHudLayer {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(BattleMapMod.MODID, "turn_hud");
-    private static final int MAX_LINES = 10;
-    private static final int MAX_NAME_WIDTH = 110;
     private static final int PAD = 3;
     private static final int LINE = 10;
     private static final int BG = 0x90000000;
     private static final int WHITE = 0xFFFFFFFF;
-    private static final int GOLD = 0xFFFFAA00;
-    private static final int AQUA = 0xFF55FFFF;
     private static final int GRAY = 0xFFAAAAAA;
-    private static final int GREEN = 0xFF55FF55;
     private static final int YELLOW = 0xFFFFFF55;
-    private static final int RED = 0xFFFF5555;
     private static final double FEET_PER_BLOCK = 5.0;
 
     /** Countdown baseline: payload version seen and the client game time it was first rendered. */
@@ -62,98 +56,21 @@ public final class TurnHudLayer {
             ActionBarHud.forget();
             return;
         }
+        FightFeedHud.render(graphics, mc); // also after the fight: "Combat is over"
         TurnHudPayload state = SyncedTurnState.current();
         if (!state.inCombat()) {
             ActionBarHud.forget();
+            ActionBarHud.setTurnList(null);
             return;
         }
         try {
-            renderInitiative(graphics, mc, state);
+            TurnListHud.render(graphics, mc, state);
             renderTurnPanel(graphics, mc, state);
         } catch (RuntimeException e) {
             // A HUD bug must never take the game down; log it once.
             if (!loggedError) BattleMapMod.LOGGER.error("Turn HUD render failed", e);
             loggedError = true;
         }
-    }
-
-    // ---------------------------------------------------------------- top-left: initiative
-
-    private static void renderInitiative(GuiGraphics g, Minecraft mc, TurnHudPayload state) {
-        Font font = mc.font;
-        int myId = mc.player.getId();
-        List<TurnHudPayload.Entry> entries = state.entries();
-        // Keep the current actor visible when the list is capped.
-        int first = 0;
-        if (entries.size() > MAX_LINES) {
-            for (int i = 0; i < entries.size(); i++) {
-                if (entries.get(i).current() && i >= MAX_LINES) first = Math.min(i - MAX_LINES + 1, entries.size() - MAX_LINES);
-            }
-        }
-        int last = Math.min(entries.size(), first + MAX_LINES);
-
-        Component header = Component.translatable("ewbattlemap.hud.round", state.round());
-        String marker = "> ";
-        int markerW = font.width(marker);
-        int initW = 0;
-        int nameW = 0;
-        int hpW = 0;
-        List<String> names = new ArrayList<>();
-        for (int i = first; i < last; i++) {
-            TurnHudPayload.Entry e = entries.get(i);
-            initW = Math.max(initW, font.width(Integer.toString(e.initiative())));
-            String name = clip(font, nameOf(e, myId).getString(), MAX_NAME_WIDTH);
-            names.add(name);
-            nameW = Math.max(nameW, font.width(name));
-            hpW = Math.max(hpW, font.width(hpText(e)));
-        }
-        int hidden = entries.size() - (last - first);
-        Component more = hidden > 0 ? Component.translatable("ewbattlemap.hud.more", hidden) : null;
-        int rowW = markerW + initW + 6 + nameW + 8 + hpW;
-        int width = Math.max(font.width(header), rowW);
-        if (more != null) width = Math.max(width, font.width(more));
-        int rows = 1 + (last - first) + (more != null ? 1 : 0);
-
-        int x = 4;
-        int y = 4;
-        g.fill(x - PAD, y - PAD, x + width + PAD, y + rows * LINE - 1 + PAD - 2, BG);
-        g.drawString(font, header, x, y, GOLD);
-        y += LINE;
-        for (int i = first; i < last; i++) {
-            TurnHudPayload.Entry e = entries.get(i);
-            boolean mine = e.entityId() == myId;
-            int color = e.current() ? GOLD : mine ? AQUA : WHITE;
-            if (e.current()) g.drawString(font, marker, x, y, GOLD);
-            String init = Integer.toString(e.initiative());
-            g.drawString(font, init, x + markerW + initW - font.width(init), y, color);
-            g.drawString(font, names.get(i - first), x + markerW + initW + 6, y, color);
-            String hp = hpText(e);
-            g.drawString(font, hp, x + width - font.width(hp), y, hpColor(e));
-            y += LINE;
-        }
-        if (more != null) g.drawString(font, more, x, y, GRAY);
-    }
-
-    private static Component nameOf(TurnHudPayload.Entry e, int myId) {
-        Component name = e.name() == null ? Component.literal("?") : e.name();
-        if (e.entityId() != myId) return name;
-        return Component.empty().append(name).append(" ").append(Component.translatable("ewbattlemap.hud.you"));
-    }
-
-    private static String hpText(TurnHudPayload.Entry e) {
-        return e.maxHp() <= 0 ? "" : Component.translatable("ewbattlemap.hud.hp", e.hp(), e.maxHp()).getString();
-    }
-
-    private static int hpColor(TurnHudPayload.Entry e) {
-        if (e.maxHp() <= 0) return WHITE;
-        double f = (double) e.hp() / e.maxHp();
-        return f > 0.5 ? GREEN : f > 0.25 ? YELLOW : RED;
-    }
-
-    private static String clip(Font font, String s, int maxWidth) {
-        if (font.width(s) <= maxWidth) return s;
-        String ellipsis = "...";
-        return font.plainSubstrByWidth(s, maxWidth - font.width(ellipsis)) + ellipsis;
     }
 
     // ---------------------------------------------------------------- bottom-centre: turn panel

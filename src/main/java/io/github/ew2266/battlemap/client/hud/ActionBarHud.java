@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -57,6 +58,7 @@ public final class ActionBarHud {
     /** Rectangles drawn last frame (absolute GUI coordinates), and the whole panel. */
     private static volatile List<Button> lastButtons = List.of();
     private static volatile int[] lastPanel;
+    private static volatile int[] turnList;
 
     private ActionBarHud() { }
 
@@ -68,9 +70,12 @@ public final class ActionBarHud {
         return -1;
     }
 
-    /** True if the point is over the turn panel drawn last frame (so world hover can ignore it). */
+    /** True if the point is over the turn panel or turn list drawn last frame (so world hover can ignore it). */
     public static boolean overPanel(double guiX, double guiY) {
-        int[] p = lastPanel;
+        return inside(lastPanel, guiX, guiY) || inside(turnList, guiX, guiY);
+    }
+
+    static boolean inside(int[] p, double guiX, double guiY) {
         return p != null && guiX >= p[0] && guiX < p[2] && guiY >= p[1] && guiY < p[3];
     }
 
@@ -103,6 +108,11 @@ public final class ActionBarHud {
     static void forget() {
         lastButtons = List.of();
         lastPanel = null;
+    }
+
+    /** The turn list drawn last frame, or null: clicks there don't reach the world either. */
+    static void setTurnList(int[] rect) {
+        turnList = rect;
     }
 
     static void setPanel(int x0, int y0, int x1, int y1) {
@@ -173,10 +183,8 @@ public final class ActionBarHud {
             g.pose().pushPose();
             g.pose().translate(0.0F, 0.0F, 250.0F);
             if (!e.enabled()) g.fill(b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), DISABLED_SHADE);
-            if (keysLive && b.index() < 9) {
-                String key = keyLabel(mc, b.index());
-                g.drawString(font, key, b.x() + 2, b.y() + 2, e.enabled() ? KEY : GRAY);
-            }
+            KeyMapping key = keysLive ? ActionKeys.of(b.index(), e.kind() == ActionKind.END_TURN) : null;
+            if (key != null) drawKey(g, font, key.getTranslatedKeyMessage(), b, e.enabled() ? KEY : GRAY);
             Component name = name(e.kind());
             g.drawString(font, name, b.x() + (b.w() - font.width(name)) / 2, b.y() + ICON + 4,
                 e.enabled() ? WHITE : GRAY);
@@ -216,8 +224,9 @@ public final class ActionBarHud {
                 ? Component.translatable("ewbattlemap.actionbar.unavailable") : e.reason();
             lines.add(reason.copy().withStyle(ChatFormatting.RED));
         }
-        if (TacticalState.cameraActive && index < 9) {
-            lines.add(Component.translatable("ewbattlemap.actionbar.key", keyLabel(mc, index)).withStyle(ChatFormatting.YELLOW));
+        KeyMapping key = TacticalState.cameraActive ? ActionKeys.of(index, e.kind() == ActionKind.END_TURN) : null;
+        if (key != null) {
+            lines.add(Component.translatable("ewbattlemap.actionbar.key", key.getTranslatedKeyMessage()).withStyle(ChatFormatting.YELLOW));
         }
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, 300.0F);
@@ -264,9 +273,14 @@ public final class ActionBarHud {
         };
     }
 
-    /** The bound hotbar key for bar slot {@code index}, short. */
-    private static String keyLabel(Minecraft mc, int index) {
-        String s = mc.options.keyHotbarSlots[index].getTranslatedKeyMessage().getString();
-        return s.length() <= 2 ? s : Integer.toString(index + 1);
+    /** Top-left corner of the button; long names (Space) are shrunk to fit beside the icon. */
+    private static void drawKey(GuiGraphics g, Font font, Component key, Button b, int color) {
+        float room = (b.w() - ICON) / 2.0F - 2;
+        float scale = Math.clamp(room / Math.max(1, font.width(key)), 0.5F, 1.0F);
+        g.pose().pushPose();
+        g.pose().translate(b.x() + 2, b.y() + 2, 0.0F);
+        g.pose().scale(scale, scale, 1.0F);
+        g.drawString(font, key, 0, 0, color);
+        g.pose().popPose();
     }
 }

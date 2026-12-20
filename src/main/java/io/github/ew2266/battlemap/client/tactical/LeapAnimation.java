@@ -34,7 +34,7 @@ public final class LeapAnimation {
     /** Lowest priority: not called when another mod cancels the render, so Post always undoes it. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPre(RenderPlayerEvent.Pre event) {
-        shift = offset(event.getEntity(), event.getPartialTick());
+        shift = paused ? Vec3.ZERO : offset(event.getEntity(), event.getPartialTick());
         event.getPoseStack().translate(shift.x, shift.y, shift.z);
     }
 
@@ -45,6 +45,8 @@ public final class LeapAnimation {
     }
 
     private static Vec3 shift = Vec3.ZERO;
+    /** Set while a player's head is drawn in the turn list. */
+    public static boolean paused;
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

@@ -3,7 +3,8 @@
 "Make a UI to select actions. The user can only use actions that come from their main hand or off hand."
 
 ## User decisions (2026-12-18)
-- **Layout:** a bar of action buttons in the your-turn panel (item icon, name, cost). Click a button or press 1-9,
+- **Layout:** a bar of action buttons in the your-turn panel (item icon, name, cost). Click a button or press its key (QWER ASDF and
+  Space since 2026-12-19; was 1-9),
   then click a target in the top-down view. Shown only on your turn.
 - **Ranged:** auto-aim. With a ranged action selected, clicking a target makes the player face it and fire a
   full-strength shot (ammo and durability used as in vanilla). Hit or miss: vanilla flight, or EW's D20's dice.

@@ -39,9 +39,11 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   time. Scroll to zoom, right-drag to rotate, middle-drag to move the view (middle-click: back to you), free mouse cursor and camera-relative WASD movement. Hover highlights the
   floor, mobs and usable blocks; a dotted path preview shows where you can walk with the budget left. Click to walk,
   attack or use a block (with a line-of-sight check).
-- **Turn HUD.** Initiative list with the current round and health, and a your-turn panel with time left, movement
-  left, action and bonus action.
-- **Keys** (rebindable): `V` tactical camera, `R` end turn, `G` Dash.
+- **Turn HUD.** On the left a turn list with each creature's head, health and effects, whoever acts now on top (hover a card for
+  details); on the right the fight's messages, which fade (open chat to see older ones); and a your-turn panel with time
+  left, movement left, action and bonus action.
+- **Keys** (rebindable): `V` tactical camera, `R` end turn, `G` Dash. In the tactical view on your turn: `Q W E R A S D F` for
+  the action buttons and `Space` to end the turn; hold Shift for what those keys normally do.
 - **Commands.** `/ewbattlemap endturn`, `/ewbattlemap dash`; for operators `/ewbattlemap encounter status`,
   `/ewbattlemap encounter end [id]` and `/ewbattlemap move ...` (debug).
 - **Server config** (`ewbattlemap-server.toml`, per world in `serverconfig/`): encounter radius, leave margin, turn
@@ -58,7 +60,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - SRD 5.2.1 attribution (CC-BY-4.0) for the adapted turn rules.
 - **Action bar.** On your turn the turn panel shows the actions your two hands allow: Attack, Shoot (bow, crossbow),
   Throw (trident, snowball, egg, wind charge, splash potion), Use (eat, drink), Dodge (shield), Off-hand attack
-  (Bonus Action after Attack), Mace smash (leap down from a ledge), Jump, Dash and End turn. Click a button or press 1-9 in
+  (Bonus Action after Attack), Mace smash (leap down from a ledge), Jump, Dash and End turn. Click a button or press its key in
   the tactical view, then click a target; shots and throws are aimed for you. Click a hotbar slot to swap items.
   API: `EncounterView#isDodging`, `#isOffHandAttack`, `OffHandAttackEvent`.
 - Shooting and throwing now use your action (first-person shots too); a Multishot crossbow uses it once.

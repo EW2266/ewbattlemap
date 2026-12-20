@@ -19,6 +19,8 @@ public final class SyncSetup {
         // stores plain values (no client class is loaded on a dedicated server).
         registrar.playToClient(TurnHudPayload.TYPE, TurnHudPayload.STREAM_CODEC,
                 (payload, context) -> SyncedTurnState.accept(payload));
+        registrar.playToClient(FightFeedPayload.TYPE, FightFeedPayload.STREAM_CODEC,
+                (payload, context) -> SyncedFightFeed.accept(payload));
         registrar.playToServer(TurnActionPayload.TYPE, TurnActionPayload.STREAM_CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer sp) TurnActionHandler.handle(sp, payload.action());
         });

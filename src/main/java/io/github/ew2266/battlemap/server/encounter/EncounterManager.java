@@ -272,7 +272,7 @@ public final class EncounterManager {
         CombatEncounter targetEnc = find(target).orElse(null);
         if (enc != null) {
             if (!enc.isActing(player)) {
-                player.sendSystemMessage(Component.literal("It is not your turn.").withStyle(ChatFormatting.RED));
+                player.displayClientMessage(Component.literal("It is not your turn.").withStyle(ChatFormatting.RED), true);
                 return true;
             }
             if (targetEnc != null && targetEnc != enc) return true;
@@ -283,7 +283,7 @@ public final class EncounterManager {
             if (EncounterSettings.playerAttackSpendsAction) {
                 var budget = enc.currentBudget();
                 if (budget.isPresent() && !budget.get().spendAction()) {
-                    player.sendSystemMessage(Component.literal("You have no action left this turn.").withStyle(ChatFormatting.RED));
+                    player.displayClientMessage(Component.literal("You have no action left this turn.").withStyle(ChatFormatting.RED), true);
                     return true;
                 }
                 if (budget.isPresent()) enc.postActionSpent(player, "attack");

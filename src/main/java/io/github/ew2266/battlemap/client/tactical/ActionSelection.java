@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.camera.TacticalCameraEvents;
 import io.github.ew2266.battlemap.client.hud.ActionBarHud;
+import io.github.ew2266.battlemap.client.hud.ActionKeys;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.server.action.RocketBlast;
@@ -12,7 +13,6 @@ import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -34,9 +34,8 @@ import org.lwjgl.glfw.GLFW;
 /**
  * The action picked on the action bar (docs/proposals/action-bar.md, plan decision 2). Client thread only.
  * <ul>
- *   <li>Picking: click a bar button (tactical view, or with chat open), or keys 1-9 (the hotbar keys) in the tactical
- *       view on my turn; the hotbar keys are consumed then (ClientTickEvent.Pre fires before
- *       Minecraft.handleKeybinds: Minecraft.java L1799 vs L1849).</li>
+ *   <li>Picking: click a bar button (tactical view, or with chat open), or its key ({@link ActionKeys}) in the tactical
+ *       view on my turn.</li>
  *   <li>SELF/NONE actions are sent at once. CREATURE/CREATURE_OR_BLOCK actions enter targeting: the next left click
  *       in the tactical view picks the target ({@link TacticalInteraction}); right click or Esc cancels.</li>
  *   <li>The selection is kept as (kind, off hand), looked up again in the synced bar every tick, and dropped when the
@@ -142,6 +141,17 @@ public final class ActionSelection {
         return 0;
     }
 
+    /** Key of the {@code index}-th button; End turn has its own key. */
+    public static void pickAction(int index) {
+        List<ActionBarPayload.Entry> entries = SyncedActionBar.current().entries();
+        if (index < entries.size() && entries.get(index).kind() != ActionKind.END_TURN) pick(index);
+    }
+
+    public static void pickEndTurn() {
+        List<ActionBarPayload.Entry> entries = SyncedActionBar.current().entries();
+        for (int i = 0; i < entries.size(); i++) if (entries.get(i).kind() == ActionKind.END_TURN) pick(i);
+    }
+
     /** Sends the action to the server (it checks everything again). */
     static void send(ActionKind kind, boolean offHand, int entityId, Optional<BlockPos> block) {
         Minecraft mc = Minecraft.getInstance();
@@ -153,18 +163,10 @@ public final class ActionSelection {
 
     // ---- events -----------------------------------------------------------------------------------------------
 
-    /** Pre: before handleKeybinds (Minecraft.java L1799 / L1849), so the hotbar keys are ours this tick. */
+    /** Pre: before handleKeybinds (Minecraft.java L1799 / L1849), so the action keys are ours this tick. */
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || mc.getOverlay() != null) return;
-        if (!TacticalState.cameraActive || !barLive()) return;
-        KeyMapping[] keys = mc.options.keyHotbarSlots;
-        for (int i = 0; i < keys.length; i++) {
-            boolean pressed = false;
-            while (keys[i].consumeClick()) pressed = true;
-            if (pressed) pick(i);
-        }
+        ActionKeys.tick();
     }
 
     @SubscribeEvent

@@ -18,6 +18,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
@@ -58,6 +60,12 @@ public final class TurnSyncGameTests {
             TurnHudPayload.Entry z = p.entries().stream().filter(x -> x.entityId() == zombie.getId()).findFirst().orElseThrow();
             helper.assertTrue(z.hp() == (int) Math.ceil(zombie.getHealth()) && z.maxHp() == (int) Math.ceil(zombie.getMaxHealth()),
                 "zombie HP should be " + zombie.getHealth() + "/" + zombie.getMaxHealth() + ", got " + z.hp() + "/" + z.maxHp());
+            zombie.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 121, 1));
+            TurnHudPayload.Entry weakened = TurnHudSync.build(enc, player, now, now).entries().stream()
+                .filter(x -> x.entityId() == zombie.getId()).findFirst().orElseThrow();
+            helper.assertTrue(z.effects().isEmpty() && weakened.effects().equals(
+                List.of(new TurnHudPayload.Effect(MobEffects.WEAKNESS, 1, 2))), "Weakness II, 2 rounds, got " + weakened.effects());
+            zombie.removeEffect(MobEffects.WEAKNESS);
             TurnBudget budget = enc.currentBudget().orElseThrow();
             helper.assertTrue(p.myTurn(), "myTurn should be true on the player's turn");
             helper.assertTrue(p.actionAvailable() && p.actionAvailable() == budget.hasAction(), "action should be available");
