@@ -225,6 +225,30 @@ class PathFinderTest {
     }
 
     @Test
+    void hopsOverAOneWideHole() {
+        PathResult p = path(TestWorld.ascii(".. .."), c(0, 1, 0), c(4, 1, 0), OPTS);
+        assertEquals(List.of(c(0, 1, 0), c(1, 1, 0), c(3, 1, 0), c(4, 1, 0)), p.cells());
+        assertEquals(1, p.jumps());
+        assertEquals(4.0, p.horizontalBlocks(), E);
+        assertEquals(4.0 + OPTS.jumpCost(), p.cost(), E);
+    }
+
+    @Test
+    void noHopOverTwoHolesOrUnderALowCeiling() {
+        assertFalse(PathFinder.find(TestWorld.ascii(".  ."), c(0, 1, 0), c(3, 1, 0), OPTS).isPresent());
+        TestWorld low = TestWorld.ascii(". .").fill(0, 3, 0, 2, 3, 0);
+        assertFalse(PathFinder.find(low, c(0, 1, 0), c(2, 1, 0), OPTS).isPresent());
+    }
+
+    @Test
+    void walksAroundAHoleWhenThatIsCheaper() {
+        TestWorld w = TestWorld.ascii(
+                ". .",
+                "...");
+        assertEquals(0, path(w, c(0, 1, 0), c(2, 1, 1), OPTS).jumps());
+    }
+
+    @Test
     void startEqualsGoal() {
         PathResult p = path(open(3), c(1, 1, 1), c(1, 1, 1), OPTS);
         assertEquals(List.of(c(1, 1, 1)), p.cells());

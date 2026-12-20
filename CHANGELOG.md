@@ -79,6 +79,7 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - **Jump.** A new button on the bar: click it, then a landing spot, and you leap there, over holes, water, lava and blocks 1 high,
   up 1 block or down 3. It costs your Bonus Action and 2 blocks of movement however far you go (4 blocks at most; EW's D20
   uses your Strength). API: `JumpDistanceEvent`.
+- Click-to-walk hops over 1-block holes, also outside fights (in a fight: the distance plus 1 block of movement, like any jump).
 - The tactical camera passes through roofs, cave ceilings and treetops and hides them while they cover you (client config
   `cutaway`). You can click the floor below.
 - Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).

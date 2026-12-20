@@ -98,6 +98,7 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   score in feet, half without a 10 ft run-up). Lead choices: the run-up is any 2 blocks walked this turn since the last leap
   ("immediately before" is a GM call); 1 block up, 3 down; not over fences; distance is cell centre to cell centre. The server
   puts the player on the landing cell at once; clients draw the arc (`LeapAnimation`).
+  Separate from this, click-to-walk hops straight over 1-wide holes with a vanilla jump (`PathFinder.isHop`, lead choice).
 - **Item costs (user decision 2026-12-19, `server/action/ItemCosts`):** placing a block, emptying or filling a bucket, flint
   and steel, fire charge, TNT and end crystals take the action, on your own turn only, paid only if it worked. Pulling a
   creature with a fishing rod takes the action and moves it up to 2 blocks towards you (vanilla's push does nothing to a

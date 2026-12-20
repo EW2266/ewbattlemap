@@ -9,6 +9,7 @@ import io.github.ew2266.battlemap.rules.path.Leap;
 import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.server.action.LeapAction;
 import io.github.ew2266.battlemap.server.action.RocketBlast;
+import io.github.ew2266.battlemap.rules.path.PathFinder;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
@@ -218,9 +219,13 @@ public final class TacticalRenderer {
         for (int i = 1; i < cells.size(); i++) {
             Cell a = cells.get(i - 1), b = cells.get(i);
             double hx = b.x() - a.x(), hz = b.z() - a.z();
-            spent += Math.sqrt(hx * hx + hz * hz) + (b.y() > a.y() ? jumpCost * (b.y() - a.y()) : 0);
+            spent += Math.sqrt(hx * hx + hz * hz) + (b.y() > a.y() ? jumpCost * (b.y() - a.y()) : PathFinder.isHop(a, b) ? jumpCost : 0);
             float[] c = waiting ? Colors.GREY : spent > budget + 1.0E-6 ? Colors.ORANGE : Colors.GREEN;
             Vec3 p = centre(world, a), q = centre(world, b);
+            if (PathFinder.isHop(a, b)) {
+                drawArc(pose, lines, p.subtract(0, PATH_LIFT, 0), q.subtract(0, PATH_LIFT, 0), 0.8, c);
+                continue;
+            }
             double len = p.distanceTo(q);
             if (len < 1.0E-6) continue;
             // Integer period counter: always terminates (a floating-point "advance by the remainder" loop can stall

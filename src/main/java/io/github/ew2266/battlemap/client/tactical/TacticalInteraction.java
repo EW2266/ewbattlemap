@@ -6,6 +6,7 @@ import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.server.action.LeapAction;
 import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.rules.path.Cell;
+import io.github.ew2266.battlemap.rules.path.PathFinder;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
@@ -48,6 +49,8 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
     private static final double GOAL_RADIUS = 0.3;
     /** Jump towards a higher cell once this close to it (horizontally). */
     private static final double JUMP_DISTANCE = 1.3;
+    /** Hop once this close to the landing cell's centre: a quarter block before the edge of the hole. */
+    private static final double HOP_TAKEOFF = 1.75;
     /** Give up when the player moved less than this within {@link #STUCK_TICKS}. */
     private static final double STUCK_MOVE = 0.15;
     private static final int STUCK_TICKS = 20;
@@ -228,7 +231,8 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         double dz = next.z() + 0.5 - player.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
         boolean last = index == path.size() - 1;
-        while (dist < (last ? GOAL_RADIUS : WAYPOINT_RADIUS) && feetY >= next.y()) {
+        while (dist < (last || besideHop() ? GOAL_RADIUS : WAYPOINT_RADIUS) && feetY >= next.y()
+            && (player.onGround() || !hopping())) {
             index++;
             if (index >= path.size()) {
                 zero(input);
@@ -248,6 +252,38 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         input.forwardImpulse = last ? (float) Mth.clamp(dist * 2.0, 0.3, 1.0) : 1.0F;
         input.shiftKeyDown = false;
         input.jumping = next.y() > feetY && player.onGround() && dist < JUMP_DISTANCE;
+        if (hopping()) hop(player, input, dx, dz, dist);
+    }
+
+    /** Walking onto {@code path[index]} is a hop over a hole. */
+    private static boolean hopping() {
+        return index > 0 && PathFinder.isHop(path.get(index - 1), path.get(index));
+    }
+
+    /** The next or the current step is a hop: line up properly first, land properly after. */
+    private static boolean besideHop() {
+        return hopping() || (index + 1 < path.size() && PathFinder.isHop(path.get(index), path.get(index + 1)));
+    }
+
+    /** Runs up to the edge and jumps; in the air steers so the player comes down on the landing cell. */
+    private static void hop(LocalPlayer player, Input input, double dx, double dz, double dist) {
+        if (player.onGround()) {
+            input.forwardImpulse = 1.0F;
+            // The hole ends 0.5 before the landing cell's centre and starts 1.5 before it.
+            boolean atEdge = dist > 1.0 && dist <= HOP_TAKEOFF;
+            if (dist > 1.0 && SyncedMovementState.isInTurn()
+                && SyncedMovementState.predictedRemaining() < dist + SyncedMovementState.jumpCost() - 0.3) {
+                zero(input); // not enough movement to get across: stay on this side
+                stop();
+                return;
+            }
+            if (atEdge) input.jumping = true;
+            return;
+        }
+        if (dist < 1.0E-3) return;
+        Vec3 v = player.getDeltaMovement();
+        double towards = (v.x * dx + v.z * dz) / dist; // blocks per tick
+        input.forwardImpulse = (float) Mth.clamp((dist - towards * 4) * 3, -1.0, 1.0);
     }
 
     @SubscribeEvent

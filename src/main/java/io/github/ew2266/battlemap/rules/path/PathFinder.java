@@ -12,7 +12,7 @@ import java.util.Optional;
  * <p>A* over feet cells. Node data lives in primitive arrays, cells are packed into {@code long} keys and looked up in
  * an open-addressing map, so a search allocates a handful of arrays and no per-node objects. The heuristic is the
  * octile horizontal distance plus {@code jumpCost} per block the goal is higher (each step up climbs one block and
- * costs {@code 1 + jumpCost}); it is admissible and consistent, so a node is final once expanded. Ties in the open list
+ * costs {@code 1 + jumpCost}; a hop costs {@code 2 + jumpCost}); it is admissible and consistent, so a node is final once expanded. Ties in the open list
  * are broken by lower heuristic, then by insertion order, so results are deterministic.
  */
 public final class PathFinder {
@@ -28,7 +28,8 @@ public final class PathFinder {
     /**
      * Cheapest path from {@code start} to {@code goal} (both feet cells), or empty if there is none within the options'
      * limits. Moves: the 8 horizontal neighbours at the same height (a diagonal only if both orthogonal neighbours are
-     * passable: no corner cutting), one step up (a jump, needs headroom), or a drop of 1..maxDrop blocks.
+     * passable: no corner cutting), one step up (a jump, needs headroom), a drop of 1..maxDrop blocks, or a
+     * hop: a jump straight over a 1-wide hole (also water or lava) to the same height.
      */
     public static Optional<PathResult> find(GridWorld world, Cell start, Cell goal, PathOptions options) {
         if (!world.canStandAt(goal.x(), goal.y(), goal.z())) {
@@ -38,6 +39,11 @@ public final class PathFinder {
             return Optional.of(new PathResult(List.of(start), 0.0, 0, 0.0));
         }
         return new Search(world, start, goal, options).run();
+    }
+
+    /** True if going from {@code a} to the next path cell {@code b} is a hop over a hole. */
+    public static boolean isHop(Cell a, Cell b) {
+        return Math.abs(a.x() - b.x()) + Math.abs(a.z() - b.z()) == 2 && (a.x() == b.x() || a.z() == b.z());
     }
 
     /** One search's state: primitive node arrays, a long-keyed index map and a binary heap with lazy deletion. */
@@ -138,11 +144,21 @@ public final class PathFinder {
                                 break;
                             }
                         }
+                        if (!diagonal && headroom && canHop(x, y, z, dx, dz)) {
+                            relax(n, x + 2 * dx, y, z + 2 * dz, base + 2.0 + jumpCost);
+                        }
                     }
                 } else if (!diagonal && headroom && world.canStandAt(tx, y + 1, tz)) {
                     relax(n, tx, y + 1, tz, base + 1.0 + jumpCost); // step up: one jump
                 }
             }
+        }
+
+        /** The next cell is open with nothing to stand on: is it a hole (not e.g. fire on the floor) with a landing behind it? */
+        private boolean canHop(int x, int y, int z, int dx, int dz) {
+            int mx = x + dx, mz = z + dz, tx = mx + dx, tz = mz + dz;
+            return world.isPassable(mx, y - 1, mz) && world.isPassable(mx, y + 1, mz)
+                && world.canStandAt(tx, y, tz) && world.isPassable(tx, y + 1, tz);
         }
 
         private void relax(int from, int x, int y, int z, double cost) {
@@ -189,8 +205,9 @@ public final class PathFinder {
                 Cell a = cells.get(i - 1);
                 Cell b = cells.get(i);
                 boolean diagonal = a.x() != b.x() && a.z() != b.z();
-                horizontal += diagonal ? SQRT2 : 1.0;
-                if (b.y() > a.y()) {
+                boolean hop = isHop(a, b);
+                horizontal += diagonal ? SQRT2 : hop ? 2.0 : 1.0;
+                if (b.y() > a.y() || hop) {
                     jumps++;
                 }
             }
