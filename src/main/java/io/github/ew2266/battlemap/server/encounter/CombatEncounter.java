@@ -14,6 +14,7 @@ import io.github.ew2266.battlemap.rules.turn.Participant;
 import io.github.ew2266.battlemap.rules.turn.SurpriseRule;
 import io.github.ew2266.battlemap.rules.turn.TurnBudget;
 import io.github.ew2266.battlemap.server.effect.RoundClock;
+import io.github.ew2266.battlemap.server.effect.SpreadClock;
 import io.github.ew2266.battlemap.server.service.BattleMapServices;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,6 +28,7 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -319,6 +321,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     void remove(Entity e, String reason) {
         if (ended || members.remove(e.getUUID()) == null) return;
         hostiles.remove(e.getUUID());
+        RoundClock.forget(e);
         rules.removeParticipant(e.getUUID().toString());
         if (actor != null && actor.getUUID().equals(e.getUUID())) actorRemoved = true;
         if (e instanceof ServerPlayer sp) {
@@ -419,8 +422,18 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             if ((o instanceof ServerPlayer) == player || o.isRemoved() || o.level() != level) continue;
             anyOpponent = true;
             if (o.distanceToSqr(e) <= max * max) return null;
+            // A player falling into the void stays in the fight, so the void waits for the end of their turn too.
+            if ((fallsIntoVoid(o) || fallsIntoVoid(e)) && Math.hypot(o.getX() - e.getX(), o.getZ() - e.getZ()) <= max) return null;
         }
         return anyOpponent ? "out of range" : null;
+    }
+
+    private static boolean fallsIntoVoid(Entity e) {
+        if (!(e instanceof ServerPlayer player) || player.onGround() || player.getAbilities().flying) return false;
+        for (BlockPos.MutableBlockPos pos = player.blockPosition().mutable(); pos.getY() >= player.level().getMinBuildHeight(); pos.move(0, -1, 0)) {
+            if (!player.level().getBlockState(pos).isAir()) return false;
+        }
+        return true;
     }
 
     private boolean hasSide(boolean players) {
@@ -734,6 +747,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     @Override
     public void roundStarted(Encounter encounter, int round) {
         announce(Component.literal("Round " + round).withStyle(ChatFormatting.GOLD));
+        if (round > 1) SpreadClock.advanceRound(this); // one round of water, lava and fire spreading
         NeoForge.EVENT_BUS.post(new EncounterEvent.RoundStarted(this, round));
     }
 
@@ -791,6 +805,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         actorRemoved = false;
         if (e == null) return;
         if (members.containsKey(e.getUUID())) {
+            if (e instanceof LivingEntity living) RoundClock.endTurn(living); // what it stands in, and breathing
             if (e instanceof ServerPlayer sp) BattleMapServices.movement().lock(sp);
             else {
                 releaseMobHold(e);
@@ -807,6 +822,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         pendingShots.clear();
         List<Entity> mobs = new ArrayList<>();
         for (Entity e : members.values()) {
+            RoundClock.forget(e);
             if (e instanceof ServerPlayer sp) BattleMapServices.movement().release(sp);
             else {
                 releaseMobHold(e);

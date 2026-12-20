@@ -5,7 +5,6 @@ import io.github.ew2266.battlemap.mixin.MobEffectInstanceAccessor;
 import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,7 +22,7 @@ public final class EffectTimerPause {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() != Minecraft.getInstance().player || !SyncedTurnState.inCombat()) return;
         for (MobEffectInstance effect : event.getEntity().getActiveEffects()) {
-            if (effect.isInfiniteDuration() || effect.is(MobEffects.LEVITATION)) continue;
+            if (effect.isInfiniteDuration()) continue;
             ((MobEffectInstanceAccessor) effect).ewbattlemap$setDuration(effect.getDuration() + 1);
         }
     }

@@ -411,9 +411,159 @@ public final class ActionBarGameTests {
             helper.assertTrue(player.getHealth() == 10.0F, "no poison, fire or hunger healing, health " + player.getHealth());
             helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 200, "poison paused");
             helper.assertValueEqual(player.getRemainingFireTicks(), 100, "fire paused");
-            helper.assertValueEqual(player.getEffect(MobEffects.LEVITATION).getDuration(), 160, "levitation runs in real time");
+            helper.assertValueEqual(player.getEffect(MobEffects.LEVITATION).getDuration(), 200, "levitation paused");
             return true;
         });
+    }
+
+    /** Contact damage: one hit per round on contact, the rest of the 6 seconds at the end of your own turn. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void contactHazardsCountPerRound(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "hazard", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "hazard", new BlockPos(6, 2, 4), player);
+        player.getFoodData().setFoodLevel(10);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            for (int i = 0; i < 40; i++) {
+                player.hurt(player.damageSources().fellOutOfWorld(), 4.0F);
+                player.hurt(player.damageSources().lava(), 4.0F);
+            }
+            helper.assertTrue(player.getHealth() == 12.0F, "one void hit and one lava hit, health " + player.getHealth());
+            player.setHealth(20.0F);
+            helper.setBlock(new BlockPos(2, 2, 4), Blocks.CAMPFIRE);
+            for (int i = 0; i < 40; i++) player.hurt(player.damageSources().campfire(), 1.0F);
+            helper.assertTrue(player.getHealth() == 19.0F, "one campfire hit, health " + player.getHealth());
+            enc.requestEndTurn(player);
+            helper.assertTrue(player.getHealth() == 8.0F, "6 seconds in a campfire are 12 hits, health " + player.getHealth());
+            return true;
+        });
+    }
+
+    /** Fire blocks don't add burn time while you wait in them. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void waitingInFireDoesNotAddBurnTime(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "infire", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "infire", new BlockPos(6, 2, 4), player);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            player.setRemainingFireTicks(100);
+            for (int i = 0; i < 40; i++) {
+                net.neoforged.neoforge.event.EventHooks.firePlayerTickPre(player);
+                player.baseTick();
+                player.setRemainingFireTicks(player.getRemainingFireTicks() + 2); // two fire blocks (BaseFireBlock)
+                net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(player);
+            }
+            helper.assertValueEqual(player.getRemainingFireTicks(), 100, "fire ticks");
+            return true;
+        });
+    }
+
+    /** Air stands still while time does; one round under water passes at the end of your turn. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void breathingCountsPerRound(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "breath", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "breath", new BlockPos(6, 2, 4), player);
+        player.getFoodData().setFoodLevel(10);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            // Waterlogged: water that doesn't have to be cleaned up.
+            helper.setBlock(new BlockPos(2, 3, 4), Blocks.OAK_SIGN.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true));
+            player.setAirSupply(20);
+            for (int i = 0; i < 40; i++) player.doTick();
+            helper.assertValueEqual(player.getAirSupply(), 20, "air paused");
+            enc.requestEndTurn(player);
+            // Out of air after 20 ticks, then 2 damage every 20 ticks: at 40, 60, 80, 100 and 120.
+            helper.assertTrue(player.getHealth() == 10.0F, "5 drowning hits, health " + player.getHealth());
+            helper.setBlock(new BlockPos(2, 3, 4), Blocks.AIR);
+            return true;
+        });
+    }
+
+    /** Levitation: hovering between turns, one round of rising at the start of the own turn. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void levitationLiftsPerRound(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "levitate", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "levitate", new BlockPos(6, 2, 4), player);
+        double[] y = {0};
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            if (!acting) return false;
+            if (turn == 1) {
+                zombie.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200));
+                double before = zombie.getY();
+                zombie.setNoAi(false);
+                for (int i = 0; i < 20; i++) zombie.travel(Vec3.ZERO);
+                zombie.setNoAi(true);
+                helper.assertTrue(Math.abs(zombie.getY() - before) < 0.01, "hovers, moved " + (zombie.getY() - before));
+                zombie.removeAllEffects();
+                player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 40));
+                y[0] = player.getY();
+                enc.requestEndTurn(player);
+                return false;
+            }
+            double up = player.getY() - y[0];
+            helper.assertTrue(Math.abs(up - 1.81) < 0.05, "2 seconds of rising, about 1.8 blocks, got " + up);
+            helper.assertFalse(player.hasEffect(MobEffects.LEVITATION), "it ran out during the round");
+            return true;
+        });
+    }
+
+    /** Water near a fight stands still, flows for one round when a round starts, and goes on by itself after the fight. */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 800, batch = "spread")
+    public static void waterSpreadsPerRound(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "spread", new BlockPos(2, 2, 3));
+        Zombie zombie = zombie(helper, "spread", new BlockPos(6, 2, 3), player);
+        trough(helper, 5, Blocks.WATER);
+        trough(helper, 7, Blocks.LAVA);
+        helper.getLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOFIRETICK).set(true, null); // off on a test server
+        long[] mark = {0};
+        boolean[] over = {false};
+        helper.onEachTick(() -> {
+            if (over[0]) return;
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            if (enc == null) return;
+            if (mark[0] == 0) {
+                if (!enc.isActing(player)) return;
+                // Whatever flowed before the fight started doesn't matter: start again.
+                trough(helper, 5, Blocks.WATER);
+                trough(helper, 7, Blocks.LAVA);
+                helper.setBlock(new BlockPos(2, 2, 1), Blocks.FIRE.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.FireBlock.AGE, 15)); // goes out on its next tick
+                mark[0] = helper.getTick();
+                return;
+            }
+            if (enc.round() == 1) {
+                if (helper.getTick() - mark[0] == 60) {
+                    helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 2, 5));
+                    helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 2, 7));
+                    helper.assertBlockPresent(Blocks.FIRE, new BlockPos(2, 2, 1));
+                    enc.requestEndTurn(player);
+                }
+                return;
+            }
+            over[0] = true;
+            helper.getLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOFIRETICK).set(false, null);
+            for (int x = 2; x <= 5; x++) helper.assertBlockPresent(Blocks.WATER, new BlockPos(x, 2, 5)); // 4 x 5 ticks
+            helper.assertBlockPresent(Blocks.LAVA, new BlockPos(3, 2, 7)); // 30 ticks per block
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 2, 1)); // the fire went out
+            trough(helper, 5, Blocks.WATER); // a new source, just before the fight ends
+            cleanup(player, zombie);
+            helper.runAfterDelay(60, () -> {
+                for (int x = 2; x <= 5; x++) helper.assertBlockPresent(Blocks.WATER, new BlockPos(x, 2, 5));
+                helper.succeed();
+            });
+        });
+    }
+
+    /** A 5 long channel along x at z (stone all around) with a fluid source at x = 1. */
+    private static void trough(GameTestHelper helper, int z, net.minecraft.world.level.block.Block fluid) {
+        for (int x = 0; x <= 6; x++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                boolean channel = dz == 0 && x >= 1 && x <= 5;
+                helper.setBlock(new BlockPos(x, 2, z + dz), channel ? Blocks.AIR : Blocks.STONE);
+            }
+        }
+        helper.setBlock(new BlockPos(1, 2, z), fluid);
     }
 
     /** Speed and Slowness change the movement per turn, at once when gained on your own turn. */

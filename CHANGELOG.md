@@ -66,7 +66,11 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   marks everyone in it, you and your allies included. Damage is vanilla's.
 - Ender pearls (Throw) and chorus fruit (Use) work on your turn: they cost the action, teleport you, and use no movement.
 - Effects count per round in a fight. Potion effects, burning and hunger healing stand still while others take their turns;
-  6 seconds of them pass at once when your turn starts, for mobs as well. Levitation stays in real time.
+  6 seconds of them pass at once when your turn starts, for mobs as well.
+  Levitation lifts you by 6 seconds' worth then, and you hover in between.
+- Lava, fire, campfires, magma, cactus, the void and drowning count per round too. Touching one deals one normal hit; if you
+  are still in it when your turn ends, you take the rest of 6 seconds at once.
+- Water, lava and fire near a fight stand still and spread 6 seconds' worth when a new round starts.
 - Speed and Slowness change the movement you and mobs get per turn (+20% / -15% per level).
 
 ### Known limitations
@@ -74,4 +78,3 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 - No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
 - Reactions, opportunity attacks, Dodge and Disengage are not implemented.
 - Players in a fight cannot mount anything or glide with an elytra; wind charges only work from the action bar.
-- Standing in lava or fire and drowning still hurt in real time while you wait for your turn.

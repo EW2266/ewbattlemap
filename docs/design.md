@@ -79,10 +79,18 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   turn starts. (Frozen state only applies between turns.)
 - **Effects count per round (user decision 2026-12-19, `server/effect/RoundClock`):** inside an encounter, potion effects,
   burning and hunger healing are paused for everyone; 120 ticks (6 s) of them are played at the start of each own turn.
-  Levitation stays in real time (it moves the target all the time), and so do contact hazards (lava, fire blocks,
-  drowning). This needs the mod's first two mixins (`LivingEntity.tickEffects`, `Player.tick` → food): no event exists
-  before an effect ticks. Speed / Slowness scale the movement per turn (+20% / -15% per level, on top of
+  Levitation lifts by one round's height then (about 5.4 blocks per level) and hovers in between. Speed / Slowness scale the movement per turn (+20% / -15% per level, on top of
   `CombatantStatsEvent`), at once when gained on your own turn.
+- **Hazards count per round (user decision 2026-12-19, details lead choice):** lava, fire blocks, campfires, magma,
+  cactus, being stuck in a wall and the void deal one normal hit on contact, at most one per kind and round. Who still
+  stands in one at the **end of their own turn** takes the rest of 6 seconds (12 hits in all: lava and void 48, fire 12,
+  before armor), so someone pushed in gets a turn to climb out. One round of breathing also passes at the end of the
+  turn. A player falling into the void stays in the fight and sinks slowly. Still real time: powder snow, world border.
+- **Water, lava and fire spreading (user decision 2026-12-19, `server/effect/SpreadClock`):** within radius + leave
+  margin (24 blocks) of a fighter they stand still; 6 seconds of spreading run at once when a new round starts. Held
+  ticks stay in the level's own schedule, so they go on after the fight. Lava doesn't ignite things nearby in a fight.
+- Mixins (no events exist for these): `LivingEntity.tickEffects` / `travel` (levitation), `Player.tick` (food),
+  `ServerLevel.tickFluid` / `tickBlock` / `tickChunk`, `LevelTicks.schedule`.
 - Initiative ties (engine acts as GM, which SRD 5.2.1 allows): higher DEX modifier, then players before
   non-players, then random. (5.2.1 lets tied players choose their own order — possible later as a UI option.) Cover: none in v1.
   Ready action: v2.

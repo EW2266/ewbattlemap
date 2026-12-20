@@ -16,7 +16,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -77,6 +79,26 @@ public final class EncounterManager {
     public static Optional<CombatEncounter> byId(int id) {
         for (CombatEncounter enc : ENCOUNTERS) if (enc.id() == id && !enc.isEnded()) return Optional.of(enc);
         return Optional.empty();
+    }
+
+    /** The running encounter with the member closest to {@code pos} within range (radius + leave margin), or null. */
+    @Nullable
+    public static CombatEncounter nearestTo(ServerLevel level, BlockPos pos) {
+        if (ENCOUNTERS.isEmpty()) return null; // asked for every fluid and fire tick
+        double range = EncounterSettings.radius + EncounterSettings.leaveMargin;
+        double best = range * range;
+        CombatEncounter nearest = null;
+        for (CombatEncounter enc : ENCOUNTERS) {
+            if (enc.isEnded() || enc.level() != level) continue;
+            for (Entity m : enc.members()) {
+                double d = m.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                if (d <= best) {
+                    best = d;
+                    nearest = enc;
+                }
+            }
+        }
+        return nearest;
     }
 
     /** Ends the player's turn (command entry point). */

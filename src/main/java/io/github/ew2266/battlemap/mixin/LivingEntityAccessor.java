@@ -8,4 +8,10 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface LivingEntityAccessor {
     @Invoker("tickEffects")
     void ewbattlemap$tickEffects();
+
+    @Invoker("decreaseAirSupply")
+    int ewbattlemap$decreaseAirSupply(int air);
+
+    @Invoker("increaseAirSupply")
+    int ewbattlemap$increaseAirSupply(int air);
 }

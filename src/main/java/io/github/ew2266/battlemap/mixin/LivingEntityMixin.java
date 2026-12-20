@@ -16,4 +16,10 @@ public abstract class LivingEntityMixin {
     private Set<Holder<MobEffect>> ewbattlemap$tickableEffects(Set<Holder<MobEffect>> all) {
         return RoundClock.tickable((LivingEntity) (Object) this, all);
     }
+
+    /** The upward speed per Levitation level: 0 in an encounter, which makes the entity hover. Client too (own player). */
+    @ModifyExpressionValue(method = "travel", at = @At(value = "CONSTANT", args = "doubleValue=0.05"))
+    private double ewbattlemap$levitationSpeed(double perLevel) {
+        return RoundClock.hovers((LivingEntity) (Object) this) ? 0.0 : perLevel;
+    }
 }

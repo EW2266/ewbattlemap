@@ -1,39 +1,55 @@
 package io.github.ew2266.battlemap.server.effect;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.mixin.EntityAccessor;
 import io.github.ew2266.battlemap.mixin.LivingEntityAccessor;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
-import java.util.AbstractSet;
+import io.github.ew2266.battlemap.server.sync.SyncedTurnState;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Effects count per round, not per real second (user decision 2026-12-19). While a creature or player is in an encounter,
- * its potion effects, burning and (players) hunger healing are paused. At the start of each of its turns one round, 6
- * seconds, passes for them at once ({@link #advanceRound}). Everyone gets the same clock, however long turns take.
- * <p>
- * Levitation stays in real time: it moves the target all the time, so pausing it would lift someone for a whole round of
- * waiting. Contact hazards (standing in lava or fire, drowning) are not effects and stay in real time too.
- * <p>
- * Pausing: effects and food through the two mixins, burning by restoring the fire ticks around the entity's tick. Server
- * thread only.
+ * Effects and hazards count per round, not per real second (user decisions 2026-12-19). While a creature or player is in
+ * an encounter they are paused, and one round, 6 seconds, passes for them at once, however long turns take:
+ * <ul>
+ *   <li><b>Start of its turn</b> ({@link #advanceRound}): potion effects, burning, hunger healing. Levitation lifts it by
+ *   one round's height; between rounds it hovers ({@link #hovers}).</li>
+ *   <li><b>End of its turn</b> ({@link #endTurn}): what it is still standing in (lava, fire, the void...) and breathing.
+ *   So a creature pushed into lava always gets a turn to climb out. Touching a hazard still deals one normal hit, at most
+ *   one per kind and round, so walking through it is not free.</li>
+ * </ul>
+ * Pausing: effects, food and levitation through mixins, burning by restoring the fire ticks around the entity's tick,
+ * contact damage and air through events. Server thread only, except {@link #hovers} and the breathing event.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID)
 public final class RoundClock {
@@ -42,6 +58,19 @@ public final class RoundClock {
 
     /** The entity whose round is being played through right now (its effects tick). */
     @Nullable private static LivingEntity advancing;
+    /** Vanilla's hurt cooldown lets a hazard hit every 10 ticks. */
+    private static final int CONTACT_HITS = ROUND_TICKS / 10;
+    /** Blocks per tick and level at the steady speed of Levitation (LivingEntity.travel): v = 0.98 (0.8 v + 0.01). */
+    private static final double LIFT_PER_TICK = 0.0098 / (1 - 0.98 * 0.8);
+    /** Damage for being somewhere, dealt again and again while the entity is there. */
+    private static final List<ResourceKey<DamageType>> CONTACT = List.of(DamageTypes.LAVA, DamageTypes.IN_FIRE,
+        DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR, DamageTypes.CACTUS, DamageTypes.IN_WALL,
+        DamageTypes.FELL_OUT_OF_WORLD);
+
+    /** The kinds of contact damage that already hit an entity this round. */
+    private static final Map<Entity, Set<DamageType>> TOUCHED = new WeakHashMap<>();
+    /** While set, contact damage to the advancing entity is only reported here. */
+    @Nullable private static BiConsumer<DamageSource, Float> probe;
     /** Burning entities inside their own tick: {real fire ticks, the value put in for this tick}. */
     private static final Map<Entity, int[]> FIRE = new IdentityHashMap<>();
 
@@ -51,15 +80,20 @@ public final class RoundClock {
         return entity != advancing && !entity.level().isClientSide && EncounterManager.find(entity).isPresent();
     }
 
-    private static boolean realTime(Holder<MobEffect> effect) {
-        return effect.equals(MobEffects.LEVITATION);
+    /** {@link #isPaused} for either side: on the client only its own player is simulated there. */
+    private static boolean stopped(Entity entity) {
+        if (!entity.level().isClientSide) return isPaused(entity);
+        return entity instanceof Player p && p.isLocalPlayer() && SyncedTurnState.inCombat();
     }
 
-    /** The effects {@code LivingEntity.tickEffects} may tick now: all; only real-time ones (paused); or only the others. */
+    /** The effects {@code LivingEntity.tickEffects} may tick now: none while paused. */
     public static Set<Holder<MobEffect>> tickable(LivingEntity entity, Set<Holder<MobEffect>> all) {
-        if (all.isEmpty() || entity.level().isClientSide) return all;
-        if (entity == advancing) return new Filtered(all, false);
-        return isPaused(entity) ? new Filtered(all, true) : all;
+        return !all.isEmpty() && isPaused(entity) ? Set.of() : all;
+    }
+
+    /** Levitation holds the entity at its height instead of lifting it (both sides: players move on the client). */
+    public static boolean hovers(LivingEntity entity) {
+        return stopped(entity);
     }
 
     // ---------------------------------------------------------------- one round
@@ -70,9 +104,13 @@ public final class RoundClock {
         int tickCount = entity.tickCount;
         LivingEntity previous = advancing;
         advancing = entity;
+        TOUCHED.remove(entity);
+        double lift = 0;
         try {
             burn(entity);
             for (int i = 0; i < ROUND_TICKS && entity.isAlive() && !entity.getActiveEffects().isEmpty(); i++) {
+                MobEffectInstance levitation = entity.getEffect(MobEffects.LEVITATION);
+                if (levitation != null) lift += LIFT_PER_TICK * (levitation.getAmplifier() + 1);
                 entity.tickCount++; // effects without end are timed by tickCount (MobEffectInstance.tick)
                 entity.invulnerableTime = 0; // each tick of damage counts, as it would spread over 6 seconds
                 ((LivingEntityAccessor) entity).ewbattlemap$tickEffects();
@@ -88,6 +126,7 @@ public final class RoundClock {
             entity.tickCount = tickCount;
             entity.invulnerableTime = 0; // must not protect from the next attack
         }
+        if (lift > 0 && entity.isAlive()) lift(entity, lift);
         if (entity instanceof ServerPlayer player && player.connection != null) {
             for (MobEffectInstance effect : player.getActiveEffects()) { // the client's timers stood still
                 player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect, false));
@@ -107,6 +146,119 @@ public final class RoundClock {
         entity.hurt(entity.damageSources().onFire(), damage);
     }
 
+    /** Raises the entity by {@code height}, or until it hits a ceiling. */
+    private static void lift(LivingEntity entity, double height) {
+        if (entity.isPassenger()) return;
+        double up = 0;
+        while (up < height) {
+            double next = Math.min(height, up + 0.1);
+            if (!entity.level().noCollision(entity, entity.getBoundingBox().move(0, next, 0).deflate(1.0E-5))) break;
+            up = next;
+        }
+        if (up > 0) entity.teleportTo(entity.getX(), entity.getY() + up, entity.getZ());
+        entity.resetFallDistance();
+    }
+
+    // ---------------------------------------------------------------- hazards: contact damage and air
+
+    /** Ends the entity's turn: one round of breathing and of whatever it is still standing in. It may die from it. */
+    public static void endTurn(LivingEntity entity) {
+        if (entity.level().isClientSide || !entity.isAlive()) return;
+        LivingEntity previous = advancing;
+        advancing = entity;
+        try {
+            LivingEntityAccessor access = (LivingEntityAccessor) entity;
+            for (int i = 0; i < ROUND_TICKS && entity.isAlive(); i++) {
+                int air = entity.getAirSupply();
+                entity.invulnerableTime = 0;
+                CommonHooks.onLivingBreathe(entity, air - access.ewbattlemap$decreaseAirSupply(air),
+                    access.ewbattlemap$increaseAirSupply(air) - air);
+            }
+            DamageSource[] source = {null};
+            float[] amount = {0};
+            probe = (s, a) -> {
+                if (a <= amount[0]) return; // like vanilla's hurt cooldown: only the worst one counts
+                source[0] = s;
+                amount[0] = a;
+            };
+            try {
+                touchHazards(entity);
+            } finally {
+                probe = null;
+            }
+            // The hit on contact was the first of the round.
+            int hits = source[0] == null ? 0 : CONTACT_HITS - (touched(entity, source[0]) ? 1 : 0);
+            for (int i = 0; i < hits && entity.isAlive(); i++) {
+                entity.invulnerableTime = 0;
+                entity.hurt(source[0], amount[0]);
+            }
+        } finally {
+            advancing = previous;
+            entity.invulnerableTime = 0;
+        }
+    }
+
+    /** Runs the vanilla code that hurts an entity for where it is, as one tick would. */
+    private static void touchHazards(LivingEntity entity) {
+        if (entity.isInLava()) entity.lavaHurt();
+        entity.checkBelowWorld();
+        ((EntityAccessor) entity).ewbattlemap$checkInsideBlocks(); // fire, campfire, cactus
+        if (entity.onGround()) { // magma
+            BlockPos below = entity.getOnPos();
+            BlockState state = entity.level().getBlockState(below);
+            state.getBlock().stepOn(entity.level(), below, state, entity);
+        }
+        if (entity.isInWall()) entity.hurt(entity.damageSources().inWall(), 1.0F);
+    }
+
+    private static boolean isContact(DamageSource source) {
+        if (source.getEntity() != null || source.getDirectEntity() != null) return false;
+        for (ResourceKey<DamageType> type : CONTACT) if (source.is(type)) return true;
+        return false;
+    }
+
+    private static boolean touched(LivingEntity entity, DamageSource source) {
+        Set<DamageType> types = TOUCHED.get(entity);
+        return types != null && types.contains(source.type());
+    }
+
+    /** Forgets an entity that left its encounter. */
+    public static void forget(Entity entity) {
+        TOUCHED.remove(entity);
+    }
+
+    /** Contact damage in an encounter: the first hit of each kind per round counts, the rest waits for {@link #endTurn}. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || !isContact(event.getSource())) return;
+        if (entity == advancing) {
+            if (probe != null) {
+                probe.accept(event.getSource(), event.getAmount());
+                event.setCanceled(true);
+            }
+            return;
+        }
+        if (!isPaused(entity)) return;
+        if (TOUCHED.computeIfAbsent(entity, e -> new HashSet<>()).add(event.getSource().type())) entity.invulnerableTime = 0;
+        else event.setCanceled(true);
+    }
+
+    /** Nobody uses up or gains air between rounds (both sides, or the bubbles on screen would drift). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBreathe(LivingBreatheEvent event) {
+        if (!stopped(event.getEntity())) return;
+        event.setCanBreathe(true);
+        event.setRefillAirAmount(0);
+    }
+
+    /** Nobody falls through the void while waiting: they sink slowly (slower would count as flying for the server). */
+    private static void holdInVoid(Player player) {
+        if (player.getY() >= player.level().getMinBuildHeight() - 64 || !stopped(player)) return;
+        Vec3 v = player.getDeltaMovement();
+        player.setDeltaMovement(v.x, Math.max(v.y, -0.05), v.z);
+    }
+
     // ---------------------------------------------------------------- burning is paused around the tick
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -122,6 +274,7 @@ public final class RoundClock {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
         holdFire(event.getEntity());
+        holdInVoid(event.getEntity());
     }
 
     @SubscribeEvent
@@ -142,51 +295,10 @@ public final class RoundClock {
     private static void restoreFire(Entity entity) {
         if (FIRE.isEmpty() || entity.level().isClientSide) return;
         int[] f = FIRE.remove(entity);
-        // Any other value: put out (water) or set on fire again during the tick, which stands.
-        if (f != null && entity.getRemainingFireTicks() == f[1] - 1) entity.setRemainingFireTicks(f[0]);
-    }
-
-    // ---------------------------------------------------------------- effect filter
-
-    /** View of the effect keys, with removal (tickEffects removes expired effects through the iterator). */
-    private static final class Filtered extends AbstractSet<Holder<MobEffect>> {
-        private final Set<Holder<MobEffect>> all;
-        private final boolean realTime;
-
-        Filtered(Set<Holder<MobEffect>> all, boolean realTime) {
-            this.all = all;
-            this.realTime = realTime;
-        }
-
-        @Override
-        public Iterator<Holder<MobEffect>> iterator() {
-            // remove() must hit the element last returned, so no look-ahead on the live iterator: pick from a copy.
-            Iterator<Holder<MobEffect>> picked = all.stream().filter(e -> realTime(e) == realTime).toList().iterator();
-            return new Iterator<>() {
-                @Nullable private Holder<MobEffect> last;
-
-                @Override public boolean hasNext() { return picked.hasNext(); }
-
-                @Override public Holder<MobEffect> next() {
-                    // An effect's own tick may have removed a later one: tickEffects can't take a missing key.
-                    last = picked.next();
-                    if (!all.contains(last)) throw new java.util.ConcurrentModificationException(); // caught there, as vanilla
-                    return last;
-                }
-
-                @Override public void remove() {
-                    if (last == null) throw new IllegalStateException();
-                    all.remove(last);
-                    last = null;
-                }
-            };
-        }
-
-        @Override
-        public int size() {
-            int n = 0;
-            for (Holder<MobEffect> e : all) if (realTime(e) == realTime) n++;
-            return n;
-        }
+        if (f == null) return;
+        // Standing in fire blocks adds 1 per block and tick (BaseFireBlock.entityInside), which must not pile up while
+        // waiting. Any other value: put out (water) or set on fire again during the tick, which stands.
+        int added = entity.getRemainingFireTicks() - (f[1] - 1);
+        if (added >= 0 && added <= 8) entity.setRemainingFireTicks(f[0]);
     }
 }
