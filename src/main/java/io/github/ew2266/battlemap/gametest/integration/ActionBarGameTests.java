@@ -738,6 +738,11 @@ public final class ActionBarGameTests {
                 helper.assertTrue(Math.abs(left - movementLeft(player) - 2) < 0.01, "2 blocks, spent " + (left - movementLeft(player)));
                 helper.assertTrue(enc.hasActionLeft(player) && !enc.hasBonusActionLeft(player), "Bonus Action spent, action kept");
                 helper.assertFalse(jump(helper, player, new BlockPos(1, 2, 4)), "only once");
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_AXE));
+                player.attack(zombie);
+                helper.assertTrue(enc.hasAttackedThisTurn(player) && ActionBar.build(enc, player).entries().stream()
+                    .noneMatch(e -> e.kind() == ActionKind.OFFHAND_ATTACK && e.enabled()), "no Bonus Action left for the off hand");
                 enc.requestEndTurn(player);
                 return false;
             }

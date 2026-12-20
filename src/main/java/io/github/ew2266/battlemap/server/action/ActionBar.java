@@ -37,6 +37,7 @@ public final class ActionBar {
             Component reason = null;
             if (!enc.hasAttackedThisTurn(player)) reason = Reasons.attackFirst();
             else if (enc.offHandAttackUsed(player)) reason = Reasons.offHandUsed();
+            else if (!enc.hasBonusActionLeft(player)) reason = Reasons.noBonusAction();
             list.add(entry(ActionKind.OFFHAND_ATTACK, true, off, reason));
         }
 
