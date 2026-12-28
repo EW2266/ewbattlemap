@@ -38,11 +38,11 @@ public final class EncounterCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         CombatEncounter.EndTurnResult result = EncounterManager.requestEndTurn(player);
         switch (result) {
-            case ENDED -> ctx.getSource().sendSuccess(() -> Component.literal("Turn ended."), false);
-            case NOT_IN_ENCOUNTER -> ctx.getSource().sendFailure(Component.literal("You are not in combat."));
-            case NOT_YOUR_TURN -> ctx.getSource().sendFailure(Component.literal("It is not your turn."));
+            case ENDED -> ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("ewbattlemap.turn.ended", "Turn ended."), false);
+            case NOT_IN_ENCOUNTER -> ctx.getSource().sendFailure(Component.translatableWithFallback("ewbattlemap.turn.not_in_combat", "You are not in combat."));
+            case NOT_YOUR_TURN -> ctx.getSource().sendFailure(Component.translatableWithFallback("ewbattlemap.turn.not_your_turn", "It is not your turn."));
             case PENDING_RESOLUTION -> ctx.getSource().sendFailure(
-                Component.literal("Wait: a projectile from your turn has not landed yet."));
+                Component.translatableWithFallback("ewbattlemap.turn.pending", "Wait: a projectile from your turn has not landed yet."));
         }
         return result == CombatEncounter.EndTurnResult.ENDED ? 1 : 0;
     }
@@ -51,10 +51,10 @@ public final class EncounterCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         CombatEncounter.DashResult result = EncounterManager.requestDash(player);
         switch (result) {
-            case DASHED -> ctx.getSource().sendSuccess(() -> Component.literal("Dash: your movement this turn is doubled."), false);
-            case NOT_IN_ENCOUNTER -> ctx.getSource().sendFailure(Component.literal("You are not in combat."));
-            case NOT_YOUR_TURN -> ctx.getSource().sendFailure(Component.literal("It is not your turn."));
-            case NO_ACTION_LEFT -> ctx.getSource().sendFailure(Component.literal("You have already used your action this turn."));
+            case DASHED -> ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("ewbattlemap.turn.dashed", "Dash: your movement this turn is doubled."), false);
+            case NOT_IN_ENCOUNTER -> ctx.getSource().sendFailure(Component.translatableWithFallback("ewbattlemap.turn.not_in_combat", "You are not in combat."));
+            case NOT_YOUR_TURN -> ctx.getSource().sendFailure(Component.translatableWithFallback("ewbattlemap.turn.not_your_turn", "It is not your turn."));
+            case NO_ACTION_LEFT -> ctx.getSource().sendFailure(Component.translatableWithFallback("ewbattlemap.turn.no_action", "You have already used your action this turn."));
         }
         return result == CombatEncounter.DashResult.DASHED ? 1 : 0;
     }

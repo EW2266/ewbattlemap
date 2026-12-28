@@ -144,7 +144,8 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   that is not a calm-unless-provoked kind. Neutral mobs (wolf, iron golem, bee, polar bear, enderman, zombified
   piglin, piglins, spiders in light) and passive mobs count only while they target a player.
 - Hitting a passive or calm neutral mob outside combat is **not** a fight: the hit lands in real time. If the mob
-  fights back, its new target starts combat. When no member is hostile any more (killed, calmed down), combat ends.
+  fights back, its new target starts combat. The same goes for a creative player hitting a mob that targets nobody: mobs
+  never target creative players, so there is no fight to have (bug fix 2026-12-27). When no member is hostile any more (killed, calmed down), combat ends.
 - Passive/neutral mobs in range still join as third parties (they take turns) but never keep combat going.
 - **Combat lasts only while some mob has aggro (user decision 2026-12-16, playtest 2):** once combat is running, it
   ends when no mob targets a player, even if monsters are still near (e.g. they lost you behind walls or beyond their

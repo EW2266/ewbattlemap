@@ -1,6 +1,7 @@
 package io.github.ew2266.battlemap.gametest.encounter;
 
 import io.github.ew2266.battlemap.BattleMapMod;
+import io.github.ew2266.battlemap.gametest.TestPlayers;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
 import java.util.Optional;
@@ -100,6 +101,60 @@ public final class EncounterGameTests {
         finishAfter(helper, 2, player, () -> {
             helper.assertTrue(EncounterManager.find(player).isEmpty(), "hitting a cow must not start combat");
             helper.assertTrue(cow.getHealth() < before, "the hit on the cow should land (health " + cow.getHealth() + ")");
+        });
+    }
+
+    /** Monsters never target a creative player, so hitting one is no fight: the hit lands in real time. */
+    @GameTest(template = "arena_9x5x9")
+    public static void creativeHitOnMonsterLands(GameTestHelper helper) {
+        String group = group("creativehit");
+        ServerPlayer player = mockPlayer(helper, group, new BlockPos(3, 1, 4)); // the vanilla mock is always creative
+        Zombie zombie = tagged(helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4)), group);
+        float before = zombie.getHealth();
+        player.attack(zombie);
+        boolean started = EncounterManager.find(player).isPresent();
+        finishAfter(helper, 2, player, () -> {
+            helper.assertTrue(!started, "a creative player's hit must not start combat");
+            helper.assertTrue(zombie.getHealth() < before, "the hit should land (health " + zombie.getHealth() + ")");
+        });
+    }
+
+    /** A hoglin that hasn't noticed the player keeps its target in the brain: hitting it starts a fight that lasts. */
+    @GameTest(template = "arena_9x5x9")
+    public static void hittingCalmHoglinStartsLastingFight(GameTestHelper helper) {
+        String group = group("hoglinhit");
+        ServerPlayer player = TestPlayers.survival(helper);
+        player.addTag(group);
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 4)));
+        player.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        var hoglin = tagged(helper.spawn(EntityType.HOGLIN, new BlockPos(4, 1, 4)), group);
+        hoglin.setImmuneToZombification(true);
+        player.attack(hoglin);
+        finishAfter(helper, 5, player, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            helper.assertTrue(enc != null && enc.isHostile(hoglin), "the hoglin should fight back");
+        });
+    }
+
+    /** A neutral mob takes the hit in real time and then starts the fight itself. */
+    @GameTest(template = "arena_9x5x9")
+    public static void hittingCalmGolemLandsThenItFightsBack(GameTestHelper helper) {
+        String group = group("golemhit");
+        ServerPlayer player = TestPlayers.survival(helper);
+        player.addTag(group);
+        Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 4)));
+        player.moveTo(pos.x, pos.y, pos.z, 0, 0);
+        var golem = tagged(helper.spawn(EntityType.IRON_GOLEM, new BlockPos(5, 1, 4)), group);
+        float before = golem.getHealth();
+        // Not on its first tick: HurtByTargetGoal ignores a hit whose timestamp equals its initial 0.
+        boolean[] landed = new boolean[1];
+        helper.runAfterDelay(5, () -> {
+            player.attack(golem);
+            landed[0] = golem.getHealth() < before;
+        });
+        finishAfter(helper, 30, player, () -> {
+            helper.assertTrue(landed[0], "the hit on a calm golem should land");
+            helper.assertTrue(EncounterManager.find(player).isPresent(), "the golem should fight back");
         });
     }
 

@@ -177,7 +177,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             else mobs.add(e);
         }
         BattleMapServices.freeze().freeze(level, mobs);
-        enc.announce(Component.literal("Combat!").withStyle(ChatFormatting.GOLD)); // the order is in the turn list
+        enc.announce(Component.translatableWithFallback("ewbattlemap.fight.start", "Combat!").withStyle(ChatFormatting.GOLD)); // the order is in the turn list
         return enc;
     }
 
@@ -313,7 +313,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (e instanceof ServerPlayer sp) BattleMapServices.movement().lock(sp);
         else BattleMapServices.freeze().freeze(level, List.of(e));
         BattleMapMod.LOGGER.debug("Encounter #{}: {} joined with initiative {}", id, e, total);
-        announce(Component.empty().append(e.getDisplayName()).append(" joins the fight (initiative " + total + ")"));
+        announce(Component.translatableWithFallback("ewbattlemap.fight.joined",
+            "%1$s joins the fight (initiative %2$s)", e.getDisplayName(), total));
         NeoForge.EVENT_BUS.post(new EncounterEvent.ParticipantJoined(this, e, total));
     }
 
@@ -326,13 +327,15 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor != null && actor.getUUID().equals(e.getUUID())) actorRemoved = true;
         if (e instanceof ServerPlayer sp) {
             BattleMapServices.movement().release(sp);
-            FightFeedPayload.send(sp, Component.literal("You left the combat (" + reason + ")").withStyle(ChatFormatting.GRAY));
+            FightFeedPayload.send(sp, Component.translatableWithFallback("ewbattlemap.fight.you_left",
+                "You left the combat (%s)", reasonText(reason)).withStyle(ChatFormatting.GRAY));
         } else {
             releaseMobHold(e);
             if (!e.isRemoved()) BattleMapServices.freeze().unfreeze(level, List.of(e));
         }
         BattleMapMod.LOGGER.debug("Encounter #{}: {} removed ({})", id, e, reason);
-        announce(Component.empty().append(e.getDisplayName()).append(" is out of the fight (" + reason + ")")
+        announce(Component.translatableWithFallback("ewbattlemap.fight.left", "%1$s is out of the fight (%2$s)",
+            e.getDisplayName(), reasonText(reason))
             .withStyle(ChatFormatting.GRAY));
         NeoForge.EVENT_BUS.post(new EncounterEvent.ParticipantLeft(this, e, reason));
     }
@@ -385,7 +388,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor instanceof ServerPlayer sp) {
             updateSpeedFactor(sp);
             if (elapsed >= EncounterSettings.playerTurnTimeoutTicks && rules.canEndTurn()) {
-                FightFeedPayload.send(sp, Component.literal("Turn time is up.").withStyle(ChatFormatting.GRAY));
+                FightFeedPayload.send(sp, Component.translatableWithFallback("ewbattlemap.fight.time_up", "Turn time is up.").withStyle(ChatFormatting.GRAY));
                 rules.endTurn();
             }
             return;
@@ -755,7 +758,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
 
     @Override
     public void roundStarted(Encounter encounter, int round) {
-        announce(Component.literal("Round " + round).withStyle(ChatFormatting.GOLD));
+        announce(Component.translatableWithFallback("ewbattlemap.fight.round", "Round %s", round).withStyle(ChatFormatting.GOLD));
         if (round > 1) SpreadClock.advanceRound(this); // one round of water, lava and fire spreading
         NeoForge.EVENT_BUS.post(new EncounterEvent.RoundStarted(this, round));
     }
@@ -777,14 +780,15 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         if (actor instanceof LivingEntity living) RoundClock.advanceRound(living);
         speedFactor = speedFactor(actor);
         if (surprisedTurn) {
-            announce(Component.empty().append(actor.getDisplayName()).append(" is surprised and loses this turn")
+            announce(Component.translatableWithFallback("ewbattlemap.fight.surprised",
+                "%s is surprised and loses this turn", actor.getDisplayName())
                 .withStyle(ChatFormatting.GRAY));
         }
         if (actor instanceof ServerPlayer sp) {
             BattleMapServices.movement().startTurn(sp, surprisedTurn ? 0 : participant.speedBlocks() * speedFactor,
                 statsOf(sp, false, false).getSwimCost());
             speedShares = surprisedTurn ? 0 : 1;
-            FightFeedPayload.send(sp, Component.literal("Your turn!").withStyle(ChatFormatting.GREEN));
+            FightFeedPayload.send(sp, Component.translatableWithFallback("ewbattlemap.fight.your_turn", "Your turn!").withStyle(ChatFormatting.GREEN));
         } else {
             prevSwinging = actor instanceof LivingEntity l && l.swinging;
             mobSpent = 0;
@@ -839,7 +843,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         }
         BattleMapServices.freeze().unfreeze(level, mobs);
         BattleMapMod.LOGGER.info("Encounter #{} ended after round {}: {}", id, rules.round(), endReason);
-        announce(Component.literal("Combat is over (" + endReason + ").").withStyle(ChatFormatting.GOLD));
+        announce(Component.translatableWithFallback("ewbattlemap.fight.over", "Combat is over (%s).", reasonText(endReason)).withStyle(ChatFormatting.GOLD));
         NeoForge.EVENT_BUS.post(new EncounterEvent.Ended(this, endReason));
     }
 
@@ -883,6 +887,11 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
     private Component nameOf(String uuid) {
         Entity e = members.get(UUID.fromString(uuid));
         return e == null ? Component.literal(uuid) : e.getDisplayName();
+    }
+
+    /** A reason ("out of range") as shown to players; the API and the log keep the English text. */
+    private static Component reasonText(String reason) {
+        return Component.translatableWithFallback("ewbattlemap.reason." + reason.replace(' ', '_'), reason);
     }
 
     private void announce(Component message) {

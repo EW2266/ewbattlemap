@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanilla content only.
 
 ### Added
+- **Languages.** English, Simplified Chinese, Traditional Chinese (Taiwan) and Japanese
+  (our own translations).
 - **Turn-based encounters.** Exploration stays real time. A fight starts the moment a hostile mob targets a player
   or a player attacks a hostile mob (that first hit is not landed for free; it can be made on the player's turn).
   Players and mobs within range (16 blocks by default) join the encounter. Mobs that wander into range later join it

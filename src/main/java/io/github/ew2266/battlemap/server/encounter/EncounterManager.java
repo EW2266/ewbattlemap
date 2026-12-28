@@ -32,6 +32,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.monster.warden.AngerLevel;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.Spider;
@@ -272,7 +276,7 @@ public final class EncounterManager {
         CombatEncounter targetEnc = find(target).orElse(null);
         if (enc != null) {
             if (!enc.isActing(player)) {
-                player.displayClientMessage(Component.literal("It is not your turn.").withStyle(ChatFormatting.RED), true);
+                refuse(player, "ewbattlemap.turn.not_your_turn", "It is not your turn.");
                 return true;
             }
             if (targetEnc != null && targetEnc != enc) return true;
@@ -283,7 +287,7 @@ public final class EncounterManager {
             if (EncounterSettings.playerAttackSpendsAction) {
                 var budget = enc.currentBudget();
                 if (budget.isPresent() && !budget.get().spendAction()) {
-                    player.displayClientMessage(Component.literal("You have no action left this turn.").withStyle(ChatFormatting.RED), true);
+                    refuse(player, "ewbattlemap.turn.no_action", "You have already used your action this turn.");
                     return true;
                 }
                 if (budget.isPresent()) enc.postActionSpent(player, "attack");
@@ -303,8 +307,15 @@ public final class EncounterManager {
         // Hitting a passive or calm neutral mob is not a fight: the hit lands in real time. If the mob fights back
         // (wolf, iron golem, piglin…), its new target starts the encounter (onTargetChanged).
         if (!isHostileNow(target)) return false;
-        if (startOrJoin(player.serverLevel(), List.of(player, target)).isEmpty()) return false;
+        // Mobs never target a creative player, so there would be no fight to have: the hit lands in real time too.
+        if (player.isCreative() && !hasAggro(target)) return false;
+        CombatEncounter started = startOrJoin(player.serverLevel(), List.of(player, target)).orElse(null);
+        if (started == null) return false;
         provoke(target, player);
+        if (started.members().stream().noneMatch(EncounterManager::hasAggro)) {
+            started.end("no enemies left"); // it can't be provoked (e.g. another mod forbids the target): let the hit land
+            return false;
+        }
         return true;
     }
 
@@ -313,7 +324,16 @@ public final class EncounterManager {
      * the attacker, or the encounter would end at once for lack of aggro (see {@link #hasAggro}).
      */
     private static void provoke(LivingEntity target, ServerPlayer player) {
-        if (target instanceof Mob mob && mob.getTarget() == null && !player.isCreative()) mob.setTarget(player);
+        if (!(target instanceof Mob mob) || mob.getTarget() != null || player.isCreative()) return;
+        mob.setTarget(player);
+        if (mob.getTarget() != null) return;
+        // Brain-driven mobs (hoglin, zoglin, warden, breeze) read their target from the brain, which setTarget doesn't write.
+        if (mob instanceof Warden warden) {
+            warden.increaseAngerAt(player, AngerLevel.ANGRY.getMinimumAnger() + 20, false); // as Warden.hurt L526-536
+            warden.setAttackTarget(player);
+        } else if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+            mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
+        }
     }
 
     /**
