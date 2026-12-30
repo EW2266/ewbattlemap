@@ -65,7 +65,7 @@ public final class ActionHandler {
         boolean free = EncounterManager.find(player).isEmpty();
         Component failure;
         try {
-            failure = run(player, payload);
+            failure = run(player, payload, false);
         } catch (RuntimeException e) {
             io.github.ew2266.battlemap.BattleMapMod.LOGGER.error("Action {} failed for {}", payload.kind(),
                 player.getName().getString(), e);
@@ -79,8 +79,21 @@ public final class ActionHandler {
         return false;
     }
 
+    /** Why the action can't be done now, or null. Changes nothing. */
     @Nullable
-    private static Component run(ServerPlayer player, UseActionPayload p) {
+    static Component check(ServerPlayer player, UseActionPayload payload) {
+        try {
+            return run(player, payload, true);
+        } catch (RuntimeException e) {
+            io.github.ew2266.battlemap.BattleMapMod.LOGGER.error("Checking action {} failed for {}", payload.kind(),
+                player.getName().getString(), e);
+            return Reasons.nothingHappened();
+        }
+    }
+
+    /** @param dry only check, stop before anything changes */
+    @Nullable
+    private static Component run(ServerPlayer player, UseActionPayload p, boolean dry) {
         CombatEncounter enc = EncounterManager.find(player).orElse(null);
         if (player.isSpectator() || !player.isAlive()) return Reasons.nothingHappened();
         if (enc == null) {
@@ -92,37 +105,39 @@ public final class ActionHandler {
         InteractionHand hand = p.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack stack = player.getItemInHand(hand);
         return switch (p.kind()) {
-            case ATTACK -> attack(enc, player, p);
-            case SHOOT, THROW -> shootOrThrow(enc, player, p, hand, stack);
-            case USE -> use(enc, player, hand, stack);
-            case PLACE -> place(enc, player, p, hand, stack);
-            case PULL -> pull(enc, player, p, hand, stack);
-            case DODGE -> dodge(enc, player, stack);
-            case OFFHAND_ATTACK -> offHandAttack(enc, player, p);
-            case MACE_SMASH -> maceSmash(enc, player, p);
-            case JUMP -> jump(enc, player, p);
-            case DASH, END_TURN -> null; // handled above
+            case ATTACK -> attack(enc, player, p, dry);
+            case SHOOT, THROW -> shootOrThrow(enc, player, p, hand, stack, dry);
+            case USE -> use(enc, player, hand, stack, dry);
+            case PLACE -> place(enc, player, p, hand, stack, dry);
+            case PULL -> pull(enc, player, p, hand, stack, dry);
+            case DODGE -> dodge(enc, player, stack, dry);
+            case OFFHAND_ATTACK -> offHandAttack(enc, player, p, dry);
+            case MACE_SMASH -> maceSmash(enc, player, p, dry);
+            case JUMP -> jump(enc, player, p, dry);
+            case DASH -> enc.hasActionLeft(player) ? null : Reasons.noAction(); // done by TurnActionHandler
+            case END_TURN -> null;
         };
     }
 
     // ---------------------------------------------------------------- melee
 
     /**
-     * The bar's Attack normally reaches the server as the vanilla attack packet (the client walks into reach first);
-     * this path makes the same vanilla attack for a target already in reach. The action is spent by the attack hook.
+     * Attack from the bar or a click in the tactical view (the client walks into reach first): the same attack as
+     * vanilla's packet. The action is spent by the attack hook.
      */
     @Nullable
-    private static Component attack(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+    private static Component attack(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, boolean dry) {
         if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         LivingEntity target = livingTarget(player, p);
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         if (!player.canInteractWithEntity(target, REACH_SLACK)) return Reasons.outOfReach();
+        if (dry) return null;
         player.attack(target);
         return null;
     }
 
     @Nullable
-    private static Component offHandAttack(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+    private static Component offHandAttack(CombatEncounter enc, ServerPlayer player, UseActionPayload p, boolean dry) {
         if (player.getOffhandItem().isEmpty() || !ActionItems.offHandAttackAllowed(player)) return Reasons.offHandNotAllowed();
         if (!enc.hasAttackedThisTurn(player)) return Reasons.attackFirst();
         if (enc.offHandAttackUsed(player)) return Reasons.offHandUsed();
@@ -130,6 +145,7 @@ public final class ActionHandler {
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         if (!player.canInteractWithEntity(target, REACH_SLACK)) return Reasons.outOfReach();
         if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+        if (dry) return enc.hasBonusActionLeft(player) ? null : Reasons.noBonusAction();
         switch (enc.spendOffHandAttack(player)) {
             case SPENT -> { }
             case ATTACK_FIRST -> { return Reasons.attackFirst(); }
@@ -142,13 +158,14 @@ public final class ActionHandler {
     }
 
     @Nullable
-    private static Component maceSmash(CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+    private static Component maceSmash(CombatEncounter enc, ServerPlayer player, UseActionPayload p, boolean dry) {
         if (p.offHand() || !ActionItems.isMace(player.getMainHandItem())) return Reasons.wrongItem();
         if (!enc.hasActionLeft(player)) return Reasons.noAction();
         LivingEntity target = livingTarget(player, p);
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         Optional<MeleeActions.SmashPlan> plan = MeleeActions.planSmash(player, target);
         if (plan.isEmpty()) return Reasons.cannotSmash();
+        if (dry) return null;
         MeleeActions.smash(player, plan.get());
         return null;
     }
@@ -157,7 +174,7 @@ public final class ActionHandler {
 
     @Nullable
     private static Component shootOrThrow(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p,
-                                          InteractionHand hand, ItemStack stack) {
+                                          InteractionHand hand, ItemStack stack, boolean dry) {
         boolean shoot = p.kind() == ActionKind.SHOOT;
         if (shoot ? !ActionItems.isShooter(stack) : !ActionItems.isThrowable(stack)) return Reasons.wrongItem();
         if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
@@ -193,7 +210,8 @@ public final class ActionHandler {
         Trajectory.Shot shot = Trajectory.find(player.level(), player, launch, aims, block, flight);
         if (shot == null) return Reasons.blocked();
 
-        // Loading the crossbow is part of the same action.
+        if (dry) return null;
+        // Loading the crossbow is part of the same action (ActionWindup has usually done it by now).
         if (stack.getItem() instanceof CrossbowItem && !CrossbowItem.isCharged(stack)) {
             if (!loadCrossbow(player, hand, stack)) return Reasons.noAmmo();
         }
@@ -234,7 +252,7 @@ public final class ActionHandler {
     }
 
     /** Loads an unloaded crossbow as a full charge would (CrossbowItem.releaseUsing L102-120). */
-    private static boolean loadCrossbow(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+    static boolean loadCrossbow(ServerPlayer player, InteractionHand hand, ItemStack stack) {
         if (!startUse(player, hand)) return false;
         stack.releaseUsing(player.serverLevel(), player, 0); // charge = use duration >= charge duration
         player.stopUsingItem();
@@ -269,13 +287,14 @@ public final class ActionHandler {
      * through ServerPlayer.completeUsingItem (L1418), so LivingEntityUseItemEvent.Finish spends the action.
      */
     @Nullable
-    private static Component use(@Nullable CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack) {
+    private static Component use(@Nullable CombatEncounter enc, ServerPlayer player, InteractionHand hand, ItemStack stack, boolean dry) {
         if (!ActionItems.isUsable(stack)) return Reasons.wrongItem();
         ItemCostEvent.Cost cost = enc == null ? ItemCostEvent.Cost.NONE : ItemCosts.cost(enc, player, stack, ItemCostEvent.Use.CONSUME);
         Component refusal = enc == null ? null : ItemCosts.refusal(enc, player, cost, ItemCostEvent.Use.CONSUME);
         if (refusal != null) return refusal;
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return Reasons.cooldown();
         if (ActionItems.cannotEat(player, stack)) return Reasons.notHungry();
+        if (dry) return null;
         if (player.isUsingItem()) player.stopUsingItem();
         vanillaUse(player, hand, stack);
         if (!player.isUsingItem()) return Reasons.nothingHappened();
@@ -297,7 +316,7 @@ public final class ActionHandler {
      * is paid in there (ItemCosts). Buckets aim with the player's view (BucketItem.use).
      */
     @Nullable
-    private static Component place(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+    private static Component place(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack, boolean dry) {
         if (!ItemCosts.isPlaceAction(stack)) return Reasons.wrongItem();
         if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         if (p.targetBlock().isEmpty()) return Reasons.noTarget();
@@ -305,6 +324,7 @@ public final class ActionHandler {
         if (!player.canInteractWithBlock(pos, 0)) return Reasons.outOfReach();
         BlockHitResult hit = sightOf(player, pos);
         if (hit == null) return Reasons.noLineOfSight();
+        if (dry) return null;
         player.lookAt(EntityAnchorArgument.Anchor.EYES, hit.getLocation());
         ServerLevel level = player.serverLevel();
         boolean sneaking = player.isShiftKeyDown();
@@ -340,13 +360,14 @@ public final class ActionHandler {
 
     /** The whole cast at once: the hook would need several ticks, and the creature can't move meanwhile anyway. */
     @Nullable
-    private static Component pull(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack) {
+    private static Component pull(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, InteractionHand hand, ItemStack stack, boolean dry) {
         if (!(stack.getItem() instanceof FishingRodItem)) return Reasons.wrongItem();
         if (enc != null && !enc.hasActionLeft(player)) return Reasons.noAction();
         LivingEntity target = livingTarget(player, p);
         if (target == null) return p.targetEntity() == UseActionPayload.NO_ENTITY ? Reasons.noTarget() : Reasons.badTarget();
         if (player.distanceTo(target) > RodPull.RANGE) return Reasons.outOfRange();
         if (!player.hasLineOfSight(target)) return Reasons.noLineOfSight();
+        if (dry) return null;
         if (enc != null) enc.spend(player, ItemCostEvent.Cost.ACTION, "pull");
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target, EntityAnchorArgument.Anchor.EYES);
         player.swing(hand, true);
@@ -357,13 +378,14 @@ public final class ActionHandler {
     }
 
     @Nullable
-    private static Component jump(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p) {
+    private static Component jump(@Nullable CombatEncounter enc, ServerPlayer player, UseActionPayload p, boolean dry) {
         if (p.targetBlock().isEmpty()) return Reasons.noTarget();
         ServerMovementGate.INSTANCE.checkPlayer(player); // charge what was walked before the leap
         Component refusal = ActionBar.jumpRefusal(enc, player);
         if (refusal != null) return refusal;
         LeapAction.Plan plan = LeapAction.plan(player.level(), player, p.targetBlock().get(), LeapAction.range(enc, player));
         if (!plan.ok()) return plan.failure();
+        if (dry) return null;
         LeapAction.leap(enc, player, plan);
         return null;
     }
@@ -382,8 +404,9 @@ public final class ActionHandler {
     }
 
     @Nullable
-    private static Component dodge(CombatEncounter enc, ServerPlayer player, ItemStack stack) {
+    private static Component dodge(CombatEncounter enc, ServerPlayer player, ItemStack stack, boolean dry) {
         if (!ActionItems.isShield(stack)) return Reasons.noShield();
+        if (dry) return enc.hasActionLeft(player) ? null : Reasons.noAction();
         return switch (enc.dodge(player)) {
             case SPENT -> {
                 player.displayClientMessage(Reasons.dodging().copy().withStyle(ChatFormatting.GREEN), true);

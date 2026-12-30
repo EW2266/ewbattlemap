@@ -19,6 +19,7 @@
   "ewbattlemap.hud.you": "（你）",
   "ewbattlemap.hud.hp": "%s/%s",
   "ewbattlemap.hud.initiative": "先攻 %s",
+  "ewbattlemap.hud.dodging": "迴避中",
   "ewbattlemap.hud.rounds_left": "（%s 輪）",
   "ewbattlemap.hud.more": "還有 %s 個",
   "ewbattlemap.hud.your_turn": "你的回合",

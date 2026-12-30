@@ -18,6 +18,12 @@
   ],
   "client": [
     "client.CameraMixin",
+    "client.ItemInHandRendererMixin",
+    "client.ItemUseMixin",
+    "client.LivingEntityRendererMixin",
+    "client.LocalItemUseMixin",
+    "client.PlayerModelMixin",
+    "client.PlayerRendererMixin",
     "client.RenderChunkRegionMixin"
   ],
   "injectors": {

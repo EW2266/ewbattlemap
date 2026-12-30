@@ -19,6 +19,7 @@
   "ewbattlemap.hud.you": "(you)",
   "ewbattlemap.hud.hp": "%s/%s",
   "ewbattlemap.hud.initiative": "Initiative %s",
+  "ewbattlemap.hud.dodging": "Dodging",
   "ewbattlemap.hud.rounds_left": "(%s rounds)",
   "ewbattlemap.hud.more": "+%s more",
   "ewbattlemap.hud.your_turn": "Your turn",

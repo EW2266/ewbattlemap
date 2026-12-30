@@ -20,6 +20,8 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -46,6 +48,7 @@ final class TurnListHud {
     private static final int RED = 0xFFD04040;
     private static final int GREY = 0xFF909090;
     private static final int WHITE = 0xFFFFFFFF;
+    private static final ItemStack SHIELD = new ItemStack(Items.SHIELD);
 
     /** Mob types whose model can't be drawn here (a mod's renderer threw): a question mark instead. */
     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
@@ -92,6 +95,7 @@ final class TurnListHud {
         g.fill(x, y, x + CARD_W, y + CARD_H, e.current() ? BG_CURRENT : BG);
         head(g, mc, entity, x + 1, y + 1);
         g.renderOutline(x, y, HEAD + 2, CARD_H, border);
+        if (e.dodging()) shield(g, x + HEAD - 8, y + CARD_H - 11);
 
         int tx = x + HEAD + 5, w = CARD_W - HEAD - 8;
         if (e.maxHp() > 0) {
@@ -112,6 +116,16 @@ final class TurnListHud {
             g.fill(ex, ey, ex + EFFECT, ey + EFFECT, effect.effect().value().getCategory() == MobEffectCategory.HARMFUL ? 0xC0802020 : 0xC0205080);
             g.blit(ex, ey, 0, EFFECT, EFFECT, mc.getMobEffectTextures().get(effect.effect()));
         }
+    }
+
+    /** Mark of a dodging creature. */
+    private static void shield(GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 200.0F); // above the head
+        g.fill(0, 0, 10, 10, 0xE0205080);
+        g.pose().scale(0.625F, 0.625F, 1.0F);
+        g.renderItem(SHIELD, 0, 0);
+        g.pose().popPose();
     }
 
     /** The creature's own model, cut to the area around its eyes. Invisible creatures stay invisible here too. */
@@ -158,6 +172,7 @@ final class TurnListHud {
         if (e.entityId() == mc.player.getId()) name.append(" ").append(Component.translatable("ewbattlemap.hud.you"));
         lines.add(name);
         lines.add(Component.translatable("ewbattlemap.hud.initiative", e.initiative()).withStyle(ChatFormatting.GRAY));
+        if (e.dodging()) lines.add(Component.translatable("ewbattlemap.hud.dodging").withStyle(ChatFormatting.BLUE));
         for (TurnHudPayload.Effect effect : e.effects()) {
             MutableComponent line = Component.empty().append(effect.effect().value().getDisplayName());
             if (effect.amplifier() > 0) line.append(" ").append(Component.translatable("potion.potency." + effect.amplifier()));

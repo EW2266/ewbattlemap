@@ -4,6 +4,7 @@ import io.github.ew2266.battlemap.BattleMapMod;
 import io.github.ew2266.battlemap.client.hud.ActionBarHud;
 import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.server.action.LeapAction;
+import io.github.ew2266.battlemap.server.action.SyncedActions;
 import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.rules.path.Cell;
 import io.github.ew2266.battlemap.rules.path.PathFinder;
@@ -39,7 +40,7 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
  * Tactical clicks and click-to-move. Left click: walk to the hovered cell, or attack / use the hovered entity / block
  * (walking into reach first). Right click or any WASD key cancels a walk. Steering happens in
  * {@link MovementInputUpdateEvent} at HIGH priority, so the movement gate (client.movement, NORMAL) clamps after it.
- * The server stays authoritative: attacks and block use go through vanilla's MultiPlayerGameMode packets.
+ * The server stays authoritative: attacks are bar actions, block use goes through vanilla's MultiPlayerGameMode packets.
  */
 @EventBusSubscriber(modid = BattleMapMod.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class TacticalInteraction implements TacticalState.ClickListener {
@@ -123,7 +124,7 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
     }
 
     /**
-     * A left click while a bar action waits for its target. ATTACK uses the walk-then-vanilla-attack path (plan
+     * A left click while a bar action waits for its target. ATTACK walks into reach first (plan
      * decision 1); the others send {@link UseActionPayload} with the creature (or, if it takes one, the block
      * under the cursor). The server checks range, line of sight, hands and cost again.
      */
@@ -219,6 +220,12 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
         boolean deep = Floating.inDeepWater(player);
         // The jump key is an action key in this view: stay afloat without it.
         if (deep && TacticalState.cameraActive && !input.shiftKeyDown) input.jumping = true;
+        if (SyncedActions.of(player.getId()) != null) { // stand still during a bar action
+            stop();
+            zero(input);
+            input.jumping = deep;
+            return;
+        }
         if (path == null) return;
         // KeyboardInput.tick (run just before this event) sets up/down/left/right from the movement keys.
         if (input.up || input.down || input.left || input.right) {
@@ -352,8 +359,10 @@ public final class TacticalInteraction implements TacticalState.ClickListener {
             return;
         }
         face(player, target.getBoundingBox().getCenter());
-        mc.gameMode.attack(player, target);
-        player.swing(InteractionHand.MAIN_HAND);
+        if (!ActionSelection.send(ActionKind.ATTACK, false, target.getId(), Optional.empty())) {
+            mc.gameMode.attack(player, target);
+            player.swing(InteractionHand.MAIN_HAND);
+        }
         TacticalHover.invalidate();
     }
 

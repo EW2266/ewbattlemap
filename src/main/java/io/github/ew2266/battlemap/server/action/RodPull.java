@@ -29,7 +29,9 @@ public final class RodPull {
         double gap = way.length() - (puller.getBbWidth() + target.getBbWidth()) / 2;
         double blocks = Math.min(event.getBlocks(), gap);
         if (blocks <= 0) return;
+        Vec3 from = target.position();
         target.move(MoverType.SELF, way.normalize().scale(blocks)); // stops at walls
+        ActionAnimPayload.sendNearby(target, new LeapPayload(target.getId(), from, target.position(), 0, 0, ActionTiming.PULL_TICKS));
         if (target instanceof ServerPlayer player) {
             ServerMovementGate.INSTANCE.onExemptTeleport(player);
             player.teleportTo(player.getX(), player.getY(), player.getZ());

@@ -152,13 +152,14 @@ public final class ActionSelection {
         for (int i = 0; i < entries.size(); i++) if (entries.get(i).kind() == ActionKind.END_TURN) pick(i);
     }
 
-    /** Sends the action to the server (it checks everything again). */
-    static void send(ActionKind kind, boolean offHand, int entityId, Optional<BlockPos> block) {
+    /** Sends the action to the server (it checks everything again). False if the server does not have the mod. */
+    static boolean send(ActionKind kind, boolean offHand, int entityId, Optional<BlockPos> block) {
         Minecraft mc = Minecraft.getInstance();
         ClientPacketListener connection = mc.getConnection();
-        if (mc.player == null || connection == null) return;
-        if (!connection.hasChannel(UseActionPayload.TYPE)) return; // server without the mod
+        if (mc.player == null || connection == null) return false;
+        if (!connection.hasChannel(UseActionPayload.TYPE)) return false;
         PacketDistributor.sendToServer(new UseActionPayload(kind, offHand, entityId, block));
+        return true;
     }
 
     // ---- events -----------------------------------------------------------------------------------------------

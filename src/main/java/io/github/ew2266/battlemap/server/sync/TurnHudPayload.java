@@ -67,9 +67,10 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
      * @param hp current health, rounded up
      * @param maxHp maximum health, rounded up
      * @param effects potion effects with an icon, at most {@link #MAX_EFFECTS}
+     * @param dodging it took the Dodge action and its next turn has not started yet
      */
     public record Entry(int entityId, Component name, int initiative, boolean player, boolean current, int hp, int maxHp,
-                        List<Effect> effects) {
+                        List<Effect> effects, boolean dodging) {
         public Entry {
             effects = List.copyOf(effects.size() > MAX_EFFECTS ? effects.subList(0, MAX_EFFECTS) : effects);
         }
@@ -84,6 +85,7 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
                 ByteBufCodecs.VAR_INT.encode(buf, e.hp());
                 ByteBufCodecs.VAR_INT.encode(buf, e.maxHp());
                 EFFECTS_CODEC.encode(buf, e.effects());
+                ByteBufCodecs.BOOL.encode(buf, e.dodging());
             },
             buf -> new Entry(
                 ByteBufCodecs.VAR_INT.decode(buf),
@@ -93,7 +95,8 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
                 ByteBufCodecs.BOOL.decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf),
-                EFFECTS_CODEC.decode(buf)));
+                EFFECTS_CODEC.decode(buf),
+                ByteBufCodecs.BOOL.decode(buf)));
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TurnHudPayload> STREAM_CODEC = StreamCodec.of(
@@ -125,6 +128,12 @@ public record TurnHudPayload(int encounterId, int round, List<Entry> entries, bo
 
     public boolean inCombat() {
         return encounterId != 0;
+    }
+
+    /** Whether this participant is dodging. */
+    public boolean isDodging(int entityId) {
+        for (Entry e : entries) if (e.entityId() == entityId) return e.dodging();
+        return false;
     }
 
     /** Copy with another ticks-left value (used to compare payloads while ignoring the countdown). */

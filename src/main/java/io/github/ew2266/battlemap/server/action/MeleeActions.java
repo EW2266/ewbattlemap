@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +34,8 @@ public final class MeleeActions {
     public static final double SMASH_MIN_DROP = 2.0;
     /** Highest leap down onto a target. */
     public static final double SMASH_MAX_DROP = 10.0;
+    /** A smash lands less than this far from the target's body. */
+    private static final double SMASH_MAX_GAP = 1.0;
     /** Attack-strength ticks set before a hit: well above any weapon's delay, so getAttackStrengthScale is 1. */
     private static final int FULL_STRENGTH_TICKS = 1000;
 
@@ -124,8 +128,9 @@ public final class MeleeActions {
 
     /**
      * The leap for a mace smash onto {@code target}: it must be {@link #SMASH_MIN_DROP}..{@link #SMASH_MAX_DROP} blocks
-     * below the player, with a free cell next to it (on its level, solid ground, room for the player) that the player
-     * can reach in a straight line and within the movement left this turn. The nearest such cell is chosen.
+     * below the player, with a free cell next to its body (on its level, solid ground, room for the player, nobody
+     * standing there) that the player can reach in a straight line and within the movement left this turn. The nearest
+     * such cell is chosen. A wide target (ravager) covers the cells around its own, so the search grows with its width.
      */
     public static Optional<SmashPlan> planSmash(ServerPlayer player, LivingEntity target) {
         if (target == player || !target.isAlive() || target.level() != player.level()) return Optional.empty();
@@ -134,15 +139,20 @@ public final class MeleeActions {
         double movement = BattleMapServices.movement().remaining(player);
         ServerLevel level = player.serverLevel();
         BlockPos base = target.blockPosition();
+        AABB beside = target.getBoundingBox().inflate(SMASH_MAX_GAP);
+        int radius = Mth.ceil((target.getBbWidth() + player.getBbWidth()) / 2 + SMASH_MAX_GAP);
         SmashPlan best = null;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
                 if (dx == 0 && dz == 0) continue;
                 BlockPos cell = base.offset(dx, 0, dz);
                 Vec3 landing = new Vec3(cell.getX() + 0.5, target.getY(), cell.getZ() + 0.5);
                 double horizontal = Math.hypot(landing.x - player.getX(), landing.z - player.getZ());
                 if (horizontal > movement || (best != null && horizontal >= best.horizontal())) continue;
-                if (!level.noCollision(player, player.getBoundingBox().move(landing.subtract(player.position())))) continue;
+                AABB there = player.getBoundingBox().move(landing.subtract(player.position())).deflate(1.0E-4);
+                if (!there.intersects(beside) || !level.noCollision(player, there)) continue;
+                if (!level.getEntitiesOfClass(LivingEntity.class, there,
+                        e -> e != player && e.isAlive() && !e.isSpectator()).isEmpty()) continue;
                 BlockPos below = BlockPos.containing(landing.x, landing.y - 0.01, landing.z);
                 if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) continue;
                 Vec3 eyeThere = landing.add(0, player.getEyeHeight(), 0);

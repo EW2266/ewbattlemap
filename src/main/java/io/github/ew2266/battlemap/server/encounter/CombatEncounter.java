@@ -379,6 +379,15 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         }
     }
 
+    /** A crossbow takes a mob up to 65 ticks to load and aim (RangedCrossbowAttackGoal), more than its turn: let it finish. */
+    private static final int MOB_AIM_TICKS = 60;
+
+    /** Drawing a bow or loading a crossbow, or a loaded crossbow with the target in sight. */
+    private static boolean isAiming(Entity e) {
+        if (!(e instanceof net.minecraft.world.entity.Mob mob) || mob.getTarget() == null) return false;
+        return mob.isUsingItem() || mob.isHolding(net.minecraft.world.item.CrossbowItem::isCharged) && mob.hasLineOfSight(mob.getTarget());
+    }
+
     private void driveTurn() {
         long elapsed = now - turnStartTick;
         if (actor == null || actorRemoved) {
@@ -387,7 +396,8 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
         }
         if (actor instanceof ServerPlayer sp) {
             updateSpeedFactor(sp);
-            if (elapsed >= EncounterSettings.playerTurnTimeoutTicks && rules.canEndTurn()) {
+            if (elapsed >= EncounterSettings.playerTurnTimeoutTicks && rules.canEndTurn()
+                && !io.github.ew2266.battlemap.server.action.ActionWindup.busy(sp)) {
                 FightFeedPayload.send(sp, Component.translatableWithFallback("ewbattlemap.fight.time_up", "Turn time is up.").withStyle(ChatFormatting.GRAY));
                 rules.endTurn();
             }
@@ -402,6 +412,7 @@ public final class CombatEncounter implements EncounterListener, EncounterView {
             boolean attackDone = attackObserved && now - attackTick >= EncounterSettings.mobAttackGraceTicks;
             boolean passive = !isHostile(actor) && !(actor instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null);
             int limit = passive ? EncounterSettings.passiveMobTurnTickLimit : EncounterSettings.mobTurnTickLimit;
+            if (!passive && isAiming(actor)) limit += MOB_AIM_TICKS;
             if (attackDone || elapsed >= limit) {
                 mobDone = true;
                 BattleMapMod.LOGGER.debug("Encounter #{}: {} turn done after {} ticks ({}), walked {}/{} blocks", id,

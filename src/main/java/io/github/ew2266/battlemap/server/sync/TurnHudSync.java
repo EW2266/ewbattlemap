@@ -82,7 +82,7 @@ public final class TurnHudSync {
             }
             boolean current = actor.isPresent() && actor.get().getUUID().equals(e.getUUID());
             entries.add(new TurnHudPayload.Entry(e.getId(), PlayerTeam.formatNameForTeam(e.getTeam(), e.getName()),
-                entry.total(), entry.participant().isPlayer(), current, hp, maxHp, effects));
+                entry.total(), entry.participant().isPlayer(), current, hp, maxHp, effects, enc.isDodging(e)));
         }
         boolean myTurn = enc.isActing(receiver);
         Optional<TurnBudget> budget = myTurn ? enc.currentBudget() : Optional.empty();

@@ -22,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The Jump action: a big leap to a chosen cell (user decision 2026-12-19): a Bonus Action and {@link #MOVEMENT_COST}
@@ -107,13 +106,6 @@ public final class LeapAction {
             BattleMapServices.movement().chargeLeap(player, MOVEMENT_COST);
         }
         ServerMovementGate.INSTANCE.onExemptTeleport(player);
-        LeapPayload payload = new LeapPayload(player.getId(), from, to, (float) Leap.arcHeight(plan.rise()));
-        for (ServerPlayer viewer : player.serverLevel().players()) {
-            if (viewer.distanceToSqr(player) < 128 * 128 && viewer.connection != null
-                && viewer.connection.hasChannel(LeapPayload.TYPE)) {
-                PacketDistributor.sendToPlayer(viewer, payload);
-            }
-        }
         float yaw = (float) (Mth.atan2(to.z - from.z, to.x - from.x) * Mth.RAD_TO_DEG) - 90.0F;
         player.teleportTo(player.serverLevel(), to.x, to.y, to.z, yaw, player.getXRot());
         player.resetFallDistance();

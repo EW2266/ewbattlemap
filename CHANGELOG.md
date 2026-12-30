@@ -28,6 +28,10 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
   action slot. A melee attack spends the action (configurable). A player turn ends with the End turn key or after
   60 seconds. A mob's AI runs only on its own turn, for up to 3 seconds (1 second for passive mobs), and the turn
   ends soon after the mob attacks.
+- **Actions you can see.** Every action from the bar plays out for at least 2 seconds: the bow is drawn, the mace swung
+  in a leap, the fishing rod cast and the creature hauled in, the food eaten (vanilla's time if that is longer). It takes
+  effect at the right moment of the animation. A dodging player stays behind the raised shield until
+  their next turn, with a shield mark in the turn list. A mob loading or aiming a crossbow gets up to 3 more seconds to shoot.
 - **Movement limits.** Players cannot move more than their budget per turn and cannot move outside their turn.
   Flying and swimming mobs are limited too (default fly speed 60 ft, swim speed 30 ft; the Ender Dragon is not
   limited); switching between walking, flying and swimming shares one budget.
@@ -98,5 +102,5 @@ First alpha release, for Minecraft 1.21.1 with NeoForge 21.1.268 or later. Vanil
 ### Known limitations
 - Hiding roofs in the tactical view works with the vanilla renderer only (with Sodium or similar the roof stays).
 - No action API yet: other mods cannot add new actions (such as spells), and there is no KubeJS support yet.
-- Reactions, opportunity attacks, Dodge and Disengage are not implemented.
+- Reactions, opportunity attacks and Disengage are not implemented.
 - Players in a fight cannot mount anything or glide with an elytra; wind charges only work from the action bar.

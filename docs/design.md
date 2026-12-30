@@ -108,15 +108,19 @@ Other mods/packs extend it (new actions such as spells) through an API and KubeJ
   per action from top to bottom, in the bottom right corner; vanilla's hotbar and status rows are untouched. A targeting hint is
   added on top so that the buttons don't move; the fight feed moves left when the panel reaches it.
 - **Actions outside encounters (user decision 2026-12-19, `server/action/FreeActions`):** the tactical view shows the bar and takes
-  the action keys (so no WASD) without a fight too. No costs; a wait after each (bow draw, eating time; lead default, not a user decision)
-  keeps instant actions from being faster than vanilla. Dash, Dodge, off-hand and Smash need a fight. A leap there always counts as running.
+  the action keys (so no WASD) without a fight too. No costs; the 2-second animation is the wait between them. Dash, Dodge, off-hand and Smash need a fight. A leap there always counts as running.
   `RangedActionEvent`, `JumpDistanceEvent` and `RodPullEvent` are asked there too, with a null encounter.
 - **Jump action (user decision 2026-12-19, `server/action/LeapAction`, geometry in `rules/path/Leap`):** a leap to a chosen cell
   for a Bonus Action + 2 blocks of movement, however far. This departs from SRD 5.2.1 Long Jump (L33777-33795: no action,
   1 ft of movement per foot jumped) on purpose. Distance: 4 blocks; EW's D20 answers `JumpDistanceEvent` with the SRD's (STR
   score in feet, half without a 10 ft run-up). Lead choices: the run-up is any 2 blocks walked this turn since the last leap
   ("immediately before" is a GM call); 1 block up, 3 down; not over fences; distance is cell centre to cell centre. The server
-  puts the player on the landing cell at once; clients draw the arc (`LeapAnimation`).
+  puts the player on the landing cell when the leap lands; clients draw the arc (`LeapAnimation`).
+- **Actions take time to be seen (user decision 2026-12-29, `server/action/ActionWindup`, times in `ActionTiming`):** every bar action
+  plays for at least 2 seconds, eating and drinking for vanilla's time if longer. The click is checked at once; the action happens
+  and is paid at its impact tick, after being checked again, so breaking it off before that costs nothing. One at a time; End turn is queued.
+  Clients draw it (`ActionAnimation`). A mob that is loading or aiming gets up to 3 more seconds in its turn.
+  A dodging player keeps the shield raised until their next turn (user decision 2026-12-29); `TurnHudPayload.Entry.dodging` tells the clients.
   Separate from this, click-to-walk hops straight over 1-wide holes with a vanilla jump (`PathFinder.isHop`, lead choice).
 - **Item costs (user decision 2026-12-19, `server/action/ItemCosts`):** placing a block, emptying or filling a bucket, flint
   and steel, fire charge, TNT and end crystals take the action, on your own turn only, paid only if it worked. Pulling a

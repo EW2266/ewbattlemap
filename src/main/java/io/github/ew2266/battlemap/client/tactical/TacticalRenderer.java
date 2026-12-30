@@ -9,6 +9,7 @@ import io.github.ew2266.battlemap.rules.path.Leap;
 import io.github.ew2266.battlemap.server.action.ActionKind;
 import io.github.ew2266.battlemap.server.action.LeapAction;
 import io.github.ew2266.battlemap.server.action.RocketBlast;
+import io.github.ew2266.battlemap.server.action.SyncedActions;
 import io.github.ew2266.battlemap.rules.path.PathFinder;
 import io.github.ew2266.battlemap.rules.path.PathResult;
 import io.github.ew2266.battlemap.server.movement.SyncedMovementState;
@@ -62,7 +63,8 @@ public final class TacticalRenderer {
     public static void onRenderStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
-        if (!TacticalState.cameraActive) {
+        // No marks over my own action while it plays.
+        if (!TacticalState.cameraActive || mc.player != null && SyncedActions.of(mc.player.getId()) != null) {
             TacticalHover.clear();
             return;
         }

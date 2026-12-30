@@ -22,7 +22,7 @@ public final class SyncSetup {
         registrar.playToClient(FightFeedPayload.TYPE, FightFeedPayload.STREAM_CODEC,
                 (payload, context) -> SyncedFightFeed.accept(payload));
         registrar.playToServer(TurnActionPayload.TYPE, TurnActionPayload.STREAM_CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer sp) TurnActionHandler.handle(sp, payload.action());
+            if (context.player() instanceof ServerPlayer sp) io.github.ew2266.battlemap.server.action.ActionWindup.turnAction(sp, payload.action());
         });
         // Action bar (docs/proposals/action-bar.md).
         registrar.playToClient(io.github.ew2266.battlemap.server.action.ActionBarPayload.TYPE,
@@ -31,9 +31,12 @@ public final class SyncSetup {
         registrar.playToClient(io.github.ew2266.battlemap.server.action.LeapPayload.TYPE,
                 io.github.ew2266.battlemap.server.action.LeapPayload.STREAM_CODEC,
                 (payload, context) -> io.github.ew2266.battlemap.server.action.SyncedLeaps.accept(payload));
+        registrar.playToClient(io.github.ew2266.battlemap.server.action.ActionAnimPayload.TYPE,
+                io.github.ew2266.battlemap.server.action.ActionAnimPayload.STREAM_CODEC,
+                (payload, context) -> io.github.ew2266.battlemap.server.action.SyncedActions.accept(payload));
         registrar.playToServer(io.github.ew2266.battlemap.server.action.UseActionPayload.TYPE,
                 io.github.ew2266.battlemap.server.action.UseActionPayload.STREAM_CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer sp) io.github.ew2266.battlemap.server.action.ActionHandler.handle(sp, payload);
+            if (context.player() instanceof ServerPlayer sp) io.github.ew2266.battlemap.server.action.ActionWindup.request(sp, payload);
         });
     }
 }

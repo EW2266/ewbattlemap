@@ -4,13 +4,20 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
-/** Receiving side of {@link LeapPayload}: leaps being drawn. No client classes, so common code can register the handler. */
+/** Receiving side of {@link LeapPayload}: movements being drawn. No client classes, so common code can register the handler. */
 public final class SyncedLeaps {
-    /** @param startNanos when it arrived ({@link System#nanoTime}) */
-    public record Active(LeapPayload leap, long startNanos, long durationNanos) {
-        /** 0..1, or more when it is over. */
-        public double progress() {
-            return (double) (System.nanoTime() - startNanos) / durationNanos;
+    /** A leap is held at its landing spot this long: the server moves the player there about when it is over. */
+    private static final int HOLD_TICKS = 8;
+
+    public record Active(LeapPayload leap, long start) {
+        /** 0..1 */
+        public double progress(float partialTick) {
+            return Math.clamp((SyncedActions.clock() - start + partialTick - leap.delay()) / (double) Math.max(1, leap.ticks()), 0.0, 1.0);
+        }
+
+        private boolean over() {
+            int hold = leap.delay() > 0 ? HOLD_TICKS : 0;
+            return SyncedActions.clock() - start >= leap.delay() + leap.ticks() + hold;
         }
     }
 
@@ -19,22 +26,24 @@ public final class SyncedLeaps {
     private SyncedLeaps() { }
 
     public static void accept(LeapPayload leap) {
-        double blocks = leap.from().distanceTo(leap.to());
-        ACTIVE.put(leap.entityId(), new Active(leap, System.nanoTime(), (long) ((0.3 + 0.07 * blocks) * 1.0E9)));
+        ACTIVE.put(leap.entityId(), new Active(leap, SyncedActions.clock()));
     }
 
-    /** The leap this entity is in the middle of, or null. */
+    /** The movement this entity is in the middle of, or null. */
     @Nullable
     public static Active of(int entityId) {
-        Active a = ACTIVE.get(entityId);
-        if (a != null && a.progress() >= 1) {
-            ACTIVE.remove(entityId, a);
-            return null;
-        }
-        return a;
+        return ACTIVE.get(entityId);
     }
 
-    public static void clear() {
+    static void tick() {
+        ACTIVE.values().removeIf(Active::over);
+    }
+
+    static void stop(int entityId) {
+        ACTIVE.remove(entityId);
+    }
+
+    static void clear() {
         ACTIVE.clear();
     }
 }

@@ -8,10 +8,13 @@ import io.github.ew2266.battlemap.server.action.ActionBar;
 import io.github.ew2266.battlemap.server.action.ActionBarPayload;
 import io.github.ew2266.battlemap.server.action.ActionHandler;
 import io.github.ew2266.battlemap.server.action.ActionKind;
+import io.github.ew2266.battlemap.server.action.ActionTiming;
+import io.github.ew2266.battlemap.server.action.ActionWindup;
 import io.github.ew2266.battlemap.server.action.MeleeActions;
 import io.github.ew2266.battlemap.server.action.UseActionPayload;
 import io.github.ew2266.battlemap.server.encounter.CombatEncounter;
 import io.github.ew2266.battlemap.server.encounter.EncounterManager;
+import io.github.ew2266.battlemap.server.sync.TurnHudSync;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -149,6 +152,125 @@ public final class ActionBarGameTests {
         });
     }
 
+    /**
+     * A shot from the bar plays for 2 seconds: checked at once, fired and paid at the impact, one action at a time, End
+     * turn queued until it is over. Changing the item breaks it off for free.
+     */
+    @GameTest(template = "arena_9x5x9", timeoutTicks = 500)
+    public static void actionsTakeTwoSeconds(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "windup", new BlockPos(2, 2, 4));
+        Zombie zombie = zombie(helper, "windup", new BlockPos(6, 2, 4), player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        player.getInventory().add(new ItemStack(Items.ARROW, 16));
+        UseActionPayload shot = new UseActionPayload(ActionKind.SHOOT, false, zombie.getId(), Optional.empty());
+        UseActionPayload endTurn = new UseActionPayload(ActionKind.END_TURN, false, UseActionPayload.NO_ENTITY, Optional.empty());
+        int[] step = {0};
+        long[] start = {0};
+        int impact = ActionTiming.impact(ActionKind.SHOOT, player.getMainHandItem(), player);
+        drive(helper, player, zombie, (enc, acting, turn, first) -> {
+            long age = helper.getTick() - start[0];
+            switch (step[0]) {
+                case 0 -> {
+                    if (!acting) return false;
+                    helper.assertFalse(ActionWindup.request(player, new UseActionPayload(ActionKind.SHOOT, false, player.getId(),
+                        Optional.empty())), "a bad target is refused at once");
+                    helper.assertTrue(ActionWindup.request(player, shot), "the shot starts");
+                    start[0] = helper.getTick();
+                    step[0] = 1;
+                }
+                case 1 -> {
+                    if (age < 5) return false;
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+                    step[0] = 2;
+                }
+                case 2 -> {
+                    if (age < 8) return false;
+                    helper.assertFalse(ActionWindup.busy(player), "another item breaks the action off");
+                    helper.assertTrue(enc.hasActionLeft(player), "which costs nothing");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+                    helper.assertTrue(ActionWindup.request(player, shot), "the second shot starts");
+                    helper.assertFalse(ActionWindup.request(player, shot), "one action at a time");
+                    helper.assertTrue(ActionWindup.request(player, endTurn), "End turn is queued");
+                    start[0] = helper.getTick();
+                    step[0] = 3;
+                }
+                case 3 -> {
+                    if (age < impact - 2) {
+                        helper.assertTrue(acting && enc.hasActionLeft(player), "nothing spent before the impact");
+                        helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 16, "no arrow shot before the impact");
+                    } else if (age > impact + 1) {
+                        helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 15, "the arrow flies at the impact");
+                        if (age < ActionTiming.MIN_TICKS - 2) helper.assertTrue(acting, "the turn waits for the animation");
+                        if (acting) return false;
+                        helper.assertTrue(age >= ActionTiming.MIN_TICKS - 1, "turn ended after " + age + " ticks");
+                        return true;
+                    }
+                }
+                default -> { }
+            }
+            return false;
+        });
+    }
+
+    /** Eating takes 2 seconds or, if longer, vanilla's time; loading a crossbow and firing it fit into one action. */
+    @GameTest(template = "arena_9x5x9")
+    public static void actionTimes(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "times", new BlockPos(2, 2, 4));
+        for (var item : List.of(Items.BREAD, Items.POTION, Items.HONEY_BOTTLE, Items.DRIED_KELP, Items.GOAT_HORN)) {
+            ItemStack stack = new ItemStack(item);
+            helper.assertValueEqual(ActionTiming.total(ActionKind.USE, stack, player), Math.max(40, stack.getUseDuration(player)), "using " + item);
+        }
+        ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+        for (ActionKind kind : ActionKind.values()) {
+            helper.assertTrue(ActionTiming.total(kind, crossbow, player) >= 40, kind + " plays for 2 seconds");
+            helper.assertTrue(ActionTiming.impact(kind, crossbow, player) <= ActionTiming.total(kind, crossbow, player), kind + " acts in time");
+        }
+        helper.assertTrue(ActionTiming.loaded(crossbow, player) < ActionTiming.impact(ActionKind.SHOOT, crossbow, player), "loaded before it fires");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** A pillager with an empty crossbow gets the time to load, aim and fire in its turn. */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 800)
+    public static void crossbowMobShootsOnItsTurn(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "pillager", new BlockPos(8, 2, 16));
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        player.setHealth(1000);
+        var pillager = helper.spawn(EntityType.PILLAGER, new BlockPos(15, 2, 16));
+        pillager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+        pillager.addTag(EncounterManager.TEST_TAG_PREFIX + "actionbar.pillager");
+        pillager.setPersistenceRequired();
+        pillager.setTarget(player);
+        int[] turns = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> guarded(() -> {
+            EncounterManager.find(player).ifPresent(e -> e.end("test over"));
+            pillager.discard();
+            player.discard();
+        }, () -> {
+            CombatEncounter enc = EncounterManager.find(player).orElse(null);
+            if (enc == null) {
+                pillager.setTarget(player);
+                return;
+            }
+            if (enc.isActing(player)) enc.requestEndTurn(player);
+            boolean acting = enc.isActing(pillager);
+            if (acting && !was[0]) turns[0]++;
+            was[0] = acting;
+            boolean fired = !helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(16, 2, 16))).inflate(24),
+                a -> a.getOwner() == pillager).isEmpty();
+            if (!fired) {
+                helper.assertTrue(turns[0] < 2, "the pillager's first turn ended without a shot");
+                return;
+            }
+            EncounterManager.find(player).ifPresent(e -> e.end("test over"));
+            pillager.discard();
+            player.discard();
+            helper.succeed();
+        }));
+    }
+
     @GameTest(template = "arena_9x5x9", timeoutTicks = 400)
     public static void multishotSpendsOneAction(GameTestHelper helper) {
         ServerPlayer player = player(helper, "multishot", new BlockPos(2, 2, 4));
@@ -231,11 +353,13 @@ public final class ActionBarGameTests {
             }
             if (turn == 1) {
                 helper.assertTrue(enc.isDodging(player), "still dodging on the zombie's turn");
+                helper.assertTrue(TurnHudSync.build(enc, player, 0, 0).isDodging(player.getId()), "clients should keep the shield up");
                 if (enc.isActing(zombie)) seenDodgingOffTurn[0] = true;
                 return false;
             }
             helper.assertTrue(seenDodgingOffTurn[0], "the zombie's turn should have come between");
             helper.assertFalse(enc.isDodging(player), "dodge ends when the player's next turn starts");
+            helper.assertFalse(TurnHudSync.build(enc, player, 0, 0).isDodging(player.getId()), "clients should lower the shield");
             return true;
         });
     }
@@ -276,6 +400,38 @@ public final class ActionBarGameTests {
             helper.assertValueEqual(hits.size(), 2, "no third hit");
             return true;
         });
+    }
+
+    /** The smash lands beside a wide creature, not inside it, and never on top of somebody else. */
+    @GameTest(template = "arena_33x6x33", timeoutTicks = 100)
+    public static void maceSmashLandsOnAFreeSpot(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 2, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 3, 4), Blocks.STONE);
+        ServerPlayer player = player(helper, "mace_spot", new BlockPos(3, 4, 4));
+        // Nearly 2 blocks wide: every cell around its own overlaps it.
+        var ravager = helper.spawnWithNoFreeWill(EntityType.RAVAGER, new BlockPos(7, 2, 4));
+        smashSpot(helper, player, ravager, "ravager");
+        ravager.discard();
+        // The nearest cell next to the target is taken.
+        var target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(7, 2, 4));
+        double free = smashSpot(helper, player, target, "zombie").horizontal();
+        helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(6, 2, 4));
+        double crowded = smashSpot(helper, player, target, "zombie next to a pig").horizontal();
+        helper.assertTrue(Math.abs(free - 3.0) < EPS, "nearest cell beside the zombie, leap of " + free);
+        helper.assertTrue(crowded > free, "another cell when the nearest is taken, leap of " + crowded);
+        player.discard();
+        helper.succeed();
+    }
+
+    private static MeleeActions.SmashPlan smashSpot(GameTestHelper helper, ServerPlayer player,
+                                                    LivingEntity target, String what) {
+        MeleeActions.SmashPlan plan = MeleeActions.planSmash(player, target).orElse(null);
+        helper.assertTrue(plan != null, "a smash onto the " + what + " should be possible");
+        var box = player.getBoundingBox().move(plan.landing().subtract(player.position()));
+        var inTheWay = helper.getLevel().getEntitiesOfClass(LivingEntity.class, box, e -> e != player);
+        helper.assertTrue(inTheWay.isEmpty(), "smash onto the " + what + " lands inside " + inTheWay);
+        helper.assertTrue(box.inflate(1.0).intersects(target.getBoundingBox()), "smash onto the " + what + " lands next to it");
+        return plan;
     }
 
     @GameTest(template = "arena_33x6x33", timeoutTicks = 400)
